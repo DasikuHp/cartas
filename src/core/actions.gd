@@ -8,6 +8,9 @@ extends RefCounted
 class DamageAction:
 	extends GameAction
 	var amount: int = 0
+	## true solo para ataques (cartas attack, moves attack de enemigos). Espinas
+	## reacciona únicamente a ataques; su contraataque va con false → no rebota.
+	var is_attack: bool = false
 
 	func _init() -> void:
 		kind = "damage"
@@ -16,6 +19,7 @@ class DamageAction:
 		var dealt: int = target.take_damage(amount)
 		engine.bus.emit_event("damage_dealt", {
 			"source": source, "target": target, "amount": amount, "hp_lost": dealt,
+			"is_attack": is_attack,
 		})
 		if not target.is_alive():
 			engine.bus.emit_event("combatant_died", {"target": target, "source": source})
@@ -103,11 +107,12 @@ class GainEnergyAction:
 		engine.gain_energy(amount)
 
 
-static func damage(p_source, p_target, p_amount: int) -> DamageAction:
+static func damage(p_source, p_target, p_amount: int, p_is_attack: bool = false) -> DamageAction:
 	var a := DamageAction.new()
 	a.source = p_source
 	a.target = p_target
 	a.amount = p_amount
+	a.is_attack = p_is_attack
 	return a
 
 
