@@ -6,9 +6,23 @@
     "is_boss": false,
     "intent_mode": "cycle",
     "intents": [
-      { "move": "attack", "amount": 5, "icon": "sword" },
-      { "move": "attack", "amount": 5, "icon": "sword" },
-      { "move": "apply_power", "power": "venom", "stacks": 2, "target": "player", "icon": "poison" }
+      {
+        "move": "attack",
+        "amount": 5,
+        "icon": "sword"
+      },
+      {
+        "move": "attack",
+        "amount": 5,
+        "icon": "sword"
+      },
+      {
+        "move": "apply_power",
+        "power": "venom",
+        "stacks": 2,
+        "target": "player",
+        "icon": "poison"
+      }
     ],
     "part_drop": "part_glandula_acida",
     "sprite": "res://assets/ai/enemy_larva.png"
@@ -20,9 +34,23 @@
     "is_boss": false,
     "intent_mode": "cycle",
     "intents": [
-      { "move": "attack", "amount": 4, "icon": "sword" },
-      { "move": "apply_power", "power": "strength", "stacks": 1, "target": "self", "icon": "buff" },
-      { "move": "attack", "amount": 4, "icon": "sword" }
+      {
+        "move": "attack",
+        "amount": 4,
+        "icon": "sword"
+      },
+      {
+        "move": "apply_power",
+        "power": "strength",
+        "stacks": 1,
+        "target": "self",
+        "icon": "buff"
+      },
+      {
+        "move": "attack",
+        "amount": 4,
+        "icon": "sword"
+      }
     ],
     "part_drop": "part_membrana_alar",
     "sprite": "res://assets/ai/enemy_polilla.png"
@@ -34,11 +62,19 @@
     "is_boss": false,
     "intent_mode": "cycle",
     "intents": [
-      { "move": "block", "amount": 6, "icon": "shield" },
-      { "move": "attack", "amount": 8, "icon": "sword" }
+      {
+        "move": "block",
+        "amount": 6,
+        "icon": "shield"
+      },
+      {
+        "move": "attack",
+        "amount": 8,
+        "icon": "sword"
+      }
     ],
     "part_drop": "part_caparazon_brunido",
-    "sprite": "res://assets/kenney/monster-builder/PNG/body_B.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/body_darkC.png"
   },
   {
     "id": "enemy_sanguijuela",
@@ -47,11 +83,19 @@
     "is_boss": false,
     "intent_mode": "cycle",
     "intents": [
-      { "move": "attack", "amount": 6, "icon": "sword" },
-      { "move": "heal", "amount": 3, "icon": "heal" }
+      {
+        "move": "attack",
+        "amount": 6,
+        "icon": "sword"
+      },
+      {
+        "move": "heal",
+        "amount": 3,
+        "icon": "heal"
+      }
     ],
     "part_drop": "part_ventosa",
-    "sprite": "res://assets/kenney/monster-builder/PNG/detail_B.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/body_redB.png"
   },
   {
     "id": "enemy_hongo_errante",
@@ -60,8 +104,18 @@
     "is_boss": false,
     "intent_mode": "cycle",
     "intents": [
-      { "move": "apply_power", "power": "venom", "stacks": 3, "target": "player", "icon": "poison" },
-      { "move": "attack", "amount": 6, "icon": "sword" }
+      {
+        "move": "apply_power",
+        "power": "venom",
+        "stacks": 3,
+        "target": "player",
+        "icon": "poison"
+      },
+      {
+        "move": "attack",
+        "amount": 6,
+        "icon": "sword"
+      }
     ],
     "part_drop": "part_esporangio",
     "sprite": "res://assets/ai/enemy_hongo.png"
@@ -73,12 +127,26 @@
     "is_boss": false,
     "intent_mode": "cycle",
     "intents": [
-      { "move": "block", "amount": 8, "icon": "shield" },
-      { "move": "apply_power", "power": "thorns", "stacks": 2, "target": "self", "icon": "buff" },
-      { "move": "attack", "amount": 7, "icon": "sword" }
+      {
+        "move": "block",
+        "amount": 8,
+        "icon": "shield"
+      },
+      {
+        "move": "apply_power",
+        "power": "thorns",
+        "stacks": 2,
+        "target": "self",
+        "icon": "buff"
+      },
+      {
+        "move": "attack",
+        "amount": 7,
+        "icon": "sword"
+      }
     ],
     "part_drop": "part_concha_espiral",
-    "sprite": "res://assets/kenney/monster-builder/PNG/body_C.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/body_blueF.png"
   },
   {
     "id": "enemy_mantis_veterana",
@@ -87,9 +155,23 @@
     "is_boss": false,
     "intent_mode": "random",
     "intents": [
-      { "move": "attack", "amount": 12, "icon": "sword" },
-      { "move": "attack", "amount": 7, "icon": "sword" },
-      { "move": "apply_power", "power": "strength", "stacks": 2, "target": "self", "icon": "buff" }
+      {
+        "move": "attack",
+        "amount": 12,
+        "icon": "sword"
+      },
+      {
+        "move": "attack",
+        "amount": 7,
+        "icon": "sword"
+      },
+      {
+        "move": "apply_power",
+        "power": "strength",
+        "stacks": 2,
+        "target": "self",
+        "icon": "buff"
+      }
     ],
     "part_drop": "part_garra_mantis",
     "sprite": "res://assets/ai/enemy_mantis.png"
@@ -101,10 +183,28 @@
     "is_boss": true,
     "intent_mode": "cycle",
     "intents": [
-      { "move": "apply_power", "power": "strength", "stacks": 2, "target": "self", "icon": "buff" },
-      { "move": "attack", "amount": 6, "icon": "sword" },
-      { "move": "attack", "amount": 6, "icon": "sword" },
-      { "move": "attack", "amount": 14, "icon": "sword_big" }
+      {
+        "move": "apply_power",
+        "power": "strength",
+        "stacks": 2,
+        "target": "self",
+        "icon": "buff"
+      },
+      {
+        "move": "attack",
+        "amount": 6,
+        "icon": "sword"
+      },
+      {
+        "move": "attack",
+        "amount": 6,
+        "icon": "sword"
+      },
+      {
+        "move": "attack",
+        "amount": 14,
+        "icon": "sword_big"
+      }
     ],
     "part_drop": "part_nucleo_colmena",
     "sprite": "res://assets/ai/boss_colmena_alfa.png"

@@ -3,90 +3,112 @@
     "id": "part_fauces_basicas",
     "name": "Fauces básicas",
     "family": "fauces",
-    "per_level": { "damage_bonus": 1 },
+    "per_level": {
+      "damage_bonus": 1
+    },
     "keyword_level_3": "colmillos",
     "keyword_level_5": "colmillos_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/mouth_A.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/mouth_closed_fangs.png"
   },
   {
     "id": "part_placa_basica",
     "name": "Placa básica",
     "family": "caparazon",
-    "per_level": { "block_bonus": 1 },
+    "per_level": {
+      "block_bonus": 1
+    },
     "keyword_level_3": "espinas_1",
     "keyword_level_5": "espinas_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/body_A.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/body_greenA.png"
   },
   {
     "id": "part_glandula_acida",
     "name": "Glándula ácida",
     "family": "glandulas",
-    "per_level": { "venom_bonus": 1 },
+    "per_level": {
+      "venom_bonus": 1
+    },
     "keyword_level_3": "digestion",
     "keyword_level_5": "digestion_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/detail_A.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/snot_large.png"
   },
   {
     "id": "part_caparazon_brunido",
     "name": "Caparazón bruñido",
     "family": "caparazon",
-    "per_level": { "block_bonus": 1, "max_hp_bonus": 1 },
+    "per_level": {
+      "block_bonus": 1,
+      "max_hp_bonus": 1
+    },
     "keyword_level_3": "espinas_1",
     "keyword_level_5": "espinas_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/body_B.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/body_yellowF.png"
   },
   {
     "id": "part_membrana_alar",
     "name": "Membrana alar",
     "family": "membranas",
-    "per_level": { "max_hp_bonus": 1 },
+    "per_level": {
+      "max_hp_bonus": 1
+    },
     "keyword_level_3": "planeo",
     "keyword_level_5": "planeo_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/wing_A.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/detail_green_antenna_large.png"
   },
   {
     "id": "part_ventosa",
     "name": "Ventosa",
     "family": "glandulas",
-    "per_level": { "heal_on_turn_start": 1 },
+    "per_level": {
+      "heal_on_turn_start": 1
+    },
     "keyword_level_3": "digestion",
     "keyword_level_5": "digestion_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/detail_B.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/snot_small.png"
   },
   {
     "id": "part_esporangio",
     "name": "Esporangio",
     "family": "glandulas",
-    "per_level": { "venom_bonus": 1 },
+    "per_level": {
+      "venom_bonus": 1
+    },
     "keyword_level_3": "digestion",
     "keyword_level_5": "digestion_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/detail_C.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/detail_green_horn_small.png"
   },
   {
     "id": "part_concha_espiral",
     "name": "Concha espiral",
     "family": "caparazon",
-    "per_level": { "block_on_turn_start": 1 },
+    "per_level": {
+      "block_on_turn_start": 1
+    },
     "keyword_level_3": "espinas_1",
     "keyword_level_5": "espinas_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/body_C.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/body_blueF.png"
   },
   {
     "id": "part_garra_mantis",
     "name": "Garra de mantis",
     "family": "fauces",
-    "per_level": { "damage_bonus": 2 },
+    "per_level": {
+      "damage_bonus": 2
+    },
     "keyword_level_3": "colmillos",
     "keyword_level_5": "colmillos_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/arm_A.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/arm_greenE.png"
   },
   {
     "id": "part_nucleo_colmena",
     "name": "Núcleo de colmena",
     "family": "fauces",
-    "per_level": { "damage_bonus": 1, "max_hp_bonus": 2 },
+    "per_level": {
+      "damage_bonus": 1,
+      "max_hp_bonus": 2
+    },
     "keyword_level_3": "colmillos",
     "keyword_level_5": "colmillos_por_nivel",
-    "sprite": "res://assets/kenney/monster-builder/PNG/eye_A.png"
+    "sprite": "res://assets/kenney/monster-builder/PNG/eye_psycho_dark.png"
   }
 ]

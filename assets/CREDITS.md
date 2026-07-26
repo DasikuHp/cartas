@@ -34,5 +34,20 @@ Iconos SVG de [game-icons.net](https://game-icons.net), licencia
 Fuente de descarga: repo oficial [google/fonts](https://github.com/google/fonts) (ofl/).
 
 ## Arte IA (`ai/`)
-Generado con modelos de IA vía Higgsfield; prompt y modelo de cada pieza anotados aquí al
-generarse. Sin texto incrustado: todo texto lo renderiza la UI (ART_DIRECTION.md).
+Generado el 2026-07-26 vía Higgsfield con **GPT Image 2** (calidad low, 1k — el tier más
+económico: 0,5 créditos/imagen, 4,5 créditos en total). Sin texto incrustado: todo texto lo
+renderiza la UI (ART_DIRECTION.md). Prompt base común: *"dark organic … concept art,
+bioluminescent purple (#7a4b8f) and bile-green (#4b8f7a) palette, dark outline, painterly,
+plain dark violet background (#1a1423), no text, no watermark"*.
+
+| Fichero | Pieza |
+|---|---|
+| `bg_cienaga.png` | Fondo de bioma: ciénaga (16:9) |
+| `bg_cueva_quitinosa.png` | Fondo de bioma: cueva quitinosa (16:9) |
+| `bg_nido.png` | Fondo de bioma: nido / sala del jefe (16:9) |
+| `chasis_simbionte.png` | Chasis de la criatura del jugador, pose idle (con slots visibles) |
+| `boss_colmena_alfa.png` | Retrato del jefe Colmena Alfa |
+| `enemy_larva.png` / `enemy_polilla.png` / `enemy_hongo.png` / `enemy_mantis.png` | Retratos de enemigos |
+
+Estas piezas son provisionales de calidad media: las definitivas se harán con
+Blender/Meshy en el PC (ver `PENDING.md`).
