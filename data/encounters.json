@@ -1,0 +1,10 @@
+{
+  "act1": [
+    { "type": "combat", "pool": ["enemy_larva_acida", "enemy_polilla"] },
+    { "type": "combat", "pool": ["enemy_escarabajo", "enemy_sanguijuela"] },
+    { "type": "combat", "pool": ["enemy_hongo_errante", "enemy_caracol_blindado"] },
+    { "type": "elite", "pool": ["enemy_mantis_veterana"] },
+    { "type": "rest" },
+    { "type": "boss", "pool": ["enemy_colmena_alfa"] }
+  ]
+}

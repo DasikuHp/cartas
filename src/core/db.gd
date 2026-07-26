@@ -1,0 +1,86 @@
+class_name Db
+extends RefCounted
+## Loader de data/*.json a plantillas inmutables (D2). Solo lectura tras load_all.
+## La validación fuerte de contenido vive en scripts/validate_data.mjs; aquí solo
+## referencias mínimas para fallar pronto.
+
+var cards: Dictionary = {}      # id -> CardTemplate
+var parts: Dictionary = {}      # id -> PartTemplate
+var enemies: Dictionary = {}    # id -> EnemyTemplate
+var _encounters: Array = []
+
+
+static func load_all(base_path: String = "res://data") -> Db:
+	var db := Db.new()
+	for entry in _read_json_array(base_path + "/cards.json"):
+		var c := CardTemplate.from_dict(entry)
+		assert(not db.cards.has(c.id), "card id duplicado: " + c.id)
+		db.cards[c.id] = c
+	for entry in _read_json_array(base_path + "/parts.json"):
+		var p := PartTemplate.from_dict(entry)
+		assert(not db.parts.has(p.id), "part id duplicado: " + p.id)
+		db.parts[p.id] = p
+	for entry in _read_json_array(base_path + "/enemies.json"):
+		var e := EnemyTemplate.from_dict(entry)
+		assert(not db.enemies.has(e.id), "enemy id duplicado: " + e.id)
+		db.enemies[e.id] = e
+	var enc: Dictionary = _read_json_dict(base_path + "/encounters.json")
+	db._encounters = (enc.get("act1", []) as Array).duplicate(true)
+	db._check_refs()
+	return db
+
+
+func card(id: String) -> CardTemplate:
+	assert(cards.has(id), "carta desconocida: " + id)
+	return cards[id]
+
+
+func part(id: String) -> PartTemplate:
+	assert(parts.has(id), "parte desconocida: " + id)
+	return parts[id]
+
+
+func enemy(id: String) -> EnemyTemplate:
+	assert(enemies.has(id), "enemigo desconocido: " + id)
+	return enemies[id]
+
+
+func encounters() -> Array:
+	return _encounters.duplicate(true)
+
+
+func all_cards() -> Array:
+	return cards.values()
+
+
+func all_parts() -> Array:
+	return parts.values()
+
+
+func _check_refs() -> void:
+	for e in enemies.values():
+		if e.part_drop != "":
+			assert(parts.has(e.part_drop), "part_drop inexistente: %s (enemigo %s)" % [e.part_drop, e.id])
+	for node in _encounters:
+		for eid in node.get("pool", []):
+			assert(enemies.has(eid), "encounters referencia enemigo inexistente: " + eid)
+
+
+static func _read_json_array(path: String) -> Array:
+	var parsed = _read_json(path)
+	assert(parsed is Array, path + " debe ser un array JSON")
+	return parsed
+
+
+static func _read_json_dict(path: String) -> Dictionary:
+	var parsed = _read_json(path)
+	assert(parsed is Dictionary, path + " debe ser un objeto JSON")
+	return parsed
+
+
+static func _read_json(path: String):
+	var f := FileAccess.open(path, FileAccess.READ)
+	assert(f != null, "no se pudo abrir " + path)
+	var parsed = JSON.parse_string(f.get_as_text())
+	assert(parsed != null, "JSON inválido en " + path)
+	return parsed
