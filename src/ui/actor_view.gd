@@ -21,7 +21,8 @@ var unit = null                 # Combatant / EnemyUnit del motor
 var _sprite: TextureRect
 var _visual: Control            # lo que se anima: el sprite, o el composite
 var _visual_base := Vector2.ONE # escala base del composite (el sprite es 1:1)
-var _shadow: TextureRect
+var _shadow: TextureRect        # penumbra ancha
+var _contact: TextureRect       # núcleo oscuro bajo el cuerpo
 var _bar: HealthBar
 var _status: StatusStrip
 var _badge: IntentBadge
@@ -47,24 +48,24 @@ func setup(p_kind: String, display_name: String, height: float, bar_width: float
 	if chrome_only:
 		return _setup_chrome(bar_width)
 
-	_shadow = TextureRect.new()
-	_shadow.texture = _shadow_texture()
-	_shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_shadow.stretch_mode = TextureRect.STRETCH_SCALE
-	_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shadow.modulate = Color(0, 0, 0, 0.5)
-	_shadow.size = Vector2(height * 0.72, height * SHADOW_H_RATIO)
-	_shadow.position = Vector2((height - _shadow.size.x) / 2.0, height - _shadow.size.y * 0.62)
-	add_child(_shadow)
+	# Sombra en DOS capas. Una sola elipse blanda no lee como contacto: hace
+	# falta un núcleo oscuro justo bajo el cuerpo más una penumbra ancha. Sin
+	# esto los enemigos parecían flotar.
+	_shadow = _shadow_layer(0.34)     # penumbra
+	_contact = _shadow_layer(0.55)    # núcleo de contacto
 
 	_sprite = TextureRect.new()
 	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# STRETCH_SCALE, no KEEP_ASPECT_CENTERED: el rect se calcula ya con el
+	# aspecto real de la textura en _layout_body(), y se APOYA en el suelo de la
+	# caja. Centrar dentro de un cuadrado dejaba aire debajo del bicho y la
+	# sombra caía separada.
+	_sprite.stretch_mode = TextureRect.STRETCH_SCALE
 	_sprite.size = Vector2(height, height)
-	_sprite.pivot_offset = Vector2(height / 2.0, height)   # pivota en los pies
 	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_sprite)
 	_visual = _sprite
+	_layout_body(null)
 
 	var below := height + BAR_GAP
 	_bar = HealthBar.new().setup(bar_width)
@@ -111,11 +112,54 @@ func set_feet(feet: Vector2) -> void:
 	position = feet - Vector2(size.x / 2.0, size.y)
 
 
+func _shadow_layer(alpha: float) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = _shadow_texture()
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.modulate = Color(0, 0, 0, alpha)
+	add_child(r)
+	return r
+
+
+## Coloca cuerpo y sombras. El sprite conserva el aspecto de su textura y su
+## BASE queda en el suelo de la caja; las sombras se dimensionan a partir del
+## ancho real del cuerpo, no de la caja.
+func _layout_body(tex: Texture2D) -> void:
+	var h := size.y
+	var body_h := h
+	var body_w := h * 0.8
+	if tex != null and tex.get_width() > 0 and tex.get_height() > 0:
+		var aspect := float(tex.get_width()) / float(tex.get_height())
+		body_w = body_h * aspect
+		# Un bicho ancho (el caracol) no debe desbordar la caja: se limita por
+		# ancho y se recalcula el alto conservando el aspecto.
+		var max_w := size.x * 1.15
+		if body_w > max_w:
+			body_w = max_w
+			body_h = body_w / aspect
+	_sprite.size = Vector2(body_w, body_h)
+	_sprite.position = Vector2((size.x - body_w) / 2.0, h - body_h)
+	# Pivote en la base del cuerpo: la respiración estira hacia arriba desde el
+	# suelo, no desde el centro de una caja con aire.
+	_sprite.pivot_offset = Vector2(body_w / 2.0, body_h)
+
+	var pen := Vector2(body_w * 1.05, body_w * 0.26)
+	_shadow.size = pen
+	_shadow.position = Vector2((size.x - pen.x) / 2.0, h - pen.y * 0.55)
+	var core := Vector2(body_w * 0.58, body_w * 0.15)
+	_contact.size = core
+	_contact.position = Vector2((size.x - core.x) / 2.0, h - core.y * 0.6)
+
+
 func set_sprite(path: String, tint: Color = Color.WHITE) -> void:
 	if path == "" or not ResourceLoader.exists(path):
 		return
-	_sprite.texture = load(path)
+	var tex: Texture2D = load(path)
+	_sprite.texture = tex
 	_sprite.modulate = tint
+	_layout_body(tex)
 
 
 ## Para la criatura del jugador, que es un composite de partes y no una textura.

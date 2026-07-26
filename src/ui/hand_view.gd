@@ -14,8 +14,8 @@ signal card_drag_released(view: CardView)
 
 const FAN_MAX_DEG := 9.0        # inclinación en los extremos del abanico
 const FAN_ARC_PX := 24.0        # cuánto baja el arco en los extremos
-const CARD_GAP := 168.0         # separación horizontal (< ancho de carta = solapan)
-const GAP_MIN := 96.0           # con la mano llena se aprietan
+const CARD_GAP := 196.0         # separación horizontal (< ancho de carta = solapan)
+const GAP_MIN := 112.0          # con la mano llena se aprietan
 
 var deck_point: Vector2 = Vector2.ZERO      # de dónde salen las cartas robadas
 var discard_point: Vector2 = Vector2.ZERO   # a dónde se van

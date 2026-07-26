@@ -12,8 +12,19 @@ signal card_clicked(view: CardView)
 signal drag_started(view: CardView)
 signal drag_released(view: CardView)
 
-const CARD_SIZE := Vector2(210.0, 290.0)
+## Aspecto 3:4, el mismo del marco generado. Antes era 210x290 y el texto de
+## reglas no cabía dentro de la ventana inferior del marco.
+const CARD_SIZE := Vector2(246.0, 328.0)
 const REFLOW_SPEED := 16.0
+const FRAME := "res://assets/cards/frame.png"
+
+## Zonas del marco, en coordenadas normalizadas medidas sobre frame.png. El
+## marco no es decoración pegada encima: define dónde va cada cosa.
+const R_ART := Rect2(0.185, 0.135, 0.633, 0.467)     # ventana grande
+const R_NAME := Rect2(0.195, 0.596, 0.610, 0.054)    # barra ambarina divisoria
+const R_RULES := Rect2(0.175, 0.680, 0.650, 0.178)   # panel inferior
+const COST_CENTER := Vector2(0.105, 0.078)
+const COST_R := 0.088
 
 enum State { IDLE, HOVER, DRAG }
 
@@ -27,7 +38,7 @@ var home_rotation: float = 0.0
 var aim_anchor: Variant = null
 
 var _db: Db
-var _panel: PanelContainer
+var _frame: TextureRect
 var _shadow: Panel
 var _cost_label: Label
 var _target_pos: Vector2 = Vector2.ZERO
@@ -166,14 +177,23 @@ func _set_scale(goal: float) -> void:
 
 func set_playable(playable: bool) -> void:
 	selectable = playable
-	modulate = Color.WHITE if playable else Color(0.5, 0.5, 0.58)
-	_panel.modulate = Color.WHITE if playable else Color(0.85, 0.85, 0.9)
+	modulate = Color.WHITE if playable else Color(0.46, 0.44, 0.42)
 
 
+## La selección tiñe el HUESO del marco, no añade un borde de color encima: el
+## marco es el objeto, así que reacciona él.
 func set_selected(on: bool) -> void:
-	var border: Color = SymTheme.VENOM_GREEN if on else SymTheme.RARITY_COLOR[_rarity_key()]
-	_panel.add_theme_stylebox_override("panel",
-		SymTheme.panel_style(SymTheme.SURFACE, border, 5 if on else 3, 12))
+	if _frame == null:
+		return
+	# El hueso del marco se apaga de base: a blanco puro brillaba más que la
+	# mano y se comía la escena.
+	const DIM := 0.76
+	if on:
+		_frame.modulate = Color.WHITE.lerp(SymTheme.ENERGY_YELLOW, 0.5)
+	else:
+		var rarity: Color = SymTheme.RARITY_COLOR[_rarity_key()]
+		var k := 0.0 if _rarity_key() in ["starter", "common"] else 0.45
+		_frame.modulate = Color.WHITE.lerp(rarity, k) * DIM
 
 
 # --- Animaciones guionizadas -------------------------------------------------
@@ -257,60 +277,91 @@ func _rarity_key() -> String:
 	return _db.card(card.template_id).rarity
 
 
+func _rect(r: Rect2) -> Rect2:
+	return Rect2(r.position * CARD_SIZE, r.size * CARD_SIZE)
+
+
 func _build() -> void:
-	# Sombra: mismo marco en negro, desplazado. Gira con la carta [ref].
+	# Sombra: silueta de la carta desplazada. Gira con ella [ref].
 	_shadow = Panel.new()
 	_shadow.add_theme_stylebox_override("panel",
-		SymTheme.panel_style(Color(0, 0, 0, TweenKit.SHADOW_ALPHA), Color(0, 0, 0, 0), 0, 12))
+		SymTheme.panel_style(Color(0, 0, 0, TweenKit.SHADOW_ALPHA), Color(0, 0, 0, 0), 0, 10))
 	_shadow.size = CARD_SIZE
 	_shadow.position = TweenKit.SHADOW_OFFSET
 	_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_shadow)
 
-	_panel = PanelContainer.new()
-	# set_anchors_preset conserva los offsets actuales: si antes se le da un
-	# size, el rect resultante sale DUPLICADO. Hay que fijar anclas y offsets.
-	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_panel)
-	set_selected(false)
+	# Fondo del interior: las ventanas del marco son negras y hay que rellenarlas
+	# por detrás, o se ve la sombra a través.
+	var back := ColorRect.new()
+	back.color = SymTheme.SURFACE
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(back)
 
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 6)
-	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.add_child(vbox)
+	_frame = TextureRect.new()
+	_frame.texture = load(FRAME) if ResourceLoader.exists(FRAME) else null
+	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_frame.stretch_mode = TextureRect.STRETCH_SCALE
+	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_frame)
 
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_child(head)
-	_cost_label = SymTheme.title_label(str(card.effective_cost(_db)), 24, SymTheme.BG_DEEP)
-	var cost_panel := PanelContainer.new()
-	cost_panel.add_theme_stylebox_override("panel",
-		SymTheme.panel_style(SymTheme.ENERGY_YELLOW, SymTheme.OUTLINE, 2, 18))
-	cost_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cost_panel.add_child(_cost_label)
-	head.add_child(cost_panel)
-	var name_l := SymTheme.title_label(card.display_name(_db), 16)
-	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	head.add_child(name_l)
-
-	var icons := HBoxContainer.new()
-	icons.alignment = BoxContainer.ALIGNMENT_CENTER
-	icons.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_child(icons)
+	# Arte en la ventana superior, POR ENCIMA del marco: sus ventanas son negro
+	# opaco, así que cualquier cosa puesta detrás desaparece. Mientras no haya
+	# ilustración por carta va el icono de familia.
+	var art := _rect(R_ART)
 	for fam in card.effective_families(_db):
-		icons.add_child(SymTheme.glow_icon(SymTheme.family_icon(fam), 82.0,
-			SymTheme.FAMILY_COLOR.get(fam, SymTheme.TEXT_LIGHT)))
+		var d := art.size.y * 0.72
+		var icon := SymTheme.glow_icon(SymTheme.family_icon(fam), d,
+			SymTheme.FAMILY_COLOR.get(fam, SymTheme.TEXT_LIGHT))
+		icon.size = Vector2.ONE * d
+		icon.position = art.position + (art.size - icon.size) / 2.0
+		add_child(icon)
+		break
 
-	var text_l := SymTheme.body_label(card.display_text(_db), 14)
+	# Nombre sobre la barra divisoria del marco, en hueso: el marco ahí es
+	# oscuro, así que en negro no se leía nada.
+	var nr := _rect(R_NAME)
+	var name_l := SymTheme.title_label(card.display_name(_db), 18, SymTheme.TEXT_LIGHT)
+	name_l.add_theme_constant_override("outline_size", 5)
+	name_l.add_theme_color_override("font_outline_color", SymTheme.OUTLINE)
+	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_l.size = nr.size
+	name_l.position = nr.position
+	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(name_l)
+
+	# Reglas en el panel inferior.
+	var rr := _rect(R_RULES)
+	var text_l := SymTheme.body_label(card.display_text(_db), 13)
 	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text_l.custom_minimum_size = Vector2(0, 88)
-	vbox.add_child(text_l)
+	text_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	text_l.size = rr.size
+	text_l.position = rr.position
+	text_l.clip_text = false
+	text_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(text_l)
+
+	# Coste: disco de hueso encajado en la esquina, por encima del marco.
+	var cr := COST_R * CARD_SIZE.x
+	var cost_disc := Panel.new()
+	cost_disc.add_theme_stylebox_override("panel",
+		SymTheme.panel_style(SymTheme.ENERGY_YELLOW, SymTheme.OUTLINE, 3, int(cr)))
+	cost_disc.size = Vector2.ONE * cr * 2.0
+	cost_disc.position = COST_CENTER * CARD_SIZE - Vector2.ONE * cr
+	cost_disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cost_disc)
+	_cost_label = SymTheme.title_label(str(card.effective_cost(_db)), 26, SymTheme.BG_DEEP)
+	_cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_cost_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cost_disc.add_child(_cost_label)
+
+	set_selected(false)
 
 
 func _on_gui_input(event: InputEvent) -> void:

@@ -5,32 +5,39 @@ extends RefCounted
 ## Cinzel, cuerpo Alegreya (D10). Todo sprite ajeno se integra con tinte de la
 ## paleta y outline oscuro.
 
-const BG_DEEP := Color("1a1423")
-const SURFACE := Color("2b2233")
-const OUTLINE := Color("120d18")
-const FLESH_VIOLET := Color("7a4b8f")
-const BILE_GREEN := Color("4b8f7a")
-const CHITIN_AMBER := Color("8f7a4b")
-const DMG_RED := Color("e2504c")
-const BLOCK_BLUE := Color("4c9be2")
-const VENOM_GREEN := Color("7ee24c")
-const ENERGY_YELLOW := Color("e2c84c")
-const TEXT_LIGHT := Color("e8e2f0")
+## Paleta de hueso, ceniza y ámbar de vela. Se abandonó el violeta/verde
+## bioluminiscente: el arte de la mano y de los enemigos es tinta y aguada sobre
+## hueso, y la UI tenía que ir al mismo sitio o nada casaba. Los NOMBRES se
+## conservan para no tocar los veinte sitios que los usan; cambian los valores.
+const BG_DEEP := Color("12100e")        # negro de tinta, cálido
+const SURFACE := Color("1f1b16")        # panel
+const OUTLINE := Color("0a0806")
+const FLESH_VIOLET := Color("6b3d42")   # sangre seca (salpicaduras, bordes)
+const BILE_GREEN := Color("5f7a63")     # verdín
+const CHITIN_AMBER := Color("9a7b45")   # quitina
+const DMG_RED := Color("c04a38")        # herida
+const BLOCK_BLUE := Color("7d93a3")     # acero frío
+const VENOM_GREEN := Color("8aa856")    # infección
+const ENERGY_YELLOW := Color("d9a24a")  # llama de vela
+const TEXT_LIGHT := Color("d9cfbc")     # hueso
 
+## La rareza deja de ser un borde de color chillón: starter y común comparten
+## hueso apagado (antes eran EL MISMO color, así que no se distinguían de nada),
+## y solo rara y legendaria se permiten un acento.
 const RARITY_COLOR := {
-	"starter": Color("b8b8c0"),
-	"common": Color("b8b8c0"),
-	"rare": Color("4c9be2"),
-	"legendary": Color("e2c84c"),
-	"hybrid": Color("7a4b8f"),
+	"starter": Color("6e675c"),
+	"common": Color("948b7a"),
+	"rare": Color("7d93a3"),
+	"legendary": Color("d9a24a"),
+	"hybrid": Color("6b3d42"),
 }
 
 const FAMILY_COLOR := {
-	"fauces": Color("e2504c"),
-	"caparazon": Color("8f7a4b"),
-	"glandulas": Color("7ee24c"),
-	"membranas": Color("4b8f7a"),
-	"ninguna": Color("b8b8c0"),
+	"fauces": Color("c04a38"),
+	"caparazon": Color("9a7b45"),
+	"glandulas": Color("8aa856"),
+	"membranas": Color("6f8a8a"),
+	"ninguna": Color("948b7a"),
 }
 
 const FAMILY_ICON := {
@@ -76,18 +83,30 @@ const POWER_LABEL := {
 # Las fuentes se cargaban con load() en CADA creación de Label. Se cachean.
 static var _font_title: Font = null
 static var _font_body: Font = null
+static var _font_flavour: Font = null
 
 
+## Títulos, nombres y números: Grenze Gotisch. Gótica condensada — Cinzel era
+## una capital romana, demasiado limpia y clásica para tinta y hueso.
 static func font_title() -> Font:
 	if _font_title == null:
-		_font_title = load("res://assets/fonts/cinzel/Cinzel[wght].ttf")
+		_font_title = load("res://assets/fonts/grenze/GrenzeGotisch.ttf")
 	return _font_title
 
 
+## Texto de reglas: se conserva Alegreya. Es la que mejor se lee a cuerpo
+## pequeño, y la legibilidad manda sobre el estilo en el texto funcional.
 static func font_body() -> Font:
 	if _font_body == null:
 		_font_body = load("res://assets/fonts/alegreya/Alegreya[wght].ttf")
 	return _font_body
+
+
+## Ambientación y nombres largos: Cormorant Garamond, alto contraste y espigada.
+static func font_flavour() -> Font:
+	if _font_flavour == null:
+		_font_flavour = load("res://assets/fonts/cormorant/CormorantGaramond.ttf")
+	return _font_flavour
 
 
 ## Los SVG de game-icons traen un rectángulo NEGRO de fondo: sobre el panel de
