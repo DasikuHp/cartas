@@ -74,7 +74,7 @@
       }
     ],
     "part_drop": "part_caparazon_brunido",
-    "sprite": "res://assets/kenney/monster-builder/PNG/body_darkC.png"
+    "sprite": "res://assets/ai/cut/enemy_escarabajo.png"
   },
   {
     "id": "enemy_sanguijuela",
@@ -95,7 +95,7 @@
       }
     ],
     "part_drop": "part_ventosa",
-    "sprite": "res://assets/kenney/monster-builder/PNG/body_redB.png"
+    "sprite": "res://assets/ai/cut/enemy_sanguijuela.png"
   },
   {
     "id": "enemy_hongo_errante",
@@ -146,7 +146,7 @@
       }
     ],
     "part_drop": "part_concha_espiral",
-    "sprite": "res://assets/kenney/monster-builder/PNG/body_blueF.png"
+    "sprite": "res://assets/ai/cut/enemy_caracol.png"
   },
   {
     "id": "enemy_mantis_veterana",

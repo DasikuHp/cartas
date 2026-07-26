@@ -32,19 +32,27 @@ var _targetable: bool = false
 var _flash_tween: Tween
 
 
-func setup(p_kind: String, display_name: String, height: float, bar_width: float) -> ActorView:
+## `chrome_only` monta el actor SIN cuerpo: sólo barra y estados. Es lo que usa
+## el jugador desde que la criatura desapareció — el cuerpo del jugador es su
+## mano, que vive en HandCursor y sigue al ratón.
+func setup(p_kind: String, display_name: String, height: float, bar_width: float,
+		chrome_only: bool = false) -> ActorView:
 	kind = p_kind
-	custom_minimum_size = Vector2(height, height)
+	custom_minimum_size = Vector2(height, height if not chrome_only else 0.0)
 	size = custom_minimum_size
-	# Sólo los enemigos se clican; la criatura del jugador no es objetivo.
+	# Sólo los enemigos se clican; el jugador no es objetivo.
 	mouse_filter = Control.MOUSE_FILTER_STOP if kind == "enemy" else Control.MOUSE_FILTER_IGNORE
 	_breath_t = randf() * TAU   # desfase para que no respiren todos a la vez
+
+	if chrome_only:
+		return _setup_chrome(bar_width)
 
 	_shadow = TextureRect.new()
 	_shadow.texture = _shadow_texture()
 	_shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_shadow.stretch_mode = TextureRect.STRETCH_SCALE
 	_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shadow.modulate = Color(0, 0, 0, 0.5)
 	_shadow.size = Vector2(height * 0.72, height * SHADOW_H_RATIO)
 	_shadow.position = Vector2((height - _shadow.size.x) / 2.0, height - _shadow.size.y * 0.62)
 	add_child(_shadow)
@@ -83,6 +91,17 @@ func setup(p_kind: String, display_name: String, height: float, bar_width: float
 		mouse_entered.connect(func(): _hovered = true; _refresh_tint())
 		mouse_exited.connect(func(): _hovered = false; _refresh_tint())
 		gui_input.connect(_on_gui_input)
+	return self
+
+
+func _setup_chrome(bar_width: float) -> ActorView:
+	_bar = HealthBar.new().setup(bar_width)
+	_bar.position = Vector2.ZERO
+	add_child(_bar)
+	_status = StatusStrip.new().setup()
+	_status.position = Vector2(0.0, HealthBar.BAR_H + STATUS_GAP)
+	add_child(_status)
+	set_process(false)   # sin cuerpo no hay respiración que animar
 	return self
 
 
@@ -130,14 +149,24 @@ func set_targetable(on: bool) -> void:
 	_refresh_tint()
 
 
-## Punto donde nacen los números flotantes: el torso, no los pies.
+## Punto donde nacen los números flotantes: el torso, no los pies. Sin cuerpo,
+## nacen sobre la barra.
 func hit_point() -> Vector2:
+	if _visual == null:
+		return position + Vector2(_bar.size.x / 2.0, -28.0)
 	return position + Vector2(size.x / 2.0, size.y * 0.42)
 
 
 ## Reacción al golpe: destello + encogimiento. El número y el shake los lanza
 ## el AnimDirector, que es quien conoce la magnitud.
 func react_hit() -> void:
+	if _visual == null:
+		# Sin cuerpo, el golpe sacude la barra: sigue habiendo reacción física.
+		var t := create_tween()
+		t.tween_property(_bar, "position:x", 10.0, 0.05)
+		t.tween_property(_bar, "position:x", -8.0, 0.05)
+		t.tween_property(_bar, "position:x", 0.0, 0.08)
+		return
 	if _flash_tween != null and _flash_tween.is_valid():
 		_flash_tween.kill()
 	_flash_tween = create_tween()
@@ -153,6 +182,8 @@ func react_hit() -> void:
 
 ## Reacción al ganar bloqueo: un pulso azulado.
 func react_block() -> void:
+	if _visual == null:
+		return
 	var tw := create_tween()
 	tw.tween_property(_visual, "modulate", SymTheme.BLOCK_BLUE.lightened(0.6), 0.08)
 	tw.tween_property(_visual, "modulate", Color.WHITE, 0.22)
@@ -202,15 +233,9 @@ func _process(delta: float) -> void:
 	_visual.scale = _visual_base * Vector2(2.0 - s, s)
 
 
-func _shadow_texture() -> GradientTexture2D:
-	var g := Gradient.new()
-	g.set_color(0, Color(0, 0, 0, 0.55))
-	g.set_color(1, Color(0, 0, 0, 0.0))
-	var t := GradientTexture2D.new()
-	t.gradient = g
-	t.fill = GradientTexture2D.FILL_RADIAL
-	t.fill_from = Vector2(0.5, 0.5)
-	t.fill_to = Vector2(1.0, 0.5)
-	t.width = 256
-	t.height = 128
-	return t
+## Elipse blanda de contacto. Se reutiliza la textura de punto de Vfx, que se
+## construye píxel a píxel: con GradientTexture2D + FILL_RADIAL la sombra salía
+## como un BORRÓN OPACO, y se veía clarísimo en cualquier enemigo cuyo sprite
+## quedara oscuro encima.
+func _shadow_texture() -> Texture2D:
+	return Vfx.dot_texture()

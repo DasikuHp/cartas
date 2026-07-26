@@ -14,10 +14,13 @@ signal combat_finished(result: Dictionary)
 # Composición sobre 1920x1080 (docs/superpowers/specs: arena 2.5D).
 ## El suelo va alto a propósito: las barras y los estados de cada actor tienen
 ## que quedar POR ENCIMA de la mano, o el abanico los tapa.
-const PLAYER_FEET := Vector2(430.0, 622.0)
-const PLAYER_H := 520.0
-const ENEMY_FEET_Y := 636.0
-const ENEMY_CENTER_X := 1345.0
+## Estado del jugador: ya no es un actor con cuerpo, es un bloque de chrome.
+const PLAYER_CHROME := Vector2(210.0, 900.0)
+const PLAYER_H := 340.0
+## Sin criatura del jugador, el enemigo deja de estar a un lado: pasa al centro.
+## Es lo único con cuerpo en la escena, así que manda la composición.
+const ENEMY_FEET_Y := 620.0
+const ENEMY_CENTER_X := 960.0
 const ENEMY_H := 560.0
 const BOSS_H := 720.0
 const ENEMY_SPACING := 340.0
@@ -163,14 +166,13 @@ func _build_hud() -> void:
 	add_child(_log_label)
 
 
-func _spawn_player(creature_parts: Array) -> void:
-	_player_view = ActorView.new().setup("player", "Simbionte", PLAYER_H, 340.0)
-	var cv := CreatureView.new()
-	_player_view.set_content(cv, CreatureView.VIEW_SIZE.x)
-	cv.show_creature(_db, creature_parts)
-	_player_view.set_feet(PLAYER_FEET)
+## El jugador ya no tiene cuerpo en la arena: su cuerpo es la MANO, que sigue al
+## ratón. Aquí sólo vive su estado — barra de integridad y estados — en la
+## esquina inferior izquierda, junto al orbe de energía.
+func _spawn_player(_creature_parts: Array) -> void:
+	_player_view = ActorView.new().setup("player", "", PLAYER_H, 340.0, true)
+	_player_view.position = PLAYER_CHROME
 	_arena.add_child(_player_view)
-	_arena.move_child(_player_view, 0)
 
 
 # --- Enemigos ----------------------------------------------------------------
@@ -224,11 +226,10 @@ func _sprite_for(enemy) -> String:
 	return path
 
 
-## ART_DIRECTION §13: todo sprite ajeno se integra con tinte de paleta. Los
-## sprites planos de Kenney lo necesitan; el arte IA ya está en paleta.
-func _tint_for(enemy) -> Color:
-	if String(enemy.template.sprite).contains("/kenney/"):
-		return Color.WHITE.lerp(SymTheme.FLESH_VIOLET, 0.4).darkened(0.05)
+## Ya no hay sprites ajenos entre los enemigos: los tres que usaban cuerpos
+## planos de Kenney tienen arte propio. El tinte que los "integraba" los dejaba
+## además invisibles — `body_darkC` ya era casi negro y encima se oscurecía.
+func _tint_for(_enemy) -> Color:
 	return Color.WHITE
 
 
