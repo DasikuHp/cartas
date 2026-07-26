@@ -1,0 +1,254 @@
+class_name CombatEngine
+extends RefCounted
+## Orquestador del combate: FSM de fases, energía, intents SIEMPRE visibles (GDD
+## pilar 4), traducción de effects de carta a acciones, y cola central (R1-R6).
+## R5: la cola se drena por completo antes de cada cambio de fase.
+
+enum Phase { SETUP, PLAYER_TURN_START, PLAYER_MAIN, PLAYER_TURN_END, ENEMY_TURN, VICTORY, DEFEAT }
+
+const BASE_ENERGY: int = 3
+const BASE_DRAW: int = 5
+
+var phase: int = Phase.SETUP
+var turn: int = 0
+var bus := EventBus.new()
+var queue := ActionQueue.new()
+var db: Db
+var rng: RngService
+var player: Combatant
+var enemies: Array = []          # de EnemyUnit
+var cards := CardGroup.new()
+
+
+class EnemyUnit:
+	extends Combatant
+	var template: EnemyTemplate
+	var intent_index: int = 0
+	var current_intent: Dictionary = {}
+
+	static func from_template(t: EnemyTemplate) -> EnemyUnit:
+		var e := EnemyUnit.new()
+		e.template = t
+		e.display_name = t.name
+		e.max_hp = t.max_hp
+		e.hp = t.max_hp
+		return e
+
+
+func start(p_db: Db, p_rng: RngService, p_player: Combatant, deck: Array, enemy_ids: Array) -> void:
+	db = p_db
+	rng = p_rng
+	player = p_player
+	for eid in enemy_ids:
+		var unit := EnemyUnit.from_template(db.enemy(eid))
+		enemies.append(unit)
+		_roll_intent(unit)
+	cards.setup(deck, rng)
+	bus.emit_event("combat_started", {"enemies": enemies})
+	_begin_player_turn()
+
+
+## Intents visibles: SIEMPRE consultable, no negociable (GDD §5).
+func current_intents() -> Array:
+	var out: Array = []
+	for e in enemies:
+		if e.is_alive():
+			out.append({"enemy": e, "intent": e.current_intent.duplicate(true)})
+	return out
+
+
+func play_card(ci: CardInstance, target = null) -> bool:
+	if phase != Phase.PLAYER_MAIN:
+		return false
+	var t := db.card(ci.template_id)
+	if not t.implemented:
+		return false
+	if not cards.hand.has(ci):
+		return false
+	if t.cost > player.energy:
+		return false
+	if _needs_enemy_target(t) and (target == null or not target.is_alive()):
+		return false
+	player.energy -= t.cost
+	ci.times_played += 1
+	var exhausts := false
+	for eff in ci.effective_effects(db):
+		if eff.get("op", "") == "exhaust_self":
+			exhausts = true
+		else:
+			_enqueue_effect(eff, t, target)
+	if exhausts:
+		cards.exhaust_card(ci)
+	else:
+		cards.discard_card(ci)
+	queue.resolve_all(self)
+	bus.emit_event("card_played", {"card": ci})
+	_check_combat_end()
+	return true
+
+
+func end_turn() -> void:
+	if phase != Phase.PLAYER_MAIN:
+		return
+	phase = Phase.PLAYER_TURN_END
+	bus.emit_event("turn_ended", {"who": player})
+	queue.resolve_all(self)
+	cards.discard_hand()
+	if _check_combat_end():
+		return
+	phase = Phase.ENEMY_TURN
+	for e in enemies:
+		if not e.is_alive():
+			continue
+		e.reset_block()
+		bus.emit_event("turn_started", {"who": e})
+		queue.resolve_all(self)
+		if not e.is_alive():
+			continue
+		_execute_intent(e)
+		queue.resolve_all(self)
+		bus.emit_event("turn_ended", {"who": e})
+		queue.resolve_all(self)
+		_roll_next_intent(e)
+		if _check_combat_end():
+			return
+	_begin_player_turn()
+
+
+## API para DrawAction/GainEnergyAction.
+func draw_cards(n: int) -> void:
+	cards.draw(n)
+
+
+func gain_energy(n: int) -> void:
+	player.energy += n
+
+
+func result() -> Dictionary:
+	return {
+		"victory": phase == Phase.VICTORY,
+		"defeat": phase == Phase.DEFEAT,
+		"turn": turn,
+		"player_hp": player.hp,
+	}
+
+
+func _begin_player_turn() -> void:
+	turn += 1
+	phase = Phase.PLAYER_TURN_START
+	player.reset_block()
+	player.energy = BASE_ENERGY
+	bus.emit_event("turn_started", {"who": player})
+	queue.resolve_all(self)
+	cards.draw(BASE_DRAW)
+	if _check_combat_end():
+		return
+	phase = Phase.PLAYER_MAIN
+
+
+func _needs_enemy_target(t: CardTemplate) -> bool:
+	for eff in t.effects:
+		if eff.get("target", "") == "enemy":
+			return true
+	return false
+
+
+func _enqueue_effect(eff: Dictionary, t: CardTemplate, target) -> void:
+	var op: String = eff.get("op", "")
+	match op:
+		"damage":
+			var amount: int = int(eff["amount"]) + player.power_stacks("strength") + _player_stat("damage_bonus")
+			for tgt in _resolve_targets(eff.get("target", "enemy"), target):
+				queue.enqueue(Actions.damage(player, tgt, amount, t.type == "attack"))
+		"block":
+			queue.enqueue(Actions.block(player, int(eff["amount"]) + _player_stat("block_bonus")))
+		"draw":
+			queue.enqueue(Actions.draw(int(eff["amount"])))
+		"energy":
+			queue.enqueue(Actions.gain_energy(int(eff["amount"])))
+		"heal":
+			queue.enqueue(Actions.heal(player, int(eff["amount"])))
+		"apply_power":
+			var stacks: int = int(eff["stacks"])
+			if eff.get("power", "") == "venom":
+				stacks += _player_stat("venom_bonus")
+			for tgt in _resolve_targets(eff.get("target", "self"), target):
+				queue.enqueue(Actions.apply_power(player, tgt, eff["power"], stacks))
+		_:
+			assert(false, "op desconocida: " + op)
+
+
+func _resolve_targets(target_kind: String, chosen) -> Array:
+	match target_kind:
+		"self":
+			return [player]
+		"enemy":
+			return [chosen]
+		"all_enemies":
+			var alive: Array = []
+			for e in enemies:
+				if e.is_alive():
+					alive.append(e)
+			return alive
+	assert(false, "target desconocido: " + target_kind)
+	return []
+
+
+## Duck-typing: Creature (commit de evolución) aporta stat_bonus(); un Combatant pelado, no.
+func _player_stat(stat: String) -> int:
+	if player.has_method("stat_bonus"):
+		return player.stat_bonus(stat)
+	return 0
+
+
+func _execute_intent(e: EnemyUnit) -> void:
+	var intent := e.current_intent
+	match intent.get("move", ""):
+		"attack":
+			var amount: int = int(intent["amount"]) + e.power_stacks("strength")
+			queue.enqueue(Actions.damage(e, player, amount, true))
+		"block":
+			queue.enqueue(Actions.block(e, int(intent["amount"])))
+		"heal":
+			queue.enqueue(Actions.heal(e, int(intent["amount"])))
+		"apply_power":
+			var tgt = player if intent.get("target", "player") == "player" else e
+			queue.enqueue(Actions.apply_power(e, tgt, intent["power"], int(intent["stacks"])))
+		_:
+			assert(false, "move de intent desconocido: " + str(intent))
+
+
+func _roll_intent(e: EnemyUnit) -> void:
+	if e.template.intent_mode == "random":
+		e.current_intent = rng.pick("combat", e.template.intents)
+	else:
+		e.current_intent = e.template.intents[e.intent_index % e.template.intents.size()]
+
+
+func _roll_next_intent(e: EnemyUnit) -> void:
+	e.intent_index += 1
+	_roll_intent(e)
+
+
+func _check_combat_end() -> bool:
+	if phase == Phase.VICTORY or phase == Phase.DEFEAT:
+		return true
+	if not player.is_alive():
+		phase = Phase.DEFEAT
+		_teardown()
+		bus.emit_event("combat_ended", {"victory": false})
+		return true
+	for e in enemies:
+		if e.is_alive():
+			return false
+	phase = Phase.VICTORY
+	_teardown()
+	bus.emit_event("combat_ended", {"victory": true})
+	return true
+
+
+## Rompe los ciclos power↔combatant↔engine al acabar (RefCounted no recoge ciclos).
+func _teardown() -> void:
+	player.clear_powers()
+	for e in enemies:
+		e.clear_powers()
