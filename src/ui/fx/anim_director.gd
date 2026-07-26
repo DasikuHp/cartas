@@ -97,14 +97,28 @@ func _damage(p: Dictionary, is_hit: bool) -> void:
 		# Todo absorbido por el bloqueo: sigue mereciendo un golpe seco, sin shake.
 		if view != null:
 			view.react_block()
+			Vfx.ring(_layer, view.hit_point(), SymTheme.BLOCK_BLUE, 150.0, 0.3)
 			DamageNumber.spawn(_layer, view.hit_point(), int(p.get("amount", 0)), "block")
 		Sfx.play("block")
 		return
+	# "Peso" del golpe 0..1: manda en partículas, sonido, shake y destello.
+	var weight := clampf(float(amount) / 18.0, 0.15, 1.0)
+	var color := SymTheme.DMG_RED if is_hit else SymTheme.VENOM_GREEN
 	if view != null:
+		var at := view.hit_point()
 		view.react_hit()
-		DamageNumber.spawn(_layer, view.hit_point(), amount,
-			"damage" if is_hit else "poison")
-	Sfx.play("hit" if is_hit else "power", 1.0, 0.0)
+		Vfx.impact(_layer, at, color, weight)
+		Vfx.splatter(_layer, at, SymTheme.FLESH_VIOLET.lightened(0.15), weight)
+		DamageNumber.spawn(_layer, at, amount, "damage" if is_hit else "poison")
+	if not is_hit:
+		Sfx.play("venom")
+	elif weight > 0.85:
+		Sfx.play("crit")
+		Vfx.screen_flash(_layer, color, 0.22, 0.25)
+	elif weight > 0.5:
+		Sfx.play("hit_hard")
+	else:
+		Sfx.play("hit")
 	if _shake != null:
 		_shake.add_trauma(TweenKit.trauma_for(amount))
 	# Hitstop: congela el juego un instante para que el golpe pese. Los timers
@@ -120,6 +134,7 @@ func _block(p: Dictionary) -> void:
 	var amount := int(p.get("amount", 0))
 	if view != null and amount > 0:
 		view.react_block()
+		Vfx.ring(_layer, view.hit_point(), SymTheme.BLOCK_BLUE, 170.0, 0.32)
 		DamageNumber.spawn(_layer, view.hit_point(), amount, "block")
 	Sfx.play("block")
 
@@ -128,33 +143,41 @@ func _heal(p: Dictionary) -> void:
 	var view := _actor(p.get("target"))
 	var amount := int(p.get("amount", 0))
 	if view != null and amount > 0:
+		Vfx.ring(_layer, view.hit_point(), SymTheme.VENOM_GREEN, 140.0, 0.45)
 		DamageNumber.spawn(_layer, view.hit_point(), amount, "heal")
 	Sfx.play("heal")
 
 
 func _power(p: Dictionary) -> void:
 	var view := _actor(p.get("target"))
+	var id := String(p.get("power", ""))
 	if view != null:
-		DamageNumber.spawn(_layer, view.hit_point() - Vector2(0.0, 40.0),
-			int(p.get("stacks", 0)), "power")
-	Sfx.play("power")
+		var at := view.hit_point() - Vector2(0.0, 40.0)
+		Vfx.impact(_layer, at, SymTheme.power_color(id), 0.3)
+		DamageNumber.spawn(_layer, at, int(p.get("stacks", 0)), "power")
+	Sfx.play("venom")
 
 
 func _died(p: Dictionary) -> void:
 	var view := _actor(p.get("target"))
 	if view != null:
+		Vfx.death_cloud(_layer, view.hit_point(), SymTheme.FLESH_VIOLET.lightened(0.2))
 		view.die()
 	Sfx.play("death")
+	Vfx.screen_flash(_layer, SymTheme.BG_DEEP, 0.4, 0.5)
 	if _shake != null:
 		_shake.add_trauma(0.45)
 
 
-## GDD §7: cada eslabón de la cadena sube un semitono.
+## GDD §7: cada eslabón de la cadena sube un semitono. Y cada eslabón pega más
+## fuerte que el anterior — la cadena tiene que sentirse como una bola de nieve.
 func _symbiosis() -> void:
 	_chain += 1
 	Sfx.play("symbiosis", pow(TweenKit.SEMITONE, float(_chain)), 2.0)
+	var center := _layer.size / 2.0
+	Vfx.milestone(_layer, center, SymTheme.VENOM_GREEN)
 	if _shake != null:
-		_shake.add_trauma(0.25)
+		_shake.add_trauma(0.25 + 0.06 * float(_chain))
 
 
 func _actor(combatant) -> ActorView:

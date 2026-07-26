@@ -96,6 +96,10 @@ func _build(background: String) -> void:
 	_shake = CameraShake.new().setup(_arena)
 	add_child(_shake)
 
+	# Esporas flotando por delante del fondo: lo que hace que la arena parezca
+	# un sitio vivo y no un collage de PNGs quietos.
+	Vfx.ambient_spores(_arena, Vector2(1920.0, 1080.0), 90)
+
 	_fx = Control.new()
 	_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -370,6 +374,7 @@ func _play(cv: CardView, target) -> void:
 	var detached := _hand.detach(uid)
 	if detached != null:
 		detached.animate_play(PLAY_CENTER, DISCARD_POINT)
+		Vfx.trail(_fx, PLAY_CENTER, SymTheme.VENOM_GREEN)
 	_hand.sync(engine.cards.hand)
 	_hand.refresh_playable(engine.player.energy)
 	_set_energy(engine.player.energy)

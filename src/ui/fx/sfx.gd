@@ -7,36 +7,50 @@ extends Node
 ## sitio. Si el bus "SFX" no existe cae a Master sin romperse.
 
 const POOL_SIZE := 12
-const IFACE := "res://assets/kenney/interface-sounds/Audio/%s.ogg"
-const UI := "res://assets/kenney/ui-audio/Audio/%s.ogg"
+const SFX := "res://assets/sfx/%s.wav"
 
+## Banco sintetizado por scripts/gen_sfx.gd. Antes esto tiraba de los .ogg de
+## interfaz de Kenney: un zarpazo contra una polilla sonaba a `glass_003`, un
+## tintineo de cristal. Ahora cada sonido está hecho para lo que representa.
 const BANK := {
-	"card_hover": [UI % "rollover1", UI % "rollover2", UI % "rollover3"],
-	"card_pick": [IFACE % "click_002", IFACE % "click_004"],
-	"card_play": [IFACE % "drop_003", IFACE % "drop_004"],
-	"card_draw": [IFACE % "scratch_001", IFACE % "scratch_003"],
-	"card_reject": [IFACE % "error_005"],
-	"hit": [IFACE % "glass_003", IFACE % "glass_005"],
-	"block": [IFACE % "switch_004"],
-	"heal": [IFACE % "confirmation_002"],
-	"power": [IFACE % "pluck_001", IFACE % "pluck_002"],
-	"death": [IFACE % "glitch_003"],
-	"symbiosis": [IFACE % "bong_001"],
-	"turn_end": [IFACE % "maximize_003"],
-	"victory": [IFACE % "confirmation_004"],
-	"defeat": [IFACE % "glitch_001"],
-	"ui_click": [IFACE % "click_001"],
+	"card_hover": [SFX % "card_hover"],
+	"card_pick": [SFX % "card_pick"],
+	"card_play": [SFX % "card_play"],
+	"card_draw": [SFX % "card_draw"],
+	"card_reject": [SFX % "reject"],
+	"hit": [SFX % "hit_soft"],
+	"hit_hard": [SFX % "hit_hard"],
+	"crit": [SFX % "crit"],
+	"block": [SFX % "block"],
+	"heal": [SFX % "heal"],
+	"power": [SFX % "venom"],
+	"venom": [SFX % "venom"],
+	"death": [SFX % "death"],
+	"symbiosis": [SFX % "symbiosis"],
+	"milestone": [SFX % "milestone"],
+	"energy": [SFX % "energy"],
+	"turn_end": [SFX % "card_draw"],
+	"victory": [SFX % "milestone"],
+	"defeat": [SFX % "death"],
+	"ui_click": [SFX % "card_pick"],
 }
 
-## Volumen relativo por familia de sonido, en dB. Los de UI van bajos para no
-## competir con los impactos.
+## Volumen relativo por familia, en dB. Los de interfaz van bajos para no
+## competir con los impactos, que son los que tienen que pegar.
 const GAIN := {
-	"card_hover": -18.0,
-	"card_pick": -10.0,
-	"card_draw": -12.0,
-	"ui_click": -10.0,
-	"block": -4.0,
-	"power": -6.0,
+	"card_hover": -20.0,
+	"card_pick": -13.0,
+	"card_draw": -13.0,
+	"ui_click": -13.0,
+	"energy": -10.0,
+	"block": -5.0,
+	"power": -8.0,
+	"venom": -8.0,
+	"heal": -7.0,
+	"hit": -2.0,
+	"hit_hard": 0.0,
+	"crit": 0.0,
+	"milestone": -1.0,
 }
 
 static var _inst: Sfx = null
