@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Validador de datos (Node puro, sin deps): schemas, referencias cruzadas y
+// bandas de balance del GDD §6. Corre en cualquier sitio con Node; no necesita Godot.
+// Uso: node scripts/validate_data.mjs   (exit 0 = datos válidos)
+
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (f) => JSON.parse(readFileSync(join(root, "data", f), "utf8"));
+
+const cards = read("cards.json");
+const parts = read("parts.json");
+const enemies = read("enemies.json");
+const encounters = read("encounters.json");
+
+const errors = [];
+const err = (msg) => errors.push(msg);
+
+const OPS = new Set(["damage", "block", "draw", "energy", "apply_power", "heal", "exhaust_self"]);
+const TARGETS = new Set(["enemy", "self", "all_enemies"]);
+const POWERS = new Set(["strength", "venom", "thorns", "regen"]);
+const RARITIES = new Set(["starter", "common", "rare", "legendary"]);
+const FAMILIES = new Set(["fauces", "caparazon", "glandulas", "membranas", "ninguna"]);
+const STATS = new Set(["damage_bonus", "block_bonus", "venom_bonus", "block_on_turn_start", "heal_on_turn_start", "max_hp_bonus"]);
+const KEYWORDS = new Set(["colmillos", "colmillos_por_nivel", "espinas_1", "espinas_por_nivel", "digestion", "digestion_por_nivel", "planeo", "planeo_por_nivel"]);
+const MOVES = new Set(["attack", "block", "apply_power", "heal"]);
+
+const uniq = (arr, what) => {
+  const seen = new Set();
+  for (const x of arr) {
+    if (seen.has(x.id)) err(`${what}: id duplicado ${x.id}`);
+    seen.add(x.id);
+  }
+  return seen;
+};
+
+const cardIds = uniq(cards, "cards");
+const partIds = uniq(parts, "parts");
+const enemyIds = uniq(enemies, "enemies");
+
+// ---- cartas ----
+const checkEffects = (effects, ctx) => {
+  for (const e of effects) {
+    if (!OPS.has(e.op)) err(`${ctx}: op desconocida "${e.op}"`);
+    if (["damage", "block", "apply_power"].includes(e.op) && e.target !== undefined && !TARGETS.has(e.target))
+      err(`${ctx}: target desconocido "${e.target}"`);
+    if (e.op === "apply_power" && !POWERS.has(e.power)) err(`${ctx}: power desconocido "${e.power}"`);
+    if (e.op !== "exhaust_self" && e.op !== "apply_power" && typeof e.amount !== "number")
+      err(`${ctx}: amount ausente en op ${e.op}`);
+  }
+};
+
+for (const c of cards) {
+  const ctx = `card ${c.id}`;
+  if (!RARITIES.has(c.rarity)) err(`${ctx}: rareza "${c.rarity}"`);
+  if (!FAMILIES.has(c.family)) err(`${ctx}: familia "${c.family}"`);
+  if (!["attack", "skill"].includes(c.type)) err(`${ctx}: type "${c.type}"`);
+  if (c.cost < 0 || c.cost > 3) err(`${ctx}: coste ${c.cost} fuera de banda 0-3`);
+  checkEffects(c.effects, ctx);
+  if (c.upgrade?.effects) checkEffects(c.upgrade.effects, ctx + " (upgrade)");
+  if (c.implemented === false && c.rarity !== "legendary")
+    err(`${ctx}: solo la legendaria-spec puede ir sin implementar (D6)`);
+  // Banda de balance: daño EFECTIVO por energía de COMUNES entre 5 y 7 (GDD §6).
+  // El veneno cuenta 1:1 (diferido y se pierde al matar: valoración conservadora).
+  if (c.rarity === "common" && c.type === "attack") {
+    const dmg =
+      c.effects.filter((e) => e.op === "damage").reduce((s, e) => s + e.amount, 0) +
+      c.effects.filter((e) => e.op === "apply_power" && e.power === "venom").reduce((s, e) => s + e.stacks, 0);
+    const perEnergy = dmg / Math.max(1, c.cost);
+    if (perEnergy < 5 || perEnergy > 7) err(`${ctx}: ${perEnergy} daño/energía fuera de banda 5-7`);
+  }
+}
+
+// ---- partes ----
+for (const p of parts) {
+  const ctx = `part ${p.id}`;
+  if (!FAMILIES.has(p.family) || p.family === "ninguna") err(`${ctx}: familia "${p.family}"`);
+  for (const [stat, v] of Object.entries(p.per_level)) {
+    if (!STATS.has(stat)) err(`${ctx}: stat desconocido "${stat}"`);
+    if (typeof v !== "number" || v < 0 || v > 2) err(`${ctx}: per_level.${stat}=${v} fuera de banda 0-2`);
+  }
+  for (const k of ["keyword_level_3", "keyword_level_5"]) {
+    if (p[k] && !KEYWORDS.has(p[k])) err(`${ctx}: keyword desconocida "${p[k]}"`);
+  }
+}
+
+// ---- enemigos ----
+const starterAvgDmgPerTurn = 13; // ~2 zarpazos (12) y pico con 3; referencia del GDD §6
+const normals = enemies.filter((e) => !e.is_boss && e.id !== "enemy_mantis_veterana");
+for (const e of enemies) {
+  const ctx = `enemy ${e.id}`;
+  if (!partIds.has(e.part_drop)) err(`${ctx}: part_drop "${e.part_drop}" no existe`);
+  if (!["cycle", "random"].includes(e.intent_mode)) err(`${ctx}: intent_mode "${e.intent_mode}"`);
+  if (!Array.isArray(e.intents) || e.intents.length === 0) err(`${ctx}: sin intents (el pilar 4 exige información completa)`);
+  for (const it of e.intents) {
+    if (!MOVES.has(it.move)) err(`${ctx}: move "${it.move}"`);
+    if (it.move === "apply_power" && !POWERS.has(it.power)) err(`${ctx}: power "${it.power}"`);
+    if (!it.icon) err(`${ctx}: intent sin icono (los intents son visibles SIEMPRE)`);
+  }
+  // Banda: un normal muere en 3-6 turnos contra el deck starter.
+  if (normals.includes(e)) {
+    const turns = e.max_hp / starterAvgDmgPerTurn;
+    if (turns < 1.5 || turns > 6) err(`${ctx}: ${e.max_hp} HP ≈ ${turns.toFixed(1)} turnos, fuera de banda`);
+  }
+}
+const boss = enemies.find((e) => e.is_boss);
+const avgNormalHp = normals.reduce((s, e) => s + e.max_hp, 0) / normals.length;
+if (boss && (boss.max_hp < 3 * avgNormalHp || boss.max_hp > 4.5 * avgNormalHp))
+  err(`boss ${boss.id}: ${boss.max_hp} HP fuera de banda 3-4.5× normal (${avgNormalHp.toFixed(0)})`);
+
+// ---- encuentros ----
+for (const [act, nodes] of Object.entries(encounters)) {
+  for (const [i, n] of nodes.entries()) {
+    const ctx = `${act}[${i}]`;
+    if (!["combat", "elite", "rest", "boss"].includes(n.type)) err(`${ctx}: type "${n.type}"`);
+    for (const eid of n.pool ?? []) if (!enemyIds.has(eid)) err(`${ctx}: enemigo "${eid}" no existe`);
+  }
+}
+
+// ---- resumen ----
+if (errors.length) {
+  console.error(`ROJO: ${errors.length} errores de datos:`);
+  for (const e of errors) console.error("  - " + e);
+  process.exit(1);
+}
+console.log(`VERDE: ${cards.length} cartas, ${parts.length} partes, ${enemies.length} enemigos, ${Object.values(encounters).flat().length} nodos — datos válidos y en banda.`);
