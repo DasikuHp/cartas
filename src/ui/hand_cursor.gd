@@ -14,7 +14,7 @@ signal pose_changed(pose: String)
 ## Altura en pantalla de la mano. El ancho lo decide el aspecto de cada textura:
 ## las imágenes están recortadas al contenido y son verticales (mano + muñeca),
 ## así que forzarlas a un cuadro cuadrado las dejaba diminutas.
-const HEIGHT := 640.0
+const HEIGHT := 470.0
 const DIR := "res://assets/hands/%s_%s.png"
 
 ## Poses y su "punta" en coordenadas normalizadas de la textura: el punto que
@@ -32,6 +32,10 @@ const TREMBLE_PX := 3.0            # jitter por acumulación de Temblor
 
 var character: String = "leproso"
 var pose: String = "point"
+## Fija la mano en un punto e ignora el ratón. Solo para los harness de captura:
+## Input.warp_mouse() no funciona en un script de SceneTree sin foco de ventana,
+## así que las capturas no eran reproducibles.
+var override_target: Variant = null
 
 var _sprites: Dictionary = {}      # pose -> Control (TextureRect o placeholder)
 var _pivot: Control                # contenedor que escala/rota; la mano vive dentro
@@ -183,7 +187,7 @@ func _apply_visibility(name: String, instant: bool) -> void:
 # --- Movimiento --------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	_target = get_global_mouse_position()
+	_target = override_target if override_target != null else get_global_mouse_position()
 	position = TweenKit.damp(position, _target, TweenKit.CARD_FOLLOW_SPEED, delta)
 
 	# Inclinación derivada de la VELOCIDAD, igual que las cartas: la mano ondea

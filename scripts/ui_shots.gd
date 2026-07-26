@@ -30,12 +30,9 @@ func _run() -> void:
 	var engine := run.make_combat()
 	var combat := CombatScreen.new()
 	combat.setup(db, engine, "res://assets/ai/bg_cienaga.png", run.creature_parts)
-	# La mano ES el cursor, así que sin mover el ratón sale pegada a 0,0. Se
-	# coloca sobre una carta de la mano para que la captura muestre el estado real.
-	root.add_child(combat)
-	await process_frame
-	Input.warp_mouse(Vector2(1010, 820))
-	combat.get_parent().remove_child(combat)
+	# La mano ES el cursor. En un script de SceneTree no hay foco de ventana y
+	# Input.warp_mouse() no surte efecto, así que se fija con el override.
+	combat.hand_cursor().override_target = Vector2(1010.0, 806.0)
 	await _shot(combat, "combat")
 	# 2. Draft tras "vencer a la élite" (plasma y harvest visibles).
 	run.apply_combat_result({"victory": true, "player_hp": 48,

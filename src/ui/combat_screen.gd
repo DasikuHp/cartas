@@ -282,6 +282,11 @@ func _set_energy(value: int) -> void:
 
 # --- Interacción -------------------------------------------------------------
 
+## Acceso a la mano-cursor para los harness de captura.
+func hand_cursor() -> HandCursor:
+	return _hand_cursor
+
+
 func _needs_target(cv: CardView) -> bool:
 	for eff in cv.card.effective_effects(_db):
 		if eff.get("target", "") == "enemy":
