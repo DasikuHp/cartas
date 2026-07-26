@@ -1,0 +1,64 @@
+extends SceneTree
+## Harness de playtest visual: monta cada pantalla con una run REAL, renderiza
+## frames de verdad (correr SIN --headless) y guarda capturas en docs/shots/.
+## Uso: godot --path . -s res://scripts/ui_shots.gd
+## Verifica en imagen: anclajes del composite de criatura, layout de combate,
+## draft con harvest primero, cámara de fusión con preview y descanso.
+
+
+func _init() -> void:
+	_run()
+
+
+func _run() -> void:
+	await process_frame
+	root.theme = SymTheme.build()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/shots"))
+	var db := Db.load_all()
+	var run := RunState.start_new(db, 20260726)
+	# Criatura evolucionada: varias familias y un rasgo a nivel 3 (tinte+escala).
+	run.creature_parts.append(PartInstance.create("part_garra_mantis"))
+	run.creature_parts.append(PartInstance.create("part_glandula_acida"))
+	run.creature_parts.append(PartInstance.create("part_membrana_alar"))
+	run.creature_parts.append(PartInstance.create("part_fauces_basicas", 2))
+	run.plasma = 1
+	run.deck.append(CardInstance.create("card_nectar_simbiotico", run.next_uid))
+	run.next_uid += 1
+	run.deck.append(CardInstance.create("card_esporas", run.next_uid))
+	run.next_uid += 1
+	# 1. Combate real del primer nodo.
+	var engine := run.make_combat()
+	var combat := CombatScreen.new()
+	combat.setup(db, engine, "res://assets/ai/bg_cienaga.png", run.creature_parts)
+	await _shot(combat, "combat")
+	# 2. Draft tras "vencer a la élite" (plasma y harvest visibles).
+	run.apply_combat_result({"victory": true, "player_hp": 48,
+		"harvest_part_ids": ["part_garra_mantis"], "plasma_dropped": 1})
+	var draft := DraftScreen.new()
+	draft.setup(db, run)
+	await _shot(draft, "draft")
+	# 3. Cámara de fusión.
+	var fusion := FusionScreen.new()
+	fusion.setup(db, run)
+	await _shot(fusion, "fusion")
+	# 4. Descanso.
+	var rest := RestScreen.new()
+	rest.setup(db, run)
+	await _shot(rest, "rest")
+	# 5. Título (la escena main completa, tal y como arranca el juego).
+	var main_scene: Control = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	await _shot(main_scene, "title")
+	quit(0)
+
+
+func _shot(screen: Control, shot_name: String, settle: int = 20) -> void:
+	root.add_child(screen)
+	# Con la UI animada hacen falta más frames: la mano se reparte, las barras
+	# se llenan y los actores respiran. 6 frames pillaban la escena a medio montar.
+	for i in settle:
+		await process_frame
+	var img := root.get_texture().get_image()
+	img.save_png("res://docs/shots/%s.png" % shot_name)
+	print("shot: ", shot_name)
+	screen.queue_free()
+	await process_frame

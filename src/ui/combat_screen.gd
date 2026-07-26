@@ -1,0 +1,393 @@
+class_name CombatScreen
+extends Control
+## Pantalla de combate: arena lateral con la criatura a la izquierda y los
+## enemigos a la derecha, ambos GRANDES y plantados en el suelo del fondo
+## pintado; mano en abanico abajo; intent SIEMPRE visible (pilar 4).
+##
+## Esta pantalla ya no CONSTRUYE la UI en cada refresco, la ORQUESTA. Los nodos
+## son persistentes (ActorView, HandView) y las transiciones las lleva el
+## AnimDirector. La UI sólo llama a la API pública del engine y lee su
+## event_bus — jamás toca los streams de RNG de la lógica (D5).
+
+signal combat_finished(result: Dictionary)
+
+# Composición sobre 1920x1080 (docs/superpowers/specs: arena 2.5D).
+## El suelo va alto a propósito: las barras y los estados de cada actor tienen
+## que quedar POR ENCIMA de la mano, o el abanico los tapa.
+const PLAYER_FEET := Vector2(430.0, 622.0)
+const PLAYER_H := 520.0
+const ENEMY_FEET_Y := 636.0
+const ENEMY_CENTER_X := 1345.0
+const ENEMY_H := 560.0
+const BOSS_H := 720.0
+const ENEMY_SPACING := 340.0
+const HAND_CENTER := Vector2(960.0, 888.0)
+const DECK_POINT := Vector2(60.0, 1010.0)
+const DISCARD_POINT := Vector2(1800.0, 1010.0)
+const ENERGY_POS := Vector2(110.0, 928.0)
+const ENERGY_R := 66.0
+const END_TURN_RECT := Rect2(1620.0, 860.0, 260.0, 78.0)
+const PLAY_CENTER := Vector2(960.0, 560.0)
+## Por encima de esta línea, soltar una carta la juega. Por debajo, la devuelve.
+const PLAY_LINE_Y := 820.0
+const AIM_ANCHOR := Vector2(960.0 - CardView.CARD_SIZE.x / 2.0, 660.0)
+
+var engine: CombatEngine
+
+var _db: Db
+var _bg: TextureRect
+var _arena: Control              # lo que sacude el shake
+var _fx: Control                 # capa de números flotantes
+var _hand: HandView
+var _arrow: TargetArrow
+var _player_view: ActorView
+var _enemy_views: Dictionary = {}   # combatant -> ActorView
+var _shake: CameraShake
+var _director: AnimDirector
+var _energy_label: Label
+var _energy_ring: Panel
+var _piles_label: Label
+var _end_turn_btn: Button
+var _log_label: Label
+var _log_lines: Array = []
+var _dragging: CardView = null
+var _busy: bool = false          # hay una animación en curso: no aceptar input
+
+
+func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: Array) -> void:
+	_db = db
+	engine = p_engine
+	Sfx.setup(self)
+	_build(background)
+	_spawn_player(creature_parts)
+	_sync_enemies(true)
+	_director = AnimDirector.new().setup(engine.bus, _shake, _fx, _actor_for)
+	add_child(_director)
+	_subscribe_log()
+	_refresh(true)
+
+
+# --- Construcción ------------------------------------------------------------
+
+func _build(background: String) -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg = TextureRect.new()
+	_bg.texture = load(background)
+	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg.modulate = Color(0.72, 0.68, 0.8)
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg)
+
+	# Viñeta: oscurece los bordes para que la mirada caiga en los actores.
+	var vignette := TextureRect.new()
+	vignette.texture = SymTheme.vignette_texture()
+	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(vignette)
+
+	_arena = Control.new()
+	_arena.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_arena.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_arena)
+	_shake = CameraShake.new().setup(_arena)
+	add_child(_shake)
+
+	_fx = Control.new()
+	_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arena.add_child(_fx)
+
+	_hand = HandView.new().setup(_db, HAND_CENTER)
+	_hand.deck_point = DECK_POINT
+	_hand.discard_point = DISCARD_POINT
+	_hand.card_clicked.connect(_on_card_clicked)
+	add_child(_hand)
+
+	_arrow = TargetArrow.new().setup()
+	add_child(_arrow)
+
+	_build_hud()
+
+
+func _build_hud() -> void:
+	# Orbe de energía: círculo, no la píldora recortada por el borde de antes.
+	_energy_ring = Panel.new()
+	var ring := SymTheme.panel_style(SymTheme.BG_DEEP, SymTheme.ENERGY_YELLOW, 5, int(ENERGY_R))
+	_energy_ring.add_theme_stylebox_override("panel", ring)
+	_energy_ring.size = Vector2(ENERGY_R * 2.0, ENERGY_R * 2.0)
+	_energy_ring.position = ENERGY_POS - Vector2(ENERGY_R, ENERGY_R)
+	_energy_ring.pivot_offset = Vector2(ENERGY_R, ENERGY_R)
+	_energy_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_energy_ring)
+	_energy_label = SymTheme.title_label("3/3", 34, SymTheme.ENERGY_YELLOW)
+	_energy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_energy_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_energy_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_energy_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_energy_ring.add_child(_energy_label)
+
+	_end_turn_btn = Button.new()
+	_end_turn_btn.text = "Fin de turno"
+	_end_turn_btn.position = END_TURN_RECT.position
+	_end_turn_btn.size = END_TURN_RECT.size
+	_end_turn_btn.custom_minimum_size = END_TURN_RECT.size
+	_end_turn_btn.pressed.connect(_on_end_turn)
+	add_child(_end_turn_btn)
+
+	_piles_label = SymTheme.body_label("", 16)
+	_piles_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_piles_label.size = Vector2(300.0, 26.0)
+	_piles_label.position = Vector2(1600.0, 956.0)
+	_piles_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_piles_label)
+
+	# El log baja a discreto: ahora la información la dan barras y números.
+	_log_label = SymTheme.body_label("", 14, SymTheme.TEXT_LIGHT.darkened(0.3))
+	_log_label.position = Vector2(48.0, 40.0)
+	_log_label.size = Vector2(460.0, 120.0)
+	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_log_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_log_label)
+
+
+func _spawn_player(creature_parts: Array) -> void:
+	_player_view = ActorView.new().setup("player", "Simbionte", PLAYER_H, 340.0)
+	var cv := CreatureView.new()
+	_player_view.set_content(cv, CreatureView.VIEW_SIZE.x)
+	cv.show_creature(_db, creature_parts)
+	_player_view.set_feet(PLAYER_FEET)
+	_arena.add_child(_player_view)
+	_arena.move_child(_player_view, 0)
+
+
+# --- Enemigos ----------------------------------------------------------------
+
+func _sync_enemies(first: bool = false) -> void:
+	var alive: Array = []
+	for entry in engine.current_intents():
+		alive.append(entry["enemy"])
+	# Alta de los que aún no tienen vista.
+	for enemy in alive:
+		if _enemy_views.has(enemy):
+			continue
+		var h := BOSS_H if enemy.max_hp >= 80 else ENEMY_H
+		var view := ActorView.new().setup("enemy", enemy.display_name, h, 360.0)
+		view.set_sprite(_sprite_for(enemy), _tint_for(enemy))
+		view.clicked.connect(_on_enemy_clicked)
+		_arena.add_child(view)
+		_arena.move_child(view, 0)
+		_enemy_views[enemy] = view
+	# Baja de los muertos: la animación de muerte ya la lanzó el director.
+	for enemy in _enemy_views.keys():
+		if not alive.has(enemy):
+			_enemy_views.erase(enemy)
+	_place_enemies(alive)
+	for entry in engine.current_intents():
+		var v: ActorView = _enemy_views.get(entry["enemy"], null)
+		if v != null:
+			v.sync(entry["enemy"], not first)
+			v.show_intent(entry["intent"])
+
+
+func _place_enemies(alive: Array) -> void:
+	var n := alive.size()
+	if n == 0:
+		return
+	var total := ENEMY_SPACING * float(n - 1)
+	for i in n:
+		var v: ActorView = _enemy_views.get(alive[i], null)
+		if v == null:
+			continue
+		var x := ENEMY_CENTER_X - total / 2.0 + ENEMY_SPACING * float(i)
+		v.set_feet(Vector2(x, ENEMY_FEET_Y))
+
+
+## Prefiere el recorte sin fondo si existe; si no, el PNG original.
+func _sprite_for(enemy) -> String:
+	var path: String = enemy.template.sprite
+	var cut := path.replace("res://assets/ai/", "res://assets/ai/cut/")
+	if cut != path and ResourceLoader.exists(cut):
+		return cut
+	return path
+
+
+## ART_DIRECTION §13: todo sprite ajeno se integra con tinte de paleta. Los
+## sprites planos de Kenney lo necesitan; el arte IA ya está en paleta.
+func _tint_for(enemy) -> Color:
+	if String(enemy.template.sprite).contains("/kenney/"):
+		return Color.WHITE.lerp(SymTheme.FLESH_VIOLET, 0.4).darkened(0.05)
+	return Color.WHITE
+
+
+func _actor_for(combatant) -> ActorView:
+	if combatant == engine.player:
+		return _player_view
+	return _enemy_views.get(combatant, null)
+
+
+# --- Refresco ----------------------------------------------------------------
+
+func _subscribe_log() -> void:
+	engine.bus.subscribe("damage_dealt", func(p): _log("%s recibe %d de daño" % [p["target"].display_name, p["amount"]]))
+	engine.bus.subscribe("block_gained", func(p): _log("%s gana %d de bloqueo" % [p["target"].display_name, p["amount"]]))
+	engine.bus.subscribe("power_applied", func(p): _log("%s: +%d %s" % [p["target"].display_name, p["stacks"], SymTheme.power_label(p["power"])]))
+	engine.bus.subscribe("healed", func(p): _log("%s se cura %d" % [p["target"].display_name, p["amount"]]))
+	engine.bus.subscribe("symbiosis_triggered", func(p): _log("¡SIMBIOSIS! %s" % p["card"].display_name(_db)))
+
+
+func _log(line: String) -> void:
+	_log_lines.append(line)
+	if _log_lines.size() > 4:
+		_log_lines.pop_front()
+	if _log_label != null:
+		_log_label.text = "\n".join(_log_lines)
+
+
+func _refresh(first: bool = false) -> void:
+	if engine.phase == CombatEngine.Phase.VICTORY or engine.phase == CombatEngine.Phase.DEFEAT:
+		Sfx.play("victory" if engine.phase == CombatEngine.Phase.VICTORY else "defeat")
+		combat_finished.emit(engine.result())
+		return
+	_set_energy(engine.player.energy)
+	_player_view.sync(engine.player, not first)
+	_piles_label.text = "Robo %d  ·  Descarte %d" % [
+		engine.cards.draw_pile.size(), engine.cards.discard_pile.size()]
+	_sync_enemies(first)
+	_hand.sync(engine.cards.hand, first)
+	_hand.refresh_playable(engine.player.energy)
+
+
+func _set_energy(value: int) -> void:
+	var txt := "%d/%d" % [value, CombatEngine.BASE_ENERGY]
+	if _energy_label.text == txt:
+		return
+	_energy_label.text = txt
+	var tw := TweenKit.scale_tween(_energy_ring)
+	tw.tween_property(_energy_ring, "scale", Vector2.ONE * 1.18, 0.08)
+	tw.tween_property(_energy_ring, "scale", Vector2.ONE, 0.16)
+
+
+# --- Interacción -------------------------------------------------------------
+
+func _needs_target(cv: CardView) -> bool:
+	for eff in cv.card.effective_effects(_db):
+		if eff.get("target", "") == "enemy":
+			return true
+	return false
+
+
+func _on_card_clicked(cv: CardView) -> void:
+	if _busy or engine.phase != CombatEngine.Phase.PLAYER_MAIN:
+		return
+	_dragging = cv
+
+
+func _process(_delta: float) -> void:
+	if _dragging == null or not is_instance_valid(_dragging):
+		return
+	var aiming := _needs_target(_dragging) and get_global_mouse_position().y < PLAY_LINE_Y
+	if aiming:
+		_dragging.aim_anchor = AIM_ANCHOR
+		if not _arrow.visible:
+			_arrow.show_from(AIM_ANCHOR + Vector2(CardView.CARD_SIZE.x / 2.0, 0.0))
+		_set_targetable(true)
+	else:
+		_dragging.aim_anchor = null
+		_arrow.hide_arrow()
+		_set_targetable(false)
+
+
+func _set_targetable(on: bool) -> void:
+	for v in _enemy_views.values():
+		v.set_targetable(on)
+
+
+func _input(event: InputEvent) -> void:
+	if _dragging == null or not is_instance_valid(_dragging):
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		_cancel_drag()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_resolve_drop()
+		get_viewport().set_input_as_handled()
+
+
+func _cancel_drag() -> void:
+	_arrow.hide_arrow()
+	_set_targetable(false)
+	if _dragging != null and is_instance_valid(_dragging):
+		_dragging.end_drag()
+	_dragging = null
+
+
+func _resolve_drop() -> void:
+	var cv := _dragging
+	var mouse := get_global_mouse_position()
+	var aiming := _needs_target(cv) and mouse.y < PLAY_LINE_Y
+	if aiming:
+		var enemy = _enemy_under(mouse)
+		if enemy != null:
+			_cancel_drag()
+			_play(cv, enemy)
+			return
+	elif not _needs_target(cv) and mouse.y < PLAY_LINE_Y:
+		_cancel_drag()
+		_play(cv, null)
+		return
+	_cancel_drag()
+
+
+func _enemy_under(point: Vector2):
+	for enemy in _enemy_views.keys():
+		var v: ActorView = _enemy_views[enemy]
+		if is_instance_valid(v) and v.get_global_rect().has_point(point):
+			return enemy
+	return null
+
+
+func _on_enemy_clicked(_view: ActorView) -> void:
+	pass   # El objetivo se decide al soltar; el clic sólo mantiene el arrastre.
+
+
+## Juega la carta y reproduce la cascada paso a paso antes de refrescar.
+func _play(cv: CardView, target) -> void:
+	if _busy or engine.phase != CombatEngine.Phase.PLAYER_MAIN:
+		return
+	var uid = cv.card.uid
+	var played: bool = _director.run(func(): return engine.play_card(cv.card, target))
+	if not played:
+		cv.animate_reject()
+		return
+	_busy = true
+	Sfx.play("card_play")
+	# La carta sale de la mano YA: la mano se recoloca mientras vuela.
+	var detached := _hand.detach(uid)
+	if detached != null:
+		detached.animate_play(PLAY_CENTER, DISCARD_POINT)
+	_hand.sync(engine.cards.hand)
+	_hand.refresh_playable(engine.player.energy)
+	_set_energy(engine.player.energy)
+	await TweenKit.wait(self, TweenKit.CARD_PLAY_RISE_TIME)
+	await _director.playback()
+	_busy = false
+	_refresh()
+
+
+func _on_end_turn() -> void:
+	if _busy or engine.phase != CombatEngine.Phase.PLAYER_MAIN:
+		return
+	_busy = true
+	Sfx.play("turn_end")
+	_cancel_drag()
+	_director.run(func(): engine.end_turn())
+	await _director.playback()
+	_busy = false
+	_refresh()
+
+

@@ -1,0 +1,226 @@
+class_name SymTheme
+extends RefCounted
+## Paleta y fábrica de tema (docs/ART_DIRECTION.md): la coherencia se compra con
+## paleta, outline y tipografía. El texto SIEMPRE lo renderiza la UI: título
+## Cinzel, cuerpo Alegreya (D10). Todo sprite ajeno se integra con tinte de la
+## paleta y outline oscuro.
+
+const BG_DEEP := Color("1a1423")
+const SURFACE := Color("2b2233")
+const OUTLINE := Color("120d18")
+const FLESH_VIOLET := Color("7a4b8f")
+const BILE_GREEN := Color("4b8f7a")
+const CHITIN_AMBER := Color("8f7a4b")
+const DMG_RED := Color("e2504c")
+const BLOCK_BLUE := Color("4c9be2")
+const VENOM_GREEN := Color("7ee24c")
+const ENERGY_YELLOW := Color("e2c84c")
+const TEXT_LIGHT := Color("e8e2f0")
+
+const RARITY_COLOR := {
+	"starter": Color("b8b8c0"),
+	"common": Color("b8b8c0"),
+	"rare": Color("4c9be2"),
+	"legendary": Color("e2c84c"),
+	"hybrid": Color("7a4b8f"),
+}
+
+const FAMILY_COLOR := {
+	"fauces": Color("e2504c"),
+	"caparazon": Color("8f7a4b"),
+	"glandulas": Color("7ee24c"),
+	"membranas": Color("4b8f7a"),
+	"ninguna": Color("b8b8c0"),
+}
+
+const FAMILY_ICON := {
+	"fauces": "res://assets/game-icons/skoll/fangs.svg",
+	"caparazon": "res://assets/game-icons/lorc/turtle-shell.svg",
+	"glandulas": "res://assets/game-icons/lorc/acid-blob.svg",
+	"membranas": "res://assets/game-icons/lorc/bat-wing.svg",
+	"ninguna": "res://assets/game-icons/lorc/dna1.svg",
+}
+
+const INTENT_ICON := {
+	"sword": "res://assets/game-icons/lorc/crossed-swords.svg",
+	"sword_big": "res://assets/game-icons/lorc/crossed-swords.svg",
+	"shield": "res://assets/game-icons/lorc/checked-shield.svg",
+	"poison": "res://assets/game-icons/lorc/poison-gas.svg",
+	"buff": "res://assets/game-icons/lorc/lightning-arc.svg",
+	"heal": "res://assets/game-icons/zeromancer/heart-plus.svg",
+}
+
+## Estados activos (powers.gd). Antes se pintaban como texto crudo con el id
+## interno; ahora cada uno tiene icono, color y nombre legible.
+const POWER_ICON := {
+	"strength": "res://assets/game-icons/lorc/lightning-arc.svg",
+	"venom": "res://assets/game-icons/lorc/poison-gas.svg",
+	"thorns": "res://assets/game-icons/lorc/spiked-shell.svg",
+	"regen": "res://assets/game-icons/sbed/regeneration.svg",
+}
+
+const POWER_COLOR := {
+	"strength": Color("e2c84c"),
+	"venom": Color("7ee24c"),
+	"thorns": Color("8f7a4b"),
+	"regen": Color("4c9be2"),
+}
+
+const POWER_LABEL := {
+	"strength": "Fuerza",
+	"venom": "Veneno",
+	"thorns": "Espinas",
+	"regen": "Regeneración",
+}
+
+# Las fuentes se cargaban con load() en CADA creación de Label. Se cachean.
+static var _font_title: Font = null
+static var _font_body: Font = null
+
+
+static func font_title() -> Font:
+	if _font_title == null:
+		_font_title = load("res://assets/fonts/cinzel/Cinzel[wght].ttf")
+	return _font_title
+
+
+static func font_body() -> Font:
+	if _font_body == null:
+		_font_body = load("res://assets/fonts/alegreya/Alegreya[wght].ttf")
+	return _font_body
+
+
+## Los SVG de game-icons traen un rectángulo NEGRO de fondo: sobre el panel de
+## una carta se veían como cuadrados negros. Con blend aditivo el negro deja de
+## dibujar y sólo queda el glifo, brillando — que es justo el lenguaje visual
+## bioluminiscente que buscamos. Material compartido: uno para todos los iconos.
+static var _glow_mat: CanvasItemMaterial = null
+
+
+static func glow_material() -> CanvasItemMaterial:
+	if _glow_mat == null:
+		_glow_mat = CanvasItemMaterial.new()
+		_glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return _glow_mat
+
+
+## Icono listo para pegar: tamaño fijo, tintado y sin el fondo negro del SVG.
+static func glow_icon(tex: Texture2D, dim: float, tint: Color) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = tex
+	r.custom_minimum_size = Vector2(dim, dim)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.modulate = tint
+	r.material = glow_material()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+static func power_icon(id: String) -> Texture2D:
+	return load(POWER_ICON.get(id, INTENT_ICON["buff"]))
+
+
+static func power_color(id: String) -> Color:
+	return POWER_COLOR.get(id, TEXT_LIGHT)
+
+
+static func power_label(id: String) -> String:
+	return POWER_LABEL.get(id, id.capitalize())
+
+
+static func family_icon(family: String) -> Texture2D:
+	return load(FAMILY_ICON.get(family, FAMILY_ICON["ninguna"]))
+
+
+static func intent_icon(icon: String) -> Texture2D:
+	return load(INTENT_ICON.get(icon, INTENT_ICON["sword"]))
+
+
+## Fondo de escena: arte pintado tintado a paleta + viñeta que oscurece los
+## bordes para llevar la mirada al centro. Las pantallas de draft, descanso y
+## fusión flotaban sobre un ColorRect plano; con esto comparten atmósfera con
+## el combate.
+static func backdrop(bg_path: String, tint: float = 0.62) -> Control:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var img := TextureRect.new()
+	if ResourceLoader.exists(bg_path):
+		img.texture = load(bg_path)
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	img.set_anchors_preset(Control.PRESET_FULL_RECT)
+	img.modulate = Color(tint, tint * 0.94, tint * 1.1)
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(img)
+	var vig := TextureRect.new()
+	vig.texture = vignette_texture()
+	vig.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vig.stretch_mode = TextureRect.STRETCH_SCALE
+	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(vig)
+	return root
+
+
+static func vignette_texture() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.0))
+	g.set_color(1, Color(BG_DEEP.r, BG_DEEP.g, BG_DEEP.b, 0.88))
+	g.add_point(0.6, Color(0, 0, 0, 0.0))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.05, 0.5)
+	t.width = 512
+	t.height = 288
+	return t
+
+
+static func panel_style(bg: Color, border: Color = OUTLINE, border_w: int = 3, radius: int = 8) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(10)
+	return sb
+
+
+static func build() -> Theme:
+	var t := Theme.new()
+	t.default_font = font_body()
+	t.default_font_size = 16
+	t.set_color("font_color", "Label", TEXT_LIGHT)
+	t.set_font("font", "Button", font_title())
+	t.set_font_size("font_size", "Button", 18)
+	t.set_color("font_color", "Button", TEXT_LIGHT)
+	t.set_color("font_hover_color", "Button", ENERGY_YELLOW)
+	t.set_stylebox("normal", "Button", panel_style(SURFACE, FLESH_VIOLET, 2, 6))
+	t.set_stylebox("hover", "Button", panel_style(SURFACE.lightened(0.08), FLESH_VIOLET, 2, 6))
+	t.set_stylebox("pressed", "Button", panel_style(BG_DEEP, FLESH_VIOLET, 2, 6))
+	t.set_stylebox("disabled", "Button", panel_style(SURFACE.darkened(0.3), OUTLINE, 2, 6))
+	t.set_color("font_disabled_color", "Button", TEXT_LIGHT.darkened(0.5))
+	t.set_stylebox("panel", "PanelContainer", panel_style(SURFACE))
+	return t
+
+
+## Etiqueta con la fuente de títulos (Cinzel) ya aplicada.
+static func title_label(text: String, size: int = 20, color: Color = TEXT_LIGHT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font_title())
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+static func body_label(text: String, size: int = 15, color: Color = TEXT_LIGHT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font_body())
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
