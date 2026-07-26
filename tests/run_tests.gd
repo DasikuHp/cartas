@@ -21,6 +21,10 @@ func _init() -> void:
 		if f == "test_helper.gd":
 			continue
 		var script = load("res://tests/" + f)
+		if script == null or not script.can_instantiate():
+			# Un test que no parsea es un fallo, no un cuelgue: el runner debe terminar.
+			all_failures.append(f + ": el script no parsea o no es instanciable")
+			continue
 		var case = script.new()
 		if not (case is TestCase):
 			continue

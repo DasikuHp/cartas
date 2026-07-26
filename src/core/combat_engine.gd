@@ -18,6 +18,7 @@ var rng: RngService
 var player: Combatant
 var enemies: Array = []          # de EnemyUnit
 var cards := CardGroup.new()
+var harvest_part_ids: Array = []
 
 
 class EnemyUnit:
@@ -44,6 +45,11 @@ func start(p_db: Db, p_rng: RngService, p_player: Combatant, deck: Array, enemy_
 		enemies.append(unit)
 		_roll_intent(unit)
 	cards.setup(deck, rng)
+	# Keywords de SETUP de las partes (espinas de caparazón) — duck-typing: un
+	# Combatant pelado no las tiene.
+	if player.has_method("combat_start_powers"):
+		for entry in player.combat_start_powers():
+			player.add_power(self, entry["power"], entry["stacks"])
 	bus.emit_event("combat_started", {"enemies": enemies})
 	_begin_player_turn()
 
@@ -130,6 +136,7 @@ func result() -> Dictionary:
 		"defeat": phase == Phase.DEFEAT,
 		"turn": turn,
 		"player_hp": player.hp,
+		"harvest_part_ids": harvest_part_ids.duplicate(),
 	}
 
 
@@ -138,9 +145,15 @@ func _begin_player_turn() -> void:
 	phase = Phase.PLAYER_TURN_START
 	player.reset_block()
 	player.energy = BASE_ENERGY
+	var auto_block := _player_stat("block_on_turn_start")
+	if auto_block > 0:
+		queue.enqueue(Actions.block(player, auto_block))
+	var auto_heal := _player_stat("heal_on_turn_start")
+	if auto_heal > 0:
+		queue.enqueue(Actions.heal(player, auto_heal))
 	bus.emit_event("turn_started", {"who": player})
 	queue.resolve_all(self)
-	cards.draw(BASE_DRAW)
+	cards.draw(BASE_DRAW + _player_draw_bonus())
 	if _check_combat_end():
 		return
 	phase = Phase.PLAYER_MAIN
@@ -201,6 +214,12 @@ func _player_stat(stat: String) -> int:
 	return 0
 
 
+func _player_draw_bonus() -> int:
+	if player.has_method("draw_bonus"):
+		return player.draw_bonus(turn == 1)
+	return 0
+
+
 func _execute_intent(e: EnemyUnit) -> void:
 	var intent := e.current_intent
 	match intent.get("move", ""):
@@ -242,6 +261,11 @@ func _check_combat_end() -> bool:
 		if e.is_alive():
 			return false
 	phase = Phase.VICTORY
+	# Harvest (GDD §3): cada enemigo derrotado deja SU parte. El bestiario es la tienda.
+	harvest_part_ids = []
+	for e in enemies:
+		if e.template.part_drop != "":
+			harvest_part_ids.append(e.template.part_drop)
 	_teardown()
 	bus.emit_event("combat_ended", {"victory": true})
 	return true
