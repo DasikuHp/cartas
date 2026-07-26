@@ -1,0 +1,154 @@
+class_name Actions
+extends RefCounted
+## Acciones concretas como inner classes + fábricas estáticas. Cada resolve emite
+## sus eventos en engine.bus; las reacciones de powers se encolan (R2), nunca se
+## ejecutan inline.
+
+
+class DamageAction:
+	extends GameAction
+	var amount: int = 0
+
+	func _init() -> void:
+		kind = "damage"
+
+	func resolve(engine) -> void:
+		var dealt: int = target.take_damage(amount)
+		engine.bus.emit_event("damage_dealt", {
+			"source": source, "target": target, "amount": amount, "hp_lost": dealt,
+		})
+		if not target.is_alive():
+			engine.bus.emit_event("combatant_died", {"target": target, "source": source})
+
+
+class LoseHpAction:
+	extends GameAction
+	## Daño directo que IGNORA el block (veneno). No es un ataque: no dispara Espinas.
+	var amount: int = 0
+
+	func _init() -> void:
+		kind = "lose_hp"
+
+	func resolve(engine) -> void:
+		target.lose_hp(amount)
+		engine.bus.emit_event("hp_lost", {"target": target, "amount": amount})
+		if not target.is_alive():
+			engine.bus.emit_event("combatant_died", {"target": target, "source": source})
+
+
+class HealAction:
+	extends GameAction
+	var amount: int = 0
+
+	func _init() -> void:
+		kind = "heal"
+
+	func resolve(engine) -> void:
+		target.heal(amount)
+		engine.bus.emit_event("healed", {"target": target, "amount": amount})
+
+
+class BlockAction:
+	extends GameAction
+	var amount: int = 0
+
+	func _init() -> void:
+		kind = "block"
+
+	func resolve(engine) -> void:
+		target.gain_block(amount)
+		engine.bus.emit_event("block_gained", {"target": target, "amount": amount})
+
+
+class ApplyPowerAction:
+	extends GameAction
+	var power_id: String = ""
+	var stacks: int = 0
+
+	func _init() -> void:
+		kind = "apply_power"
+
+	func resolve(engine) -> void:
+		target.add_power(engine, power_id, stacks)
+		engine.bus.emit_event("power_applied", {
+			"target": target, "power": power_id, "stacks": stacks, "source": source,
+		})
+
+
+class DrawAction:
+	extends GameAction
+	var amount: int = 0
+
+	func _init() -> void:
+		kind = "draw"
+
+	func is_valid(_engine) -> bool:
+		return true
+
+	func resolve(engine) -> void:
+		engine.draw_cards(amount)
+
+
+class GainEnergyAction:
+	extends GameAction
+	var amount: int = 0
+
+	func _init() -> void:
+		kind = "energy"
+
+	func is_valid(_engine) -> bool:
+		return true
+
+	func resolve(engine) -> void:
+		engine.gain_energy(amount)
+
+
+static func damage(p_source, p_target, p_amount: int) -> DamageAction:
+	var a := DamageAction.new()
+	a.source = p_source
+	a.target = p_target
+	a.amount = p_amount
+	return a
+
+
+static func lose_hp(p_source, p_target, p_amount: int) -> LoseHpAction:
+	var a := LoseHpAction.new()
+	a.source = p_source
+	a.target = p_target
+	a.amount = p_amount
+	return a
+
+
+static func heal(p_target, p_amount: int) -> HealAction:
+	var a := HealAction.new()
+	a.target = p_target
+	a.amount = p_amount
+	return a
+
+
+static func block(p_target, p_amount: int) -> BlockAction:
+	var a := BlockAction.new()
+	a.target = p_target
+	a.amount = p_amount
+	return a
+
+
+static func apply_power(p_source, p_target, p_power_id: String, p_stacks: int) -> ApplyPowerAction:
+	var a := ApplyPowerAction.new()
+	a.source = p_source
+	a.target = p_target
+	a.power_id = p_power_id
+	a.stacks = p_stacks
+	return a
+
+
+static func draw(p_amount: int) -> DrawAction:
+	var a := DrawAction.new()
+	a.amount = p_amount
+	return a
+
+
+static func gain_energy(p_amount: int) -> GainEnergyAction:
+	var a := GainEnergyAction.new()
+	a.amount = p_amount
+	return a
