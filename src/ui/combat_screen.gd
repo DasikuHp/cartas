@@ -50,6 +50,7 @@ var _piles_label: Label
 var _end_turn_btn: Button
 var _log_label: Label
 var _log_lines: Array = []
+var _hand_cursor: HandCursor
 var _dragging: CardView = null
 var _busy: bool = false          # hay una animación en curso: no aceptar input
 
@@ -115,6 +116,10 @@ func _build(background: String) -> void:
 	add_child(_arrow)
 
 	_build_hud()
+
+	# La mano va ÚLTIMA: es el cursor, tiene que dibujarse encima de todo.
+	_hand_cursor = HandCursor.new().setup("leproso")
+	add_child(_hand_cursor)
 
 
 func _build_hud() -> void:
@@ -288,6 +293,8 @@ func _on_card_clicked(cv: CardView) -> void:
 	if _busy or engine.phase != CombatEngine.Phase.PLAYER_MAIN:
 		return
 	_dragging = cv
+	# Agarrar una carta cierra la mano en pinza.
+	_hand_cursor.set_pose("pinch")
 
 
 func _process(_delta: float) -> void:
@@ -328,6 +335,10 @@ func _cancel_drag() -> void:
 	if _dragging != null and is_instance_valid(_dragging):
 		_dragging.end_drag()
 	_dragging = null
+	# Sin carta en la mano, vuelve a señalar. `set_pose` respeta la pose reactiva
+	# de una jugada si acaba de dispararse, porque esa entra con hold.
+	if _hand_cursor.pose == "pinch":
+		_hand_cursor.set_pose("point")
 
 
 func _resolve_drop() -> void:
@@ -370,6 +381,8 @@ func _play(cv: CardView, target) -> void:
 		return
 	_busy = true
 	Sfx.play("card_play")
+	# El gesto lo elige la carta: atacar saca la peineta, defender el OK.
+	_hand_cursor.react_to_card(_db, cv.card)
 	# La carta sale de la mano YA: la mano se recoloca mientras vuela.
 	var detached := _hand.detach(uid)
 	if detached != null:

@@ -1,0 +1,227 @@
+class_name HandCursor
+extends Control
+## Tu mano ES el cursor. Se oculta el puntero del sistema y esta mano lo
+## sustituye: persigue al ratón con retraso, se inclina según la velocidad a la
+## que la mueves, respira, y cambia de pose según lo que estás haciendo.
+##
+## Los números de seguimiento e inclinación NO son inventados: son los mismos
+## que ya usan las cartas (TweenKit.CARD_FOLLOW_SPEED = 22, CARD_ROT_SPEED = 12),
+## medidos sobre referencia real. Que la mano y las cartas compartan velocidad es
+## justo lo que hace que no se sienta que una arrastra a la otra.
+
+signal pose_changed(pose: String)
+
+## Altura en pantalla de la mano. El ancho lo decide el aspecto de cada textura:
+## las imágenes están recortadas al contenido y son verticales (mano + muñeca),
+## así que forzarlas a un cuadro cuadrado las dejaba diminutas.
+const HEIGHT := 640.0
+const DIR := "res://assets/hands/%s_%s.png"
+
+## Poses y su "punta" en coordenadas normalizadas de la textura: el punto que
+## queda exactamente bajo el ratón, y que es TAMBIÉN el centro de rotación y
+## escala — así la mano pivota desde el dedo y no desde su centro.
+const POSES := {
+	"point": Vector2(0.36, 0.015),  # yema del índice — estado por defecto
+	"pinch": Vector2(0.42, 0.02),   # pulgar e índice juntos — agarrando carta
+	"flip": Vector2(0.50, 0.015),   # yema del corazón — tras atacar
+	"ok": Vector2(0.35, 0.015),     # dedo más alto — tras defender
+}
+const CROSSFADE := 0.09
+const POSE_HOLD := 0.55            # cuánto se queda una pose reactiva antes de volver
+const TREMBLE_PX := 3.0            # jitter por acumulación de Temblor
+
+var character: String = "leproso"
+var pose: String = "point"
+
+var _sprites: Dictionary = {}      # pose -> Control (TextureRect o placeholder)
+var _pivot: Control                # contenedor que escala/rota; la mano vive dentro
+var _target: Vector2 = Vector2.ZERO
+var _last_x: float = 0.0
+var _breath: float = 0.0
+var _tremble: int = 0
+var _hold: float = 0.0
+var _squash: float = 0.0
+
+
+func setup(p_character: String = "leproso") -> HandCursor:
+	character = p_character
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	z_index = 250
+	# El pivote es un punto: cada sprite se desplaza para que su "punta" caiga
+	# en (0,0), así rotar y escalar el pivote gira la mano desde el dedo.
+	_pivot = Control.new()
+	_pivot.size = Vector2.ZERO
+	_pivot.pivot_offset = Vector2.ZERO
+	_pivot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_pivot)
+	for name in POSES:
+		_sprites[name] = _build_pose(name)
+	_apply_visibility(pose, true)
+	return self
+
+
+func _ready() -> void:
+	# get_global_mouse_position() necesita viewport: no se puede llamar en setup(),
+	# que corre antes de entrar al árbol.
+	_target = get_global_mouse_position()
+	position = _target
+	_last_x = position.x
+
+
+func _build_pose(name: String) -> Control:
+	var path := DIR % [character, name]
+	var node: Control
+	var dim := Vector2(HEIGHT * 0.36, HEIGHT)
+	if ResourceLoader.exists(path):
+		var tex: Texture2D = load(path)
+		# El ancho sale del aspecto real de la textura recortada.
+		dim = Vector2(HEIGHT * float(tex.get_width()) / float(tex.get_height()), HEIGHT)
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.size = dim
+		node = tr
+	else:
+		# El arte todavía no está: silueta provisional para poder ajustar el TACTO
+		# antes de tener las imágenes. Se sustituye sola cuando aparezcan.
+		node = _placeholder(name, dim)
+	# Desplazamiento para que la punta de la pose quede en el origen del pivote.
+	node.position = -(POSES[name] as Vector2) * dim
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.modulate.a = 0.0
+	_pivot.add_child(node)
+	return node
+
+
+## Silueta poligonal mínima, distinta por pose, solo para desarrollo.
+func _placeholder(name: String, dim: Vector2) -> Control:
+	var poly := Polygon2D.new()
+	var w := dim.x
+	var h := dim.y
+	var pts := PackedVector2Array()
+	match name:
+		"point":
+			pts = PackedVector2Array([
+				Vector2(0.38, 0.02), Vector2(0.46, 0.02), Vector2(0.48, 0.42),
+				Vector2(0.66, 0.46), Vector2(0.72, 0.62), Vector2(0.70, 1.0),
+				Vector2(0.24, 1.0), Vector2(0.22, 0.56), Vector2(0.34, 0.44)])
+		"pinch":
+			pts = PackedVector2Array([
+				Vector2(0.40, 0.06), Vector2(0.52, 0.10), Vector2(0.46, 0.26),
+				Vector2(0.66, 0.44), Vector2(0.72, 0.64), Vector2(0.70, 1.0),
+				Vector2(0.24, 1.0), Vector2(0.22, 0.54), Vector2(0.34, 0.30)])
+		"flip":
+			pts = PackedVector2Array([
+				Vector2(0.46, 0.02), Vector2(0.55, 0.02), Vector2(0.58, 0.48),
+				Vector2(0.72, 0.60), Vector2(0.70, 1.0), Vector2(0.26, 1.0),
+				Vector2(0.24, 0.58), Vector2(0.42, 0.48)])
+		_:
+			pts = PackedVector2Array([
+				Vector2(0.42, 0.08), Vector2(0.56, 0.16), Vector2(0.50, 0.30),
+				Vector2(0.36, 0.24), Vector2(0.34, 0.44), Vector2(0.70, 0.56),
+				Vector2(0.70, 1.0), Vector2(0.24, 1.0), Vector2(0.22, 0.50)])
+	var scaled := PackedVector2Array()
+	for p in pts:
+		scaled.append(Vector2(p.x * w, p.y * h))
+	poly.polygon = scaled
+	poly.color = SymTheme.SURFACE.lightened(0.12)
+	var host := Control.new()
+	host.size = dim
+	host.add_child(poly)
+	return host
+
+
+# --- Poses -------------------------------------------------------------------
+
+## Cambia de pose. `hold` la mantiene un momento y luego vuelve a "point".
+func set_pose(name: String, hold: bool = false) -> void:
+	if not POSES.has(name) or name == pose:
+		if hold:
+			_hold = POSE_HOLD
+		return
+	var prev := pose
+	pose = name
+	_hold = POSE_HOLD if hold else 0.0
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(_sprites[prev], "modulate:a", 0.0, CROSSFADE)
+	tw.tween_property(_sprites[name], "modulate:a", 1.0, CROSSFADE)
+	# Un golpe seco al cambiar: es lo que hace que el gesto se sienta hecho y no
+	# interpolado.
+	_squash = 1.0
+	pose_changed.emit(name)
+
+
+## Pose reactiva según la carta jugada: atacar saca la peineta, defender el OK.
+func react_to_card(db: Db, card: CardInstance) -> void:
+	var offensive := false
+	for eff in card.effective_effects(db):
+		if eff.get("op", "") == "damage":
+			offensive = true
+			break
+	set_pose("flip" if offensive else "ok", true)
+
+
+func set_tremble(stacks: int) -> void:
+	_tremble = maxi(stacks, 0)
+
+
+## Latido: un pinchazo de escala sincronizado con el pulso del combate.
+func beat(strength: float = 0.5) -> void:
+	_squash = maxf(_squash, clampf(strength, 0.0, 1.0) * 0.6)
+
+
+func _apply_visibility(name: String, instant: bool) -> void:
+	for n in _sprites:
+		var a := 1.0 if n == name else 0.0
+		if instant:
+			(_sprites[n] as Control).modulate.a = a
+
+
+# --- Movimiento --------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	_target = get_global_mouse_position()
+	position = TweenKit.damp(position, _target, TweenKit.CARD_FOLLOW_SPEED, delta)
+
+	# Inclinación derivada de la VELOCIDAD, igual que las cartas: la mano ondea
+	# al moverla rápido y se endereza sola al parar.
+	var max_rot := deg_to_rad(TweenKit.CARD_ROT_MAX_DEG * 0.7)
+	var desired := clampf(
+		(position.x - _last_x) * TweenKit.CARD_ROT_FACTOR * -0.05,
+		-max_rot, max_rot)
+	_pivot.rotation = TweenKit.damp(_pivot.rotation, desired, TweenKit.CARD_ROT_SPEED, delta)
+	_last_x = position.x
+
+	# Las poses reactivas (peineta, OK) se sostienen un momento y se deshacen
+	# solas: el gesto es una reacción, no un estado.
+	if _hold > 0.0:
+		_hold -= delta
+		if _hold <= 0.0 and pose != "point":
+			set_pose("point")
+
+	# Respiración + el golpe de la pose, compuestos sobre la misma escala.
+	_breath += delta
+	var b := 1.0 + sin(_breath * TAU / TweenKit.BREATH_PERIOD) * TweenKit.BREATH_AMOUNT
+	_squash = maxf(_squash - delta * 5.0, 0.0)
+	var s := 1.0 + _squash * 0.16
+	_pivot.scale = Vector2(b * s, (2.0 - b) * s)
+
+	# Temblor: el castigo por desincronizar se VE en la mano antes de leerse en
+	# ningún contador.
+	if _tremble > 0:
+		var mag := TREMBLE_PX * float(_tremble)
+		_pivot.position = Vector2(
+			randf_range(-mag, mag), randf_range(-mag, mag))
+	elif _pivot.position != Vector2.ZERO:
+		_pivot.position = Vector2.ZERO
+
+
+func _notification(what: int) -> void:
+	# El puntero del sistema estorba: la mano lo sustituye.
+	if what == NOTIFICATION_ENTER_TREE:
+		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+	elif what == NOTIFICATION_EXIT_TREE:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
