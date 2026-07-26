@@ -1,14 +1,23 @@
 class_name CardInstance
 extends RefCounted
 ## Estado POR COPIA de una carta (D3). La plantilla nunca se muta.
-## fusion_lineage y times_played existen ya (contratos GDD §4.1/§4.3) aunque
-## fusión y metamorfosis se implementen en fases 2-3.
+## Una HÍBRIDA (fusión, GDD §4.1) no tiene plantilla propia: materializa nombre,
+## coste, tipo, familias, efectos y symbiosis en la instancia al fusionarse
+## (herencia de los efectos EFECTIVOS de los padres, upgrades incluidos) y se
+## serializa completa — el save es autocontenido.
 
 var uid: int = 0
 var template_id: String = ""
 var upgraded: bool = false
 var times_played: int = 0
-var fusion_lineage: Array = []   # ids de plantillas padre; máx 2; llenado en fase 2
+var fusion_lineage: Array = []   # ids de plantillas padre; 2 entradas = híbrida (cap §4.1)
+var fusion_name: String = ""
+var fusion_type: String = ""     # "attack" si algún padre lo era
+var fusion_cost: int = 0
+var fusion_families: Array = []
+var fusion_effects: Array = []
+var fusion_symbiosis: Array = [] # bloques symbiosis heredados de los padres
+var fusion_text: String = ""
 
 
 static func create(p_template_id: String, p_uid: int) -> CardInstance:
@@ -18,20 +27,75 @@ static func create(p_template_id: String, p_uid: int) -> CardInstance:
 	return ci
 
 
+func is_hybrid() -> bool:
+	return fusion_lineage.size() >= 2
+
+
+## Ids de plantilla que esta carta "cuenta como" (symbiosis, GDD §4.2): una carta
+## normal es su plantilla; una híbrida cuenta como sus DOS padres.
+func counts_as_ids() -> Array:
+	if is_hybrid():
+		return fusion_lineage.duplicate()
+	return [template_id]
+
+
 func effective_cost(db: Db) -> int:
+	if is_hybrid():
+		return fusion_cost
 	return db.card(template_id).cost
 
 
 func effective_effects(db: Db) -> Array:
+	if is_hybrid():
+		return fusion_effects.duplicate(true)
 	var t := db.card(template_id)
 	if upgraded and t.upgrade.has("effects"):
 		return (t.upgrade["effects"] as Array).duplicate(true)
 	return t.effects.duplicate(true)
 
 
+func effective_type(db: Db) -> String:
+	if is_hybrid():
+		return fusion_type
+	return db.card(template_id).type
+
+
+func effective_families(db: Db) -> Array:
+	if is_hybrid():
+		return fusion_families.duplicate()
+	return [db.card(template_id).family]
+
+
+## Bloques symbiosis de la carta: [] o [bloque] para una normal; 0-2 para híbrida.
+func effective_symbiosis(db: Db) -> Array:
+	if is_hybrid():
+		return fusion_symbiosis.duplicate(true)
+	var t := db.card(template_id)
+	if t.symbiosis.is_empty():
+		return []
+	return [t.symbiosis.duplicate(true)]
+
+
+func is_implemented(db: Db) -> bool:
+	if is_hybrid():
+		return true
+	return db.card(template_id).implemented
+
+
 func display_name(db: Db) -> String:
+	if is_hybrid():
+		return fusion_name
 	var t := db.card(template_id)
 	return t.name + ("+" if upgraded else "")
+
+
+func display_text(db: Db) -> String:
+	if is_hybrid():
+		return fusion_text
+	var t := db.card(template_id)
+	if upgraded and t.upgrade.has("text"):
+		return t.upgrade["text"]
+	return t.text
 
 
 func upgrade() -> void:
@@ -45,6 +109,13 @@ func to_dict() -> Dictionary:
 		"upgraded": upgraded,
 		"times_played": times_played,
 		"fusion_lineage": fusion_lineage.duplicate(),
+		"fusion_name": fusion_name,
+		"fusion_type": fusion_type,
+		"fusion_cost": fusion_cost,
+		"fusion_families": fusion_families.duplicate(),
+		"fusion_effects": fusion_effects.duplicate(true),
+		"fusion_symbiosis": fusion_symbiosis.duplicate(true),
+		"fusion_text": fusion_text,
 	}
 
 
@@ -55,4 +126,11 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	ci.upgraded = d.get("upgraded", false)
 	ci.times_played = int(d.get("times_played", 0))
 	ci.fusion_lineage = (d.get("fusion_lineage", []) as Array).duplicate()
+	ci.fusion_name = d.get("fusion_name", "")
+	ci.fusion_type = d.get("fusion_type", "")
+	ci.fusion_cost = int(d.get("fusion_cost", 0))
+	ci.fusion_families = (d.get("fusion_families", []) as Array).duplicate()
+	ci.fusion_effects = (d.get("fusion_effects", []) as Array).duplicate(true)
+	ci.fusion_symbiosis = (d.get("fusion_symbiosis", []) as Array).duplicate(true)
+	ci.fusion_text = d.get("fusion_text", "")
 	return ci

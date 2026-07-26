@@ -14,6 +14,7 @@ const cards = read("cards.json");
 const parts = read("parts.json");
 const enemies = read("enemies.json");
 const encounters = read("encounters.json");
+const fusionRules = read("fusion_rules.json");
 
 const errors = [];
 const err = (msg) => errors.push(msg);
@@ -60,6 +61,20 @@ for (const c of cards) {
   if (c.cost < 0 || c.cost > 3) err(`${ctx}: coste ${c.cost} fuera de banda 0-3`);
   checkEffects(c.effects, ctx);
   if (c.upgrade?.effects) checkEffects(c.upgrade.effects, ctx + " (upgrade)");
+  // Simbionte(X) (GDD §4.2): host carta o family:<familia>, zona declarada, efectos válidos.
+  if (c.symbiosis !== undefined) {
+    const s = c.symbiosis;
+    if (!["played_this_combat", "in_hand"].includes(s.zone))
+      err(`${ctx}: symbiosis.zone "${s.zone}" (solo played_this_combat | in_hand, D8)`);
+    if (typeof s.host !== "string" || s.host === "") err(`${ctx}: symbiosis.host ausente`);
+    else if (s.host.startsWith("family:")) {
+      const fam = s.host.slice(7);
+      if (!FAMILIES.has(fam) || fam === "ninguna") err(`${ctx}: symbiosis.host familia "${fam}"`);
+    } else if (!cardIds.has(s.host)) err(`${ctx}: symbiosis.host "${s.host}" no existe`);
+    else if (s.host === c.id) err(`${ctx}: una carta no puede ser su propio huésped`);
+    if (!Array.isArray(s.effects) || s.effects.length === 0) err(`${ctx}: symbiosis.effects vacío`);
+    else checkEffects(s.effects, ctx + " (symbiosis)");
+  }
   if (c.implemented === false && c.rarity !== "legendary")
     err(`${ctx}: solo la legendaria-spec puede ir sin implementar (D6)`);
   // Banda de balance: daño EFECTIVO por energía de COMUNES entre 5 y 7 (GDD §6).
@@ -115,8 +130,27 @@ for (const [act, nodes] of Object.entries(encounters)) {
   for (const [i, n] of nodes.entries()) {
     const ctx = `${act}[${i}]`;
     if (!["combat", "elite", "rest", "boss"].includes(n.type)) err(`${ctx}: type "${n.type}"`);
-    for (const eid of n.pool ?? []) if (!enemyIds.has(eid)) err(`${ctx}: enemigo "${eid}" no existe`);
+    for (const eid of n.pool ?? []) {
+      if (!enemyIds.has(eid)) err(`${ctx}: enemigo "${eid}" no existe`);
+      // Suelo de fusión (GDD §4.1): el plasma solo existe tras la élite. Un
+      // enemigo que pague plasma en un nodo "combat" normal rompe el suelo.
+      const en = enemies.find((e) => e.id === eid);
+      if (n.type === "combat" && en?.drops_plasma)
+        err(`${ctx}: ${eid} paga plasma en un combate normal (rompe el suelo de fusión)`);
+    }
   }
+}
+
+// ---- reglas de fusión (GDD §4.1) ----
+if (!Array.isArray(fusionRules.compatible) || fusionRules.compatible.length === 0)
+  err("fusion_rules: whitelist vacía");
+const seenPairs = new Set();
+for (const p of fusionRules.compatible ?? []) {
+  if (!Array.isArray(p) || p.length !== 2) { err(`fusion_rules: par inválido ${JSON.stringify(p)}`); continue; }
+  for (const fam of p) if (!FAMILIES.has(fam) || fam === "ninguna") err(`fusion_rules: familia "${fam}"`);
+  const key = [...p].sort().join("+");
+  if (seenPairs.has(key)) err(`fusion_rules: par duplicado ${key}`);
+  seenPairs.add(key);
 }
 
 // ---- resumen ----

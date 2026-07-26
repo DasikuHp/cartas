@@ -9,6 +9,7 @@ var is_boss: bool
 var intent_mode: String     # cycle | random
 var intents: Array          # [{move, amount?, power?, stacks?, target?, times?, icon}]
 var part_drop: String       # id de PartTemplate que suelta al morir
+var drops_plasma: bool      # true solo en élite/jefe: sostiene el suelo de fusión (§4.1)
 var sprite: String
 
 
@@ -21,5 +22,6 @@ static func from_dict(d: Dictionary) -> EnemyTemplate:
 	t.intent_mode = d.get("intent_mode", "cycle")
 	t.intents = (d.get("intents", []) as Array).duplicate(true)
 	t.part_drop = d.get("part_drop", "")
+	t.drops_plasma = d.get("drops_plasma", false)
 	t.sprite = d.get("sprite", "")
 	return t

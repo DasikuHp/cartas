@@ -5,10 +5,11 @@ extends TestCase
 
 func test_db_loads_all_content() -> void:
 	var db := Db.load_all()
-	assert_eq(db.all_cards().size(), 16, "16 plantillas de carta")
+	assert_eq(db.all_cards().size(), 19, "19 plantillas de carta (16 slice 1 + 3 simbiontes)")
 	assert_eq(db.all_parts().size(), 10, "10 plantillas de parte")
 	assert_eq(db.enemies.size(), 8, "8 enemigos")
 	assert_eq(db.encounters().size(), 6, "6 nodos en acto 1")
+	assert_eq(db.fusion_pairs.size(), 3, "whitelist de fusión cargada (§4.1)")
 
 
 func test_every_enemy_drops_existing_part() -> void:

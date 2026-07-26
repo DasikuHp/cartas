@@ -19,6 +19,8 @@ var player: Combatant
 var enemies: Array = []          # de EnemyUnit
 var cards := CardGroup.new()
 var harvest_part_ids: Array = []
+var plasma_dropped: int = 0
+var played_template_ids: Array = []   # historial para symbiosis "played_this_combat" (§4.2)
 
 
 class EnemyUnit:
@@ -66,23 +68,34 @@ func current_intents() -> Array:
 func play_card(ci: CardInstance, target = null) -> bool:
 	if phase != Phase.PLAYER_MAIN:
 		return false
-	var t := db.card(ci.template_id)
-	if not t.implemented:
+	if not ci.is_implemented(db):
 		return false
 	if not cards.hand.has(ci):
 		return false
-	if t.cost > player.energy:
+	var cost := ci.effective_cost(db)
+	if cost > player.energy:
 		return false
-	if _needs_enemy_target(t) and (target == null or not target.is_alive()):
+	var effs := ci.effective_effects(db)
+	# Simbiosis (GDD §4.2): condición evaluada AL JUGAR, con la mano/historial de
+	# ese momento; los efectos extra se encolan tras los base (misma FIFO, R1-R6).
+	var extra := _symbiosis_effects(ci)
+	if (_effects_need_enemy_target(effs) or _effects_need_enemy_target(extra)) and (target == null or not target.is_alive()):
 		return false
-	player.energy -= t.cost
+	player.energy -= cost
 	ci.times_played += 1
+	var ctype := ci.effective_type(db)
 	var exhausts := false
-	for eff in ci.effective_effects(db):
+	for eff in effs:
 		if eff.get("op", "") == "exhaust_self":
 			exhausts = true
 		else:
-			_enqueue_effect(eff, t, target)
+			_enqueue_effect(eff, ctype, target)
+	for eff in extra:
+		if eff.get("op", "") != "exhaust_self":
+			_enqueue_effect(eff, ctype, target)
+	_register_played(ci)
+	if not extra.is_empty():
+		bus.emit_event("symbiosis_triggered", {"card": ci})
 	if exhausts:
 		cards.exhaust_card(ci)
 	else:
@@ -137,6 +150,7 @@ func result() -> Dictionary:
 		"turn": turn,
 		"player_hp": player.hp,
 		"harvest_part_ids": harvest_part_ids.duplicate(),
+		"plasma_dropped": plasma_dropped,
 	}
 
 
@@ -159,20 +173,61 @@ func _begin_player_turn() -> void:
 	phase = Phase.PLAYER_MAIN
 
 
-func _needs_enemy_target(t: CardTemplate) -> bool:
-	for eff in t.effects:
+func _effects_need_enemy_target(effs: Array) -> bool:
+	for eff in effs:
 		if eff.get("target", "") == "enemy":
 			return true
 	return false
 
 
-func _enqueue_effect(eff: Dictionary, t: CardTemplate, target) -> void:
+## Efectos extra de los bloques symbiosis cuya condición se cumple AHORA (§4.2).
+func _symbiosis_effects(ci: CardInstance) -> Array:
+	var out: Array = []
+	for block in ci.effective_symbiosis(db):
+		if _symbiosis_met(ci, block):
+			out.append_array((block.get("effects", []) as Array).duplicate(true))
+	return out
+
+
+func _symbiosis_met(ci: CardInstance, block: Dictionary) -> bool:
+	var host: String = block.get("host", "")
+	match block.get("zone", ""):
+		"played_this_combat":
+			for tid in played_template_ids:
+				if _matches_host(tid, host):
+					return true
+			return false
+		"in_hand":
+			for other in cards.hand:
+				if other == ci:
+					continue
+				for tid in other.counts_as_ids():
+					if _matches_host(tid, host):
+						return true
+			return false
+	assert(false, "zona symbiosis desconocida: " + str(block.get("zone", "")))
+	return false
+
+
+func _matches_host(template_id: String, host: String) -> bool:
+	if host.begins_with("family:"):
+		return db.card(template_id).family == host.substr(7)
+	return template_id == host
+
+
+func _register_played(ci: CardInstance) -> void:
+	for tid in ci.counts_as_ids():
+		if not played_template_ids.has(tid):
+			played_template_ids.append(tid)
+
+
+func _enqueue_effect(eff: Dictionary, card_type: String, target) -> void:
 	var op: String = eff.get("op", "")
 	match op:
 		"damage":
 			var amount: int = int(eff["amount"]) + player.power_stacks("strength") + _player_stat("damage_bonus")
 			for tgt in _resolve_targets(eff.get("target", "enemy"), target):
-				queue.enqueue(Actions.damage(player, tgt, amount, t.type == "attack"))
+				queue.enqueue(Actions.damage(player, tgt, amount, card_type == "attack"))
 		"block":
 			queue.enqueue(Actions.block(player, int(eff["amount"]) + _player_stat("block_bonus")))
 		"draw":
@@ -263,9 +318,12 @@ func _check_combat_end() -> bool:
 	phase = Phase.VICTORY
 	# Harvest (GDD §3): cada enemigo derrotado deja SU parte. El bestiario es la tienda.
 	harvest_part_ids = []
+	plasma_dropped = 0
 	for e in enemies:
 		if e.template.part_drop != "":
 			harvest_part_ids.append(e.template.part_drop)
+		if e.template.drops_plasma:
+			plasma_dropped += 1
 	_teardown()
 	bus.emit_event("combat_ended", {"victory": true})
 	return true

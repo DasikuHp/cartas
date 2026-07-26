@@ -257,6 +257,66 @@
     }
   },
   {
+    "id": "card_vaina_espinosa",
+    "name": "Vaina espinosa",
+    "type": "skill",
+    "family": "caparazon",
+    "cost": 1,
+    "rarity": "common",
+    "text": "Gana 4 de bloqueo. Simbiosis — si jugaste una carta de fauces este combate: gana 2 de Espinas.",
+    "effects": [{ "op": "block", "amount": 4, "target": "self" }],
+    "symbiosis": {
+      "host": "family:fauces",
+      "zone": "played_this_combat",
+      "effects": [{ "op": "apply_power", "power": "thorns", "stacks": 2, "target": "self" }]
+    },
+    "tags": ["defensa", "reactivo", "simbiosis"],
+    "upgrade": { "text": "Gana 6 de bloqueo. Simbiosis — si jugaste una carta de fauces este combate: gana 2 de Espinas.", "effects": [{ "op": "block", "amount": 6, "target": "self" }] }
+  },
+  {
+    "id": "card_nectar_simbiotico",
+    "name": "Néctar simbiótico",
+    "type": "attack",
+    "family": "glandulas",
+    "cost": 1,
+    "rarity": "common",
+    "text": "Inflige 3 de daño y aplica 2 de Veneno. Simbiosis — si tienes Secreción en la mano: roba 1 carta.",
+    "effects": [
+      { "op": "damage", "amount": 3, "target": "enemy" },
+      { "op": "apply_power", "power": "venom", "stacks": 2, "target": "enemy" }
+    ],
+    "symbiosis": {
+      "host": "card_secrecion",
+      "zone": "in_hand",
+      "effects": [{ "op": "draw", "amount": 1 }]
+    },
+    "tags": ["veneno", "simbiosis"],
+    "upgrade": {
+      "text": "Inflige 4 de daño y aplica 3 de Veneno. Simbiosis — si tienes Secreción en la mano: roba 1 carta.",
+      "effects": [
+        { "op": "damage", "amount": 4, "target": "enemy" },
+        { "op": "apply_power", "power": "venom", "stacks": 3, "target": "enemy" }
+      ]
+    }
+  },
+  {
+    "id": "card_ala_portadora",
+    "name": "Ala portadora",
+    "type": "skill",
+    "family": "membranas",
+    "cost": 1,
+    "rarity": "common",
+    "text": "Gana 3 de bloqueo. Simbiosis — si tienes una carta de glándulas en la mano: roba 1 carta.",
+    "effects": [{ "op": "block", "amount": 3, "target": "self" }],
+    "symbiosis": {
+      "host": "family:glandulas",
+      "zone": "in_hand",
+      "effects": [{ "op": "draw", "amount": 1 }]
+    },
+    "tags": ["motor", "simbiosis"],
+    "upgrade": { "text": "Gana 5 de bloqueo. Simbiosis — si tienes una carta de glándulas en la mano: roba 1 carta.", "effects": [{ "op": "block", "amount": 5, "target": "self" }] }
+  },
+  {
     "id": "card_celula_madre",
     "name": "Célula Madre",
     "type": "skill",

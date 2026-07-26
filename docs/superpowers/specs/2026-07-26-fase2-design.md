@@ -40,11 +40,14 @@ El validador Node comprueba que toda familia citada existe.
 `"drops_plasma": true` en `enemies.json` — la élite y el jefe del acto 1. `RunState` lo
 incrementa al procesar la victoria.
 
-**Suelo anti-degeneración (§4.1)**: `tests/sim_fusion_floor.gd` — enumera TODAS las fusiones
-alcanzables con el pool del acto 1 y las reglas de whitelist, y para cada híbrida simula
-(semilla fija, política greedy: jugar la híbrida + mejores cartas por daño) el primer turno
-contra CADA enemigo del acto 1. Assert: ningún enemigo muere en 1 turno. Corre dentro de la
-suite normal (es rápido: pares acotados por whitelist × 8 enemigos).
+**Suelo anti-degeneración (§4.1)**: `tests/test_fusion_floor.gd`. Implementado como cota
+peor-caso determinista, ESTRICTAMENTE más fuerte que la sim semillada del plan original
+(la mano ideal domina a cualquier mano robada): (1) contrato estructural — el plasma solo
+lo pagan élite/jefe, así que la primera híbrida de una run solo puede pelear contra el
+jefe; el validador Node además rechaza `drops_plasma` en nodos combat; (2) contrato
+aritmético — para CADA híbrida alcanzable, daño máximo turno 1 con mano ideal (híbrida +
+mejor relleno por knapsack sin límite de copias + todos los bonus de partes alcanzables +
+veneno 1:1) < HP del jefe.
 
 ## Bloque 1 — Simbionte(X) (GDD §4.2)
 

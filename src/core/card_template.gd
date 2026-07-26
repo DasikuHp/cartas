@@ -12,6 +12,7 @@ var text: String
 var effects: Array          # [{op, amount?, target?, power?, stacks?}]
 var tags: Array
 var upgrade: Dictionary     # {text, effects} — vacío si no tiene
+var symbiosis: Dictionary   # {host, zone, effects} — vacío si no es simbionte (GDD §4.2)
 var implemented: bool       # false = solo spec (p.ej. legendaria de fase 3)
 
 
@@ -27,5 +28,6 @@ static func from_dict(d: Dictionary) -> CardTemplate:
 	t.effects = (d.get("effects", []) as Array).duplicate(true)
 	t.tags = (d.get("tags", []) as Array).duplicate()
 	t.upgrade = (d.get("upgrade", {}) as Dictionary).duplicate(true)
+	t.symbiosis = (d.get("symbiosis", {}) as Dictionary).duplicate(true)
 	t.implemented = d.get("implemented", true)
 	return t

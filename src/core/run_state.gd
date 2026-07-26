@@ -23,6 +23,7 @@ var player_max_hp: int = BASE_HP
 var encounter_index: int = 0
 var next_uid: int = 1
 var pending_rewards: Array = []  # [{type:"part"|"card", id}]
+var plasma: int = 0              # recurso de fusión (§4.1): solo lo pagan élite/jefe
 var defeated: bool = false
 
 
@@ -82,6 +83,7 @@ func apply_combat_result(r: Dictionary) -> void:
 		defeated = true
 		return
 	player_hp = min(player_max_hp, int(r.get("player_hp", player_hp)))
+	plasma += int(r.get("plasma_dropped", 0))
 	pending_rewards = []
 	# El harvest SIEMPRE es opción de draft (una por parte cosechada)…
 	for part_id in r.get("harvest_part_ids", []):
@@ -112,6 +114,35 @@ func skip_reward() -> void:
 	pending_rewards = []
 
 
+## Fusión en la fase de mixeo (GDD §4.1). La UI muestra can_fuse_cards().reason
+## cuando bloquea; fuse_cards gasta 1 plasma, consume a y b y añade la híbrida.
+func can_fuse_cards(uid_a: int, uid_b: int) -> Dictionary:
+	return Fusion.can_fuse(_card_by_uid(uid_a), _card_by_uid(uid_b), deck, plasma, db)
+
+
+func fuse_cards(uid_a: int, uid_b: int) -> Dictionary:
+	var a := _card_by_uid(uid_a)
+	var b := _card_by_uid(uid_b)
+	var chk := Fusion.can_fuse(a, b, deck, plasma, db)
+	if not chk["ok"]:
+		return chk
+	var h := Fusion.fuse(a, b, db, next_uid)
+	next_uid += 1
+	deck.erase(a)
+	deck.erase(b)
+	deck.append(h)
+	plasma -= 1
+	return {"ok": true, "reason": "", "card": h}
+
+
+func _card_by_uid(p_uid: int) -> CardInstance:
+	for ci in deck:
+		if ci.uid == p_uid:
+			return ci
+	assert(false, "uid no está en el deck: %d" % p_uid)
+	return null
+
+
 func _roll_card_reward() -> String:
 	var rarity := "common" if rng.randi_range("rewards", 0, 99) < 75 else "rare"
 	var pool: Array = []
@@ -138,6 +169,7 @@ func to_dict() -> Dictionary:
 		"encounter_index": encounter_index,
 		"next_uid": next_uid,
 		"pending_rewards": pending_rewards.duplicate(true),
+		"plasma": plasma,
 		"defeated": defeated,
 	}
 
@@ -156,5 +188,6 @@ static func from_dict(d: Dictionary, p_db: Db) -> RunState:
 	run.encounter_index = int(d["encounter_index"])
 	run.next_uid = int(d["next_uid"])
 	run.pending_rewards = (d.get("pending_rewards", []) as Array).duplicate(true)
+	run.plasma = int(d.get("plasma", 0))
 	run.defeated = d.get("defeated", false)
 	return run

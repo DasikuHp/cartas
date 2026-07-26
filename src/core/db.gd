@@ -7,6 +7,7 @@ extends RefCounted
 var cards: Dictionary = {}      # id -> CardTemplate
 var parts: Dictionary = {}      # id -> PartTemplate
 var enemies: Dictionary = {}    # id -> EnemyTemplate
+var fusion_pairs: Array = []    # whitelist de pares de familias (GDD §4.1)
 var _encounters: Array = []
 
 
@@ -26,6 +27,8 @@ static func load_all(base_path: String = "res://data") -> Db:
 		db.enemies[e.id] = e
 	var enc: Dictionary = _read_json_dict(base_path + "/encounters.json")
 	db._encounters = (enc.get("act1", []) as Array).duplicate(true)
+	var fr: Dictionary = _read_json_dict(base_path + "/fusion_rules.json")
+	db.fusion_pairs = (fr.get("compatible", []) as Array).duplicate(true)
 	db._check_refs()
 	return db
 

@@ -1,0 +1,71 @@
+class_name Fusion
+extends RefCounted
+## Fusión (gene splicing) — GDD §4.1, topes anti-degeneración D7:
+## máx 1 fusión por carta (las híbridas no re-fusionan), familias compatibles por
+## whitelist (data/fusion_rules.json), coste = min+1, herencia de AMBOS arrays de
+## efectos EFECTIVOS (upgrades incluidos) y MAX de contadores, jamás suma.
+## El plasma es el recurso raro: solo lo sueltan élite/jefe (drops_plasma), así
+## que ninguna híbrida existe antes de la élite — ese es el suelo del acto 1
+## (contrato en test_fusion_floor.gd).
+## Bloqueo anti-feel-bad (§4.2): no se consume una carta referenciada como
+## huésped POR ID por un simbionte del mazo. Un host "family:X" no bloquea:
+## una familia no se agota con una fusión (siempre se puede cosechar más).
+
+
+static func can_fuse(a: CardInstance, b: CardInstance, deck: Array, plasma: int, db: Db) -> Dictionary:
+	if plasma < 1:
+		return _no("sin_plasma")
+	if a == b:
+		return _no("misma_instancia")
+	if a.is_hybrid() or b.is_hybrid():
+		return _no("hibrida_no_refusiona")
+	if not a.is_implemented(db) or not b.is_implemented(db):
+		return _no("carta_spec")
+	if not compatible(db.card(a.template_id).family, db.card(b.template_id).family, db.fusion_pairs):
+		return _no("familias_incompatibles")
+	var hosts := _surviving_symbiont_hosts(deck, a, b, db)
+	if hosts.has(a.template_id) or hosts.has(b.template_id):
+		return _no("huesped_de_simbionte")
+	return {"ok": true, "reason": ""}
+
+
+## Crea la híbrida. NO consume plasma ni toca el deck: eso es del llamador (RunState).
+static func fuse(a: CardInstance, b: CardInstance, db: Db, p_uid: int) -> CardInstance:
+	var ta := db.card(a.template_id)
+	var tb := db.card(b.template_id)
+	var h := CardInstance.create(a.template_id, p_uid)
+	h.fusion_lineage = [a.template_id, b.template_id]
+	h.fusion_name = ta.name + "-" + tb.name
+	h.fusion_type = "attack" if (ta.type == "attack" or tb.type == "attack") else "skill"
+	h.fusion_cost = mini(a.effective_cost(db), b.effective_cost(db)) + 1
+	h.fusion_families = [ta.family, tb.family]
+	h.fusion_effects = a.effective_effects(db) + b.effective_effects(db)
+	h.fusion_symbiosis = a.effective_symbiosis(db) + b.effective_symbiosis(db)
+	h.fusion_text = a.display_text(db) + " " + b.display_text(db)
+	h.times_played = maxi(a.times_played, b.times_played)
+	return h
+
+
+static func compatible(fam_a: String, fam_b: String, pairs: Array) -> bool:
+	for p in pairs:
+		if (p[0] == fam_a and p[1] == fam_b) or (p[0] == fam_b and p[1] == fam_a):
+			return true
+	return false
+
+
+## Hosts (por id de plantilla) referenciados por simbiontes que SOBREVIVEN a la
+## fusión — el mazo menos a y b: si el propio simbionte se fusiona, libera a su huésped.
+static func _surviving_symbiont_hosts(deck: Array, a: CardInstance, b: CardInstance, db: Db) -> Dictionary:
+	var out: Dictionary = {}
+	for ci in deck:
+		if ci == a or ci == b:
+			continue
+		for block in ci.effective_symbiosis(db):
+			var host: String = block.get("host", "")
+			if host != "" and not host.begins_with("family:"):
+				out[host] = true
+	return out
+
+
+static func _no(reason: String) -> Dictionary:
+	return {"ok": false, "reason": reason}

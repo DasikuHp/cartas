@@ -1,0 +1,8 @@
+{
+  "compatible": [
+    ["fauces", "glandulas"],
+    ["caparazon", "membranas"],
+    ["fauces", "caparazon"]
+  ],
+  "note": "Whitelist GDD 4.1 - no producto cartesiano. Un par ausente NO fusiona."
+}
