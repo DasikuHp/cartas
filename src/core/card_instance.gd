@@ -18,6 +18,10 @@ var fusion_families: Array = []
 var fusion_effects: Array = []
 var fusion_symbiosis: Array = [] # bloques symbiosis heredados de los padres
 var fusion_text: String = ""
+## Clave de ilustración de lo nacido: "fusion/<brazo>_<familiaA>_<familiaB>". Sin
+## esto una carta amalgamada tendría que heredar el arte del principal, y las 36
+## fusiones autoradas se verían todas como una de sus dos madres.
+var fusion_art: String = ""
 ## Nacida de un SACRIFICIO en combate: se consume al jugarse, pase lo que pase.
 ## Es lo que separa la fusión táctica (rápida, de un turno) de la permanente
 ## (plasma, entre combates).
@@ -148,6 +152,7 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	ci.fusion_effects = (d.get("fusion_effects", []) as Array).duplicate(true)
 	ci.fusion_symbiosis = (d.get("fusion_symbiosis", []) as Array).duplicate(true)
 	ci.fusion_text = d.get("fusion_text", "")
+	ci.fusion_art = d.get("fusion_art", "")
 	ci.ephemeral = d.get("ephemeral", false)
 	ci.tier_override = int(d.get("tier_override", 0))
 	ci.curses = (d.get("curses", []) as Array).duplicate()

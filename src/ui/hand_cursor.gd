@@ -21,11 +21,32 @@ const DIR := "res://assets/hands/%s_%s.png"
 ## queda exactamente bajo el ratón, y que es TAMBIÉN el centro de rotación y
 ## escala — así la mano pivota desde el dedo y no desde su centro.
 const POSES := {
-	"point": Vector2(0.36, 0.015),  # yema del índice — estado por defecto
-	"pinch": Vector2(0.42, 0.02),   # pulgar e índice juntos — agarrando carta
-	"flip": Vector2(0.50, 0.015),   # yema del corazón — tras atacar
-	"ok": Vector2(0.35, 0.015),     # dedo más alto — tras defender
+	"point": Vector2(0.36, 0.015),   # yema del índice — estado por defecto
+	"pinch": Vector2(0.42, 0.02),    # pulgar e índice juntos — agarrando carta
+	"flip": Vector2(0.50, 0.015),    # yema del corazón — tras atacar
+	"ok": Vector2(0.35, 0.015),      # dedo más alto — tras defender
+	# Gestos POR EFECTO. La mano deja de decir solo "ataco / defiendo" y pasa a
+	# decir QUÉ acaba de hacer: el gesto es la primera lectura del efecto, antes
+	# que el número flotante.
+	"claw": Vector2(0.44, 0.02),     # garra — daño
+	"drip": Vector2(0.46, 0.03),     # goteo — veneno
+	"palm": Vector2(0.48, 0.02),     # palma por delante — bloqueo
+	"offer": Vector2(0.46, 0.06),    # cuenco hacia arriba — curación
+	"beckon": Vector2(0.42, 0.03),   # llamada con los dedos — robo
+	"fist": Vector2(0.46, 0.03),     # puño — energía y fuerza
+	"graft": Vector2(0.46, 0.02),    # dedos anudados — fusión
 }
+
+## Qué gesto le toca a cada operación de carta. El orden importa: una carta que
+## hace varias cosas se lee por la PRIMERA que aparece aquí, que es la que manda.
+const EFFECT_POSE := [
+	["damage", "claw"],
+	["apply_power", "drip"],
+	["block", "palm"],
+	["heal", "offer"],
+	["draw", "beckon"],
+	["energy", "fist"],
+]
 const CROSSFADE := 0.09
 const POSE_HOLD := 0.55            # cuánto se queda una pose reactiva antes de volver
 const TREMBLE_PX := 3.0            # jitter por acumulación de Temblor
@@ -60,7 +81,10 @@ func setup(p_character: String = "leproso") -> HandCursor:
 	_pivot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_pivot)
 	for name in POSES:
-		_sprites[name] = _build_pose(name)
+		# Los gestos por efecto solo existen si su PNG existe. Sin esto saldría el
+		# polígono de desarrollo en medio de una partida con arte real.
+		if name in ["point", "pinch", "flip", "ok"] or ResourceLoader.exists(DIR % [character, name]):
+			_sprites[name] = _build_pose(name)
 	_apply_visibility(pose, true)
 	return self
 
@@ -158,14 +182,21 @@ func set_pose(name: String, hold: bool = false) -> void:
 	pose_changed.emit(name)
 
 
-## Pose reactiva según la carta jugada: atacar saca la peineta, defender el OK.
+## Pose reactiva según la carta jugada. Lo NACIDO de una fusión saca el gesto de
+## injerto — los dedos anudados —, que es lo único que solo pasa ahí.
 func react_to_card(db: Db, card: CardInstance) -> void:
-	var offensive := false
+	if card.is_hybrid() and _sprites.has("graft"):
+		set_pose("graft", true)
+		return
+	var ops := {}
 	for eff in card.effective_effects(db):
-		if eff.get("op", "") == "damage":
-			offensive = true
-			break
-	set_pose("flip" if offensive else "ok", true)
+		ops[String(eff.get("op", ""))] = true
+	for entry in EFFECT_POSE:
+		if ops.has(entry[0]) and _sprites.has(entry[1]):
+			set_pose(entry[1], true)
+			return
+	# Sin arte del gesto todavía, se cae a las dos poses de siempre.
+	set_pose("flip" if ops.has("damage") else "ok", true)
 
 
 func set_tremble(stacks: int) -> void:

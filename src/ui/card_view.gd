@@ -386,6 +386,11 @@ func animate_reject() -> void:
 ## Qué ilustración le toca. Una híbrida no tiene plantilla propia, así que hereda
 ## la del PRINCIPAL — que es de quien hereda también la identidad.
 func _art_id() -> String:
+	# Lo nacido de un arquetipo tiene ilustración PROPIA. Solo cuando no la tiene
+	# —una fusión genérica caída en la red de `_merge`— hereda la del principal,
+	# que es de quien hereda también la identidad.
+	if card.fusion_art != "":
+		return card.fusion_art
 	if card.is_hybrid() and not card.fusion_lineage.is_empty():
 		return String(card.fusion_lineage[0])
 	return card.template_id

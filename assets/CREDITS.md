@@ -73,3 +73,25 @@ hand-drawn, painterly not photographic. Tim Burton silhouette. Pure flat black
 background edge to edge. NO paper border, NO frame, no text, no watermark."*
 
 Los originales sin recortar se conservan en `_raw/` de cada carpeta.
+
+## Arte IA — tercera tanda: COLOR POR FAMILIA (`cards/art/fusion/`, `hands/`)
+Generado el 2026-07-27 con `nano_banana`. Aquí se rompe a propósito la paleta
+única de hueso y ceniza: **cada familia tiene su color**, y una fusión se pinta
+con el color de su PRINCIPAL y acentos del absorbido, así que el par se lee de un
+vistazo antes que el texto.
+
+| Familia | Paleta | Maestra |
+|---|---|---|
+| fauces | carmesí y carmín | mandíbula de colmillos |
+| caparazón | ocre, naranja quemado y ámbar viejo | placa de costras y cuerno |
+| glándulas | verde ácido y azufre | glándula reventando |
+| membranas | turquesa frío y azul pizarra | membrana entre huesos |
+
+Y el brazo del tenedor cambia el trato del color, no solo el motivo:
+**ascenso** los dos colores en armonía · **aberración** los dos chocando,
+sobresaturados, con violeta magullado donde se tocan · **vestigio** el color casi
+drenado, ceniza con un fantasma de la familia.
+
+36 fusiones (16 ascenso + 16 aberración + 4 vestigios) y 7 gestos de mano nuevos
+(garra, goteo, palma, cuenco, llamada, puño, injerto), estos últimos referenciando
+la mano maestra para que sea la MISMA mano que las cuatro poses originales.

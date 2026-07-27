@@ -114,18 +114,26 @@ static func family_key(a: CardInstance, b: CardInstance, db: Db) -> String:
 	return "%s>%s" % [_family_of(a, db), _family_of(b, db)]
 
 
+## Nombre de fichero de la ilustración de un brazo. El ">" del par de familias no
+## vale en una ruta, así que se sustituye por "_".
+static func art_key(arm: String, key: String) -> String:
+	return "fusion/%s_%s" % [arm, key.replace(">", "_")]
+
+
 static func _family_of(ci: CardInstance, db: Db) -> String:
 	var fams := ci.effective_families(db)
 	return String(fams[0]) if not fams.is_empty() else "ninguna"
 
 
 ## Vuelca una carta autorada del JSON sobre la instancia nacida.
-static func _apply_archetype(h: CardInstance, arch: Dictionary, tier: int) -> void:
+static func _apply_archetype(h: CardInstance, arch: Dictionary, tier: int,
+		art_key: String = "") -> void:
 	h.fusion_name = String(arch["name"])
 	h.fusion_type = String(arch["type"])
 	h.fusion_cost = int(arch["cost"])
 	h.fusion_effects = (arch["effects"] as Array).duplicate(true)
 	h.fusion_text = String(arch["text"])
+	h.fusion_art = art_key
 	h.tier_override = tier
 
 
@@ -141,9 +149,10 @@ static func _ascenso(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 	# Y si no, manda el arquetipo del par de familias. La identidad la pone el
 	# PRINCIPAL, así que A+B y B+A son entradas distintas del JSON y por tanto
 	# cartas distintas: la dirección no es un multiplicador, es otra carta.
-	var arch := db.archetype("ascenso", family_key(a, b, db))
+	var key := family_key(a, b, db)
+	var arch := db.archetype("ascenso", key)
 	if not arch.is_empty():
-		_apply_archetype(h, arch, int(pv["tier"]))
+		_apply_archetype(h, arch, int(pv["tier"]), art_key("ascenso", key))
 		return h
 	# Sin arquetipo escrito se cae a la fusión de importes. El principal llega
 	# ENTERO; lo absorbido llega mermado. Donde coinciden, se suman y encima
@@ -164,9 +173,10 @@ static func _aberracion(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 	var h := Fusion.fuse(a, b, db, p_uid)
 	# Absorbes por encima de tu rango: la carta autorada del brazo negro te da más
 	# de lo que puedes contener, y la factura la pone la DIFERENCIA de rangos.
-	var arch := db.archetype("aberracion", family_key(a, b, db))
+	var key := family_key(a, b, db)
+	var arch := db.archetype("aberracion", key)
 	if not arch.is_empty():
-		_apply_archetype(h, arch, int(pv["tier"]))
+		_apply_archetype(h, arch, int(pv["tier"]), art_key("aberracion", key))
 	else:
 		# Red: lo que entra viene AMPLIFICADO por lo que te has pasado, y esa misma
 		# diferencia es la que te cobra la maldición.
@@ -191,9 +201,10 @@ static func _vestigio(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 	var h := Fusion.fuse(a, b, db, p_uid)
 	# Lo que queda cuando no puedes contener nada: un rastro del PRINCIPAL y ya.
 	# Por eso el vestigio va por familia suelta — no recuerda al otro.
-	var arch := db.archetype("vestigio", _family_of(a, db))
+	var fam := _family_of(a, db)
+	var arch := db.archetype("vestigio", fam)
 	if not arch.is_empty():
-		_apply_archetype(h, arch, 1)
+		_apply_archetype(h, arch, 1, art_key("vestigio", fam))
 		return h
 	# Red: limpio pero pobre, de lo que absorbes solo queda un rastro.
 	h.fusion_effects = _merge(a.effective_effects(db), b.effective_effects(db),
