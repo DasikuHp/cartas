@@ -50,6 +50,11 @@ const EFFECT_POSE := [
 const CROSSFADE := 0.09
 const POSE_HOLD := 0.55            # cuánto se queda una pose reactiva antes de volver
 const TREMBLE_PX := 3.0            # jitter por acumulación de Temblor
+## Encaje de golpe: cuánto se va la mano y cuánto gira en cada impacto. El primer
+## golpe de una carta ya lo cuenta el gesto; estos son los SIGUIENTES.
+const JAB_PX := 26.0
+const JAB_ROT := 0.20
+const JAB_DECAY := 9.0
 
 var character: String = "leproso"
 var pose: String = "point"
@@ -66,6 +71,12 @@ var _breath: float = 0.0
 var _tremble: int = 0
 var _hold: float = 0.0
 var _squash: float = 0.0
+## A qué pose cae esta cuando se le acabe el aguante. Es lo que encadena el gesto
+## de EFECTO (garra, goteo…) con la ACTITUD de siempre (peineta, OK): primero
+## enseña qué ha hecho, después qué opina.
+var _next_pose: String = ""
+var _jab: float = 0.0              # impulso del último golpe encajado
+var _jab_dir: float = 1.0
 
 
 func setup(p_character: String = "leproso") -> HandCursor:
@@ -163,12 +174,15 @@ func _placeholder(name: String, dim: Vector2) -> Control:
 
 # --- Poses -------------------------------------------------------------------
 
-## Cambia de pose. `hold` la mantiene un momento y luego vuelve a "point".
-func set_pose(name: String, hold: bool = false) -> void:
-	if not POSES.has(name) or name == pose:
+## Cambia de pose. `hold` la mantiene un momento; `then` es a qué pose cae después
+## en vez de volver directamente a "point".
+func set_pose(name: String, hold: bool = false, then: String = "") -> void:
+	if not _sprites.has(name) or name == pose:
 		if hold:
 			_hold = POSE_HOLD
+			_next_pose = then
 		return
+	_next_pose = then
 	var prev := pose
 	pose = name
 	_hold = POSE_HOLD if hold else 0.0
@@ -182,21 +196,39 @@ func set_pose(name: String, hold: bool = false) -> void:
 	pose_changed.emit(name)
 
 
-## Pose reactiva según la carta jugada. Lo NACIDO de una fusión saca el gesto de
-## injerto — los dedos anudados —, que es lo único que solo pasa ahí.
+## Pose reactiva según la carta jugada. Van los DOS juegos de gestos, encadenados:
+## primero el gesto del EFECTO —qué acaba de hacer la mano— y al soltarlo cae en la
+## ACTITUD de siempre —qué opina de haberlo hecho—, la peineta tras pegar y el OK
+## tras protegerse. Las cuatro poses originales no se jubilan: se ganan el final.
 func react_to_card(db: Db, card: CardInstance) -> void:
-	if card.is_hybrid() and _sprites.has("graft"):
-		set_pose("graft", true)
-		return
 	var ops := {}
 	for eff in card.effective_effects(db):
 		ops[String(eff.get("op", ""))] = true
+	var attitude := "flip" if ops.has("damage") else "ok"
+	# Lo nacido de una fusión saca el injerto, que es lo único que solo pasa ahí.
+	if card.is_hybrid() and _sprites.has("graft"):
+		set_pose("graft", true, attitude)
+		return
 	for entry in EFFECT_POSE:
 		if ops.has(entry[0]) and _sprites.has(entry[1]):
-			set_pose(entry[1], true)
+			set_pose(entry[1], true, attitude)
 			return
-	# Sin arte del gesto todavía, se cae a las dos poses de siempre.
-	set_pose("flip" if ops.has("damage") else "ok", true)
+	# Sin arte del gesto todavía, la actitud va sola.
+	set_pose(attitude, true)
+
+
+## ENCAJE DE GOLPE. Una carta de dos impactos tiene que verse como DOS: el gesto
+## solo se hace una vez, así que a partir del segundo la mano da un tirón seco que
+## alterna de lado. Sin esto un multigolpe se lee igual que un golpe.
+func jab(index: int = 0) -> void:
+	if index <= 0:
+		return
+	_jab = 1.0
+	_jab_dir = -1.0 if index % 2 == 0 else 1.0
+	_squash = maxf(_squash, 0.8)
+	# Y se rearma el aguante: la pose no se cae a mitad de una ráfaga.
+	if _hold > 0.0:
+		_hold = POSE_HOLD
 
 
 func set_tremble(stacks: int) -> void:
@@ -234,8 +266,14 @@ func _process(delta: float) -> void:
 	# solas: el gesto es una reacción, no un estado.
 	if _hold > 0.0:
 		_hold -= delta
-		if _hold <= 0.0 and pose != "point":
-			set_pose("point")
+		if _hold <= 0.0:
+			if _next_pose != "" and _next_pose != pose:
+				var nxt := _next_pose
+				_next_pose = ""
+				set_pose(nxt, true)
+			elif pose != "point":
+				_next_pose = ""
+				set_pose("point")
 
 	# Respiración + el golpe de la pose, compuestos sobre la misma escala.
 	_breath += delta
@@ -244,14 +282,21 @@ func _process(delta: float) -> void:
 	var s := 1.0 + _squash * 0.16
 	_pivot.scale = Vector2(b * s, (2.0 - b) * s)
 
+	# Encaje del golpe: se va de lado y gira, y vuelve solo.
+	_jab = maxf(_jab - delta * JAB_DECAY, 0.0)
+	var kick := Vector2.ZERO
+	if _jab > 0.0:
+		kick = Vector2(_jab_dir * JAB_PX * _jab, -JAB_PX * 0.4 * _jab)
+		_pivot.rotation += _jab_dir * JAB_ROT * _jab
+
 	# Temblor: el castigo por desincronizar se VE en la mano antes de leerse en
 	# ningún contador.
 	if _tremble > 0:
 		var mag := TREMBLE_PX * float(_tremble)
-		_pivot.position = Vector2(
+		_pivot.position = kick + Vector2(
 			randf_range(-mag, mag), randf_range(-mag, mag))
-	elif _pivot.position != Vector2.ZERO:
-		_pivot.position = Vector2.ZERO
+	elif _pivot.position != kick:
+		_pivot.position = kick
 
 
 func _notification(what: int) -> void:

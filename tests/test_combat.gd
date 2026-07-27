@@ -162,3 +162,22 @@ func test_unimplemented_card_cannot_be_played() -> void:
 	var c: CardInstance = e.cards.hand[0]
 	assert_eq(e.play_card(c, e.enemies[0]), false, "la legendaria-spec es injugable (D6)")
 	assert_eq(e.player.energy, 3, "sin gasto de energía")
+
+
+func test_t18_un_multigolpe_emite_un_evento_POR_IMPACTO() -> void:
+	# Contrato del que depende el encaje de la mano: dos daños son DOS eventos con
+	# el jugador como origen, no uno con el importe sumado. Si esto colapsara en un
+	# solo evento, un multigolpe se leería en pantalla igual que un golpe.
+	var deck := _deck(["card_mordisco_doble", "card_mordisco_doble",
+		"card_caparazon", "card_caparazon", "card_caparazon", "card_caparazon"])
+	var e := _engine(["enemy_escarabajo"], deck)
+	# El acumulador va en un Array porque los lambdas de GDScript capturan por
+	# VALOR: un `var mios := 0` se quedaria a cero por mucho que el evento entre.
+	var mios := [0]
+	e.bus.subscribe("damage_dealt", func(p):
+		if p.get("source") == e.player:
+			mios[0] += 1)
+	var ci := _find_in_hand(e, "card_mordisco_doble")
+	assert_ne(ci, null, "T18: el multigolpe tiene que estar en la mano")
+	assert_true(e.play_card(ci, e.enemies[0]))
+	assert_eq(mios[0], 2, "T18: Munnones pega DOS veces y lo dice dos veces")

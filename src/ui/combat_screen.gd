@@ -90,6 +90,11 @@ func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: A
 	_spawn_player(creature_parts)
 	_sync_enemies(true)
 	_director = AnimDirector.new().setup(engine.bus, _shake, _fx, _actor_for, _arena)
+	# Cada impacto TUYO lo encaja la mano. Va por el director y no por el bus
+	# porque el motor resuelve la cascada entera de golpe: suscribirse al bus daría
+	# los cinco golpes de una ráfaga en el mismo frame, y un multigolpe se leería
+	# igual que un golpe.
+	_director.on_player_hit = func(i: int): _hand_cursor.jab(i)
 	add_child(_director)
 	# El pulso arranca con el combate y no para: el cuerpo late aunque no juegues.
 	_pulse = Pulse.new()

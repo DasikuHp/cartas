@@ -29,6 +29,12 @@ var _shake: CameraShake
 var _layer: Control
 var _arena: Control                 # pivote que rebota al encajar un golpe
 var _resolve_actor: Callable        # (combatant) -> ActorView
+## Se llama con el ÍNDICE del impacto dentro de la cascada actual, para que la mano
+## pueda encajar cada golpe. Va aquí y no en una suscripción directa al bus porque
+## el bus emite mientras el motor resuelve a toda velocidad: suscribirse allí daría
+## los cinco golpes de una ráfaga en el mismo frame.
+var on_player_hit: Callable = Callable()
+var _hits: int = 0
 var _steps: Array = []
 var _recording: bool = false
 var _chain: int = 0                 # eslabón actual, para el pitch ascendente
@@ -67,6 +73,7 @@ func run(action: Callable) -> Variant:
 func playback() -> void:
 	playing = true
 	_chain = 0
+	_hits = 0
 	for step in _steps:
 		await _play_step(step["event"], step["payload"])
 	_steps.clear()
@@ -94,6 +101,10 @@ func _play_step(event: String, p: Dictionary) -> void:
 
 
 func _damage(p: Dictionary, is_hit: bool) -> void:
+	# Golpe TUYO: la mano lo encaja. El que recibes ya lo cuenta el velo de sangre.
+	if is_hit and on_player_hit.is_valid() and _is_player_source(p):
+		on_player_hit.call(_hits)
+		_hits += 1
 	var view := _actor(p.get("target"))
 	var amount := int(p.get("hp_lost", p.get("amount", 0)))
 	if amount <= 0:
@@ -189,6 +200,13 @@ func _symbiosis() -> void:
 	Vfx.milestone(_layer, center, SymTheme.VENOM_GREEN)
 	if _shake != null:
 		_shake.add_trauma(0.25 + 0.06 * float(_chain))
+
+
+## El jugador es quien NO es un enemigo con vista propia; se resuelve por el mismo
+## mapa que ya usa el director para colocar los efectos.
+func _is_player_source(p: Dictionary) -> bool:
+	var v := _actor(p.get("source"))
+	return v != null and v.kind == "player"
 
 
 func _actor(combatant) -> ActorView:
