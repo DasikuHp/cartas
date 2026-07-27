@@ -122,7 +122,7 @@ func test_hybrid_survives_save_roundtrip_and_plays() -> void:
 	assert_ne(h, null, "la híbrida sobrevive el save")
 	assert_eq(h.effective_cost(db), 2)
 	assert_eq(h.effective_effects(db).size(), 3)
-	assert_eq(h.display_name(db), "Zarpazo-Esporas")
+	assert_eq(h.display_name(db), "Dentellada-Miasma")
 	# …y es jugable en un combate real tras cargar:
 	var e := CombatEngine.new()
 	e.start(db, RngService.create(3), Combatant.create("c", 60), [h], ["enemy_escarabajo"])

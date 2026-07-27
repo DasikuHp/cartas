@@ -4,5 +4,11 @@
     ["caparazon", "membranas"],
     ["fauces", "caparazon"]
   ],
-  "note": "Whitelist GDD 4.1 - no producto cartesiano. Un par ausente NO fusiona."
+  "recipes": [
+    { "a": "card_zarpazo", "b": "card_caparazon", "into": "card_santo_mutilado" },
+    { "a": "card_secrecion", "b": "card_nube_acida", "into": "card_procesion" },
+    { "a": "card_placas_reactivas", "b": "card_muda", "into": "card_relicario" },
+    { "a": "card_regeneracion", "b": "card_esporas", "into": "card_milagro_podrido" }
+  ],
+  "note": "compatible = whitelist generica (GDD 4.1), produce hibridas con tope de 1 fusion. recipes = las 4 puntas del tenedor: un par CONCRETO produce una carta REAL con su id, no una hibrida, asi que el tope no le aplica y la receta manda sobre la whitelist."
 }

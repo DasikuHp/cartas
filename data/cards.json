@@ -1,332 +1,797 @@
 [
   {
     "id": "card_zarpazo",
-    "name": "Zarpazo",
+    "name": "Dentellada",
     "type": "attack",
     "family": "fauces",
     "cost": 1,
     "rarity": "starter",
     "text": "Inflige 6 de daño.",
-    "effects": [{ "op": "damage", "amount": 6, "target": "enemy" }],
-    "tags": ["fisico"],
-    "upgrade": { "text": "Inflige 9 de daño.", "effects": [{ "op": "damage", "amount": 9, "target": "enemy" }] }
+    "effects": [
+      {
+        "op": "damage",
+        "amount": 6,
+        "target": "enemy"
+      }
+    ],
+    "tags": [
+      "fisico"
+    ],
+    "upgrade": {
+      "text": "Inflige 9 de daño.",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 9,
+          "target": "enemy"
+        }
+      ]
+    }
   },
   {
     "id": "card_caparazon",
-    "name": "Caparazón",
+    "name": "Vendas",
     "type": "skill",
     "family": "caparazon",
     "cost": 1,
     "rarity": "starter",
     "text": "Gana 5 de bloqueo.",
-    "effects": [{ "op": "block", "amount": 5, "target": "self" }],
-    "tags": ["defensa"],
-    "upgrade": { "text": "Gana 8 de bloqueo.", "effects": [{ "op": "block", "amount": 8, "target": "self" }] }
+    "effects": [
+      {
+        "op": "block",
+        "amount": 5,
+        "target": "self"
+      }
+    ],
+    "tags": [
+      "defensa"
+    ],
+    "upgrade": {
+      "text": "Gana 8 de bloqueo.",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 8,
+          "target": "self"
+        }
+      ]
+    }
   },
   {
     "id": "card_secrecion",
-    "name": "Secreción",
+    "name": "Tañido",
     "type": "skill",
     "family": "membranas",
     "cost": 1,
     "rarity": "starter",
     "text": "Roba 2 cartas.",
-    "effects": [{ "op": "draw", "amount": 2 }],
-    "tags": ["motor"],
-    "upgrade": { "text": "Roba 3 cartas.", "effects": [{ "op": "draw", "amount": 3 }] }
+    "effects": [
+      {
+        "op": "draw",
+        "amount": 2
+      }
+    ],
+    "tags": [
+      "motor"
+    ],
+    "upgrade": {
+      "text": "Roba 3 cartas.",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 3
+        }
+      ]
+    }
   },
   {
     "id": "card_mordisco_doble",
-    "name": "Mordisco doble",
+    "name": "Muñones",
     "type": "attack",
     "family": "fauces",
     "cost": 1,
     "rarity": "common",
     "text": "Inflige 3 de daño dos veces.",
     "effects": [
-      { "op": "damage", "amount": 3, "target": "enemy" },
-      { "op": "damage", "amount": 3, "target": "enemy" }
+      {
+        "op": "damage",
+        "amount": 3,
+        "target": "enemy"
+      },
+      {
+        "op": "damage",
+        "amount": 3,
+        "target": "enemy"
+      }
     ],
-    "tags": ["fisico", "multigolpe"],
+    "tags": [
+      "fisico",
+      "multigolpe"
+    ],
     "upgrade": {
       "text": "Inflige 4 de daño dos veces.",
       "effects": [
-        { "op": "damage", "amount": 4, "target": "enemy" },
-        { "op": "damage", "amount": 4, "target": "enemy" }
+        {
+          "op": "damage",
+          "amount": 4,
+          "target": "enemy"
+        },
+        {
+          "op": "damage",
+          "amount": 4,
+          "target": "enemy"
+        }
       ]
     }
   },
   {
     "id": "card_embestida",
-    "name": "Embestida",
+    "name": "Acometida",
     "type": "attack",
     "family": "fauces",
     "cost": 2,
     "rarity": "common",
     "text": "Inflige 12 de daño.",
-    "effects": [{ "op": "damage", "amount": 12, "target": "enemy" }],
-    "tags": ["fisico"],
-    "upgrade": { "text": "Inflige 16 de daño.", "effects": [{ "op": "damage", "amount": 16, "target": "enemy" }] }
+    "effects": [
+      {
+        "op": "damage",
+        "amount": 12,
+        "target": "enemy"
+      }
+    ],
+    "tags": [
+      "fisico"
+    ],
+    "upgrade": {
+      "text": "Inflige 16 de daño.",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 16,
+          "target": "enemy"
+        }
+      ]
+    }
   },
   {
     "id": "card_placas_reactivas",
-    "name": "Placas reactivas",
+    "name": "Costras",
     "type": "skill",
     "family": "caparazon",
     "cost": 1,
     "rarity": "common",
     "text": "Gana 4 de bloqueo y 1 de Espinas.",
     "effects": [
-      { "op": "block", "amount": 4, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 1, "target": "self" }
+      {
+        "op": "block",
+        "amount": 4,
+        "target": "self"
+      },
+      {
+        "op": "apply_power",
+        "power": "thorns",
+        "stacks": 1,
+        "target": "self"
+      }
     ],
-    "tags": ["defensa", "reactivo"],
+    "tags": [
+      "defensa",
+      "reactivo"
+    ],
     "upgrade": {
       "text": "Gana 6 de bloqueo y 2 de Espinas.",
       "effects": [
-        { "op": "block", "amount": 6, "target": "self" },
-        { "op": "apply_power", "power": "thorns", "stacks": 2, "target": "self" }
+        {
+          "op": "block",
+          "amount": 6,
+          "target": "self"
+        },
+        {
+          "op": "apply_power",
+          "power": "thorns",
+          "stacks": 2,
+          "target": "self"
+        }
       ]
     }
   },
   {
     "id": "card_muda",
-    "name": "Muda",
+    "name": "Mortaja",
     "type": "skill",
     "family": "caparazon",
     "cost": 2,
     "rarity": "common",
     "text": "Gana 11 de bloqueo.",
-    "effects": [{ "op": "block", "amount": 11, "target": "self" }],
-    "tags": ["defensa"],
-    "upgrade": { "text": "Gana 15 de bloqueo.", "effects": [{ "op": "block", "amount": 15, "target": "self" }] }
+    "effects": [
+      {
+        "op": "block",
+        "amount": 11,
+        "target": "self"
+      }
+    ],
+    "tags": [
+      "defensa"
+    ],
+    "upgrade": {
+      "text": "Gana 15 de bloqueo.",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 15,
+          "target": "self"
+        }
+      ]
+    }
   },
   {
     "id": "card_esporas",
-    "name": "Esporas",
+    "name": "Miasma",
     "type": "attack",
     "family": "glandulas",
     "cost": 1,
     "rarity": "common",
     "text": "Inflige 3 de daño y aplica 3 de Veneno.",
     "effects": [
-      { "op": "damage", "amount": 3, "target": "enemy" },
-      { "op": "apply_power", "power": "venom", "stacks": 3, "target": "enemy" }
+      {
+        "op": "damage",
+        "amount": 3,
+        "target": "enemy"
+      },
+      {
+        "op": "apply_power",
+        "power": "venom",
+        "stacks": 3,
+        "target": "enemy"
+      }
     ],
-    "tags": ["veneno"],
+    "tags": [
+      "veneno"
+    ],
     "upgrade": {
       "text": "Inflige 4 de daño y aplica 4 de Veneno.",
       "effects": [
-        { "op": "damage", "amount": 4, "target": "enemy" },
-        { "op": "apply_power", "power": "venom", "stacks": 4, "target": "enemy" }
+        {
+          "op": "damage",
+          "amount": 4,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_power",
+          "power": "venom",
+          "stacks": 4,
+          "target": "enemy"
+        }
       ]
     }
   },
   {
     "id": "card_nube_acida",
-    "name": "Nube ácida",
+    "name": "Aliento podrido",
     "type": "skill",
     "family": "glandulas",
     "cost": 1,
     "rarity": "common",
     "text": "Aplica 4 de Veneno a TODOS los enemigos.",
-    "effects": [{ "op": "apply_power", "power": "venom", "stacks": 4, "target": "all_enemies" }],
-    "tags": ["veneno", "area"],
+    "effects": [
+      {
+        "op": "apply_power",
+        "power": "venom",
+        "stacks": 4,
+        "target": "all_enemies"
+      }
+    ],
+    "tags": [
+      "veneno",
+      "area"
+    ],
     "upgrade": {
       "text": "Aplica 6 de Veneno a TODOS los enemigos.",
-      "effects": [{ "op": "apply_power", "power": "venom", "stacks": 6, "target": "all_enemies" }]
+      "effects": [
+        {
+          "op": "apply_power",
+          "power": "venom",
+          "stacks": 6,
+          "target": "all_enemies"
+        }
+      ]
     }
   },
   {
     "id": "card_regeneracion",
-    "name": "Regeneración",
+    "name": "Milagro menor",
     "type": "skill",
     "family": "glandulas",
     "cost": 1,
     "rarity": "common",
     "text": "Gana 3 de Regeneración. Consumir.",
     "effects": [
-      { "op": "apply_power", "power": "regen", "stacks": 3, "target": "self" },
-      { "op": "exhaust_self" }
+      {
+        "op": "apply_power",
+        "power": "regen",
+        "stacks": 3,
+        "target": "self"
+      },
+      {
+        "op": "exhaust_self"
+      }
     ],
-    "tags": ["curacion", "consumir"],
+    "tags": [
+      "curacion",
+      "consumir"
+    ],
     "upgrade": {
       "text": "Gana 5 de Regeneración. Consumir.",
       "effects": [
-        { "op": "apply_power", "power": "regen", "stacks": 5, "target": "self" },
-        { "op": "exhaust_self" }
+        {
+          "op": "apply_power",
+          "power": "regen",
+          "stacks": 5,
+          "target": "self"
+        },
+        {
+          "op": "exhaust_self"
+        }
       ]
     }
   },
   {
     "id": "card_aleteo",
-    "name": "Aleteo",
+    "name": "Limosna",
     "type": "skill",
     "family": "membranas",
     "cost": 0,
     "rarity": "common",
     "text": "Roba 1 carta.",
-    "effects": [{ "op": "draw", "amount": 1 }],
-    "tags": ["motor"],
-    "upgrade": { "text": "Roba 2 cartas.", "effects": [{ "op": "draw", "amount": 2 }] }
+    "effects": [
+      {
+        "op": "draw",
+        "amount": 1
+      }
+    ],
+    "tags": [
+      "motor"
+    ],
+    "upgrade": {
+      "text": "Roba 2 cartas.",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 2
+        }
+      ]
+    }
   },
   {
     "id": "card_bolsa_aerea",
-    "name": "Bolsa aérea",
+    "name": "Diezmo",
     "type": "skill",
     "family": "membranas",
     "cost": 1,
     "rarity": "common",
     "text": "Gana 1 de energía y roba 1 carta.",
     "effects": [
-      { "op": "energy", "amount": 1 },
-      { "op": "draw", "amount": 1 }
+      {
+        "op": "energy",
+        "amount": 1
+      },
+      {
+        "op": "draw",
+        "amount": 1
+      }
     ],
-    "tags": ["motor"],
+    "tags": [
+      "motor"
+    ],
     "upgrade": {
       "text": "Gana 2 de energía y roba 1 carta.",
       "effects": [
-        { "op": "energy", "amount": 2 },
-        { "op": "draw", "amount": 1 }
+        {
+          "op": "energy",
+          "amount": 2
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
       ]
     }
   },
   {
     "id": "card_frenesi_simbiotico",
-    "name": "Frenesí simbiótico",
+    "name": "Frenesí de Lázaro",
     "type": "attack",
     "family": "fauces",
     "cost": 2,
     "rarity": "rare",
     "text": "Inflige 5 de daño tres veces.",
     "effects": [
-      { "op": "damage", "amount": 5, "target": "enemy" },
-      { "op": "damage", "amount": 5, "target": "enemy" },
-      { "op": "damage", "amount": 5, "target": "enemy" }
+      {
+        "op": "damage",
+        "amount": 5,
+        "target": "enemy"
+      },
+      {
+        "op": "damage",
+        "amount": 5,
+        "target": "enemy"
+      },
+      {
+        "op": "damage",
+        "amount": 5,
+        "target": "enemy"
+      }
     ],
-    "tags": ["fisico", "multigolpe"],
+    "tags": [
+      "fisico",
+      "multigolpe"
+    ],
     "upgrade": {
       "text": "Inflige 7 de daño tres veces.",
       "effects": [
-        { "op": "damage", "amount": 7, "target": "enemy" },
-        { "op": "damage", "amount": 7, "target": "enemy" },
-        { "op": "damage", "amount": 7, "target": "enemy" }
+        {
+          "op": "damage",
+          "amount": 7,
+          "target": "enemy"
+        },
+        {
+          "op": "damage",
+          "amount": 7,
+          "target": "enemy"
+        },
+        {
+          "op": "damage",
+          "amount": 7,
+          "target": "enemy"
+        }
       ]
     }
   },
   {
     "id": "card_bastion_quitinoso",
-    "name": "Bastión quitinoso",
+    "name": "Relicario óseo",
     "type": "skill",
     "family": "caparazon",
     "cost": 2,
     "rarity": "rare",
     "text": "Gana 8 de bloqueo y 3 de Espinas.",
     "effects": [
-      { "op": "block", "amount": 8, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 3, "target": "self" }
+      {
+        "op": "block",
+        "amount": 8,
+        "target": "self"
+      },
+      {
+        "op": "apply_power",
+        "power": "thorns",
+        "stacks": 3,
+        "target": "self"
+      }
     ],
-    "tags": ["defensa", "reactivo"],
+    "tags": [
+      "defensa",
+      "reactivo"
+    ],
     "upgrade": {
       "text": "Gana 11 de bloqueo y 4 de Espinas.",
       "effects": [
-        { "op": "block", "amount": 11, "target": "self" },
-        { "op": "apply_power", "power": "thorns", "stacks": 4, "target": "self" }
+        {
+          "op": "block",
+          "amount": 11,
+          "target": "self"
+        },
+        {
+          "op": "apply_power",
+          "power": "thorns",
+          "stacks": 4,
+          "target": "self"
+        }
       ]
     }
   },
   {
     "id": "card_metabolismo",
-    "name": "Metabolismo acelerado",
+    "name": "Fiebre",
     "type": "skill",
     "family": "membranas",
     "cost": 1,
     "rarity": "rare",
     "text": "Roba 2 cartas y gana 1 de energía.",
     "effects": [
-      { "op": "draw", "amount": 2 },
-      { "op": "energy", "amount": 1 }
+      {
+        "op": "draw",
+        "amount": 2
+      },
+      {
+        "op": "energy",
+        "amount": 1
+      }
     ],
-    "tags": ["motor"],
+    "tags": [
+      "motor"
+    ],
     "upgrade": {
       "text": "Roba 3 cartas y gana 1 de energía.",
       "effects": [
-        { "op": "draw", "amount": 3 },
-        { "op": "energy", "amount": 1 }
+        {
+          "op": "draw",
+          "amount": 3
+        },
+        {
+          "op": "energy",
+          "amount": 1
+        }
       ]
     }
   },
   {
     "id": "card_vaina_espinosa",
-    "name": "Vaina espinosa",
+    "name": "Cilicio",
     "type": "skill",
     "family": "caparazon",
     "cost": 1,
     "rarity": "common",
     "text": "Gana 4 de bloqueo. Simbiosis — si jugaste una carta de fauces este combate: gana 2 de Espinas.",
-    "effects": [{ "op": "block", "amount": 4, "target": "self" }],
+    "effects": [
+      {
+        "op": "block",
+        "amount": 4,
+        "target": "self"
+      }
+    ],
     "symbiosis": {
       "host": "family:fauces",
       "zone": "played_this_combat",
-      "effects": [{ "op": "apply_power", "power": "thorns", "stacks": 2, "target": "self" }]
+      "effects": [
+        {
+          "op": "apply_power",
+          "power": "thorns",
+          "stacks": 2,
+          "target": "self"
+        }
+      ]
     },
-    "tags": ["defensa", "reactivo", "simbiosis"],
-    "upgrade": { "text": "Gana 6 de bloqueo. Simbiosis — si jugaste una carta de fauces este combate: gana 2 de Espinas.", "effects": [{ "op": "block", "amount": 6, "target": "self" }] }
+    "tags": [
+      "defensa",
+      "reactivo",
+      "simbiosis"
+    ],
+    "upgrade": {
+      "text": "Gana 6 de bloqueo. Simbiosis — si jugaste una carta de fauces este combate: gana 2 de Espinas.",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6,
+          "target": "self"
+        }
+      ]
+    }
   },
   {
     "id": "card_nectar_simbiotico",
-    "name": "Néctar simbiótico",
+    "name": "Óleo",
     "type": "attack",
     "family": "glandulas",
     "cost": 1,
     "rarity": "common",
-    "text": "Inflige 3 de daño y aplica 2 de Veneno. Simbiosis — si tienes Secreción en la mano: roba 1 carta.",
+    "text": "Inflige 3 de daño y aplica 2 de Veneno. Simbiosis — si tienes Tañido en la mano: roba 1 carta.",
     "effects": [
-      { "op": "damage", "amount": 3, "target": "enemy" },
-      { "op": "apply_power", "power": "venom", "stacks": 2, "target": "enemy" }
+      {
+        "op": "damage",
+        "amount": 3,
+        "target": "enemy"
+      },
+      {
+        "op": "apply_power",
+        "power": "venom",
+        "stacks": 2,
+        "target": "enemy"
+      }
     ],
     "symbiosis": {
       "host": "card_secrecion",
       "zone": "in_hand",
-      "effects": [{ "op": "draw", "amount": 1 }]
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ]
     },
-    "tags": ["veneno", "simbiosis"],
+    "tags": [
+      "veneno",
+      "simbiosis"
+    ],
     "upgrade": {
       "text": "Inflige 4 de daño y aplica 3 de Veneno. Simbiosis — si tienes Secreción en la mano: roba 1 carta.",
       "effects": [
-        { "op": "damage", "amount": 4, "target": "enemy" },
-        { "op": "apply_power", "power": "venom", "stacks": 3, "target": "enemy" }
+        {
+          "op": "damage",
+          "amount": 4,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_power",
+          "power": "venom",
+          "stacks": 3,
+          "target": "enemy"
+        }
       ]
     }
   },
   {
     "id": "card_ala_portadora",
-    "name": "Ala portadora",
+    "name": "Sudario",
     "type": "skill",
     "family": "membranas",
     "cost": 1,
     "rarity": "common",
     "text": "Gana 3 de bloqueo. Simbiosis — si tienes una carta de glándulas en la mano: roba 1 carta.",
-    "effects": [{ "op": "block", "amount": 3, "target": "self" }],
+    "effects": [
+      {
+        "op": "block",
+        "amount": 3,
+        "target": "self"
+      }
+    ],
     "symbiosis": {
       "host": "family:glandulas",
       "zone": "in_hand",
-      "effects": [{ "op": "draw", "amount": 1 }]
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ]
     },
-    "tags": ["motor", "simbiosis"],
-    "upgrade": { "text": "Gana 5 de bloqueo. Simbiosis — si tienes una carta de glándulas en la mano: roba 1 carta.", "effects": [{ "op": "block", "amount": 5, "target": "self" }] }
+    "tags": [
+      "motor",
+      "simbiosis"
+    ],
+    "upgrade": {
+      "text": "Gana 5 de bloqueo. Simbiosis — si tienes una carta de glándulas en la mano: roba 1 carta.",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5,
+          "target": "self"
+        }
+      ]
+    }
   },
   {
     "id": "card_celula_madre",
-    "name": "Célula Madre",
+    "name": "Lengua madre",
     "type": "skill",
     "family": "glandulas",
     "cost": 1,
     "rarity": "legendary",
     "text": "SPEC (fase 3, GDD §4.4): duplica UNA vez un contador aditivo de combate propio, con cap. Consumir.",
     "effects": [],
-    "tags": ["spec", "duplicadora"],
+    "tags": [
+      "spec",
+      "duplicadora"
+    ],
     "upgrade": {},
     "implemented": false
+  },
+  {
+    "id": "card_santo_mutilado",
+    "name": "El Santo Mutilado",
+    "type": "attack",
+    "family": "fauces",
+    "cost": 2,
+    "rarity": "legendary",
+    "text": "Inflige 14 de daño y gana 10 de bloqueo. Consumir.",
+    "effects": [
+      {
+        "op": "damage",
+        "amount": 14,
+        "target": "enemy"
+      },
+      {
+        "op": "block",
+        "amount": 10,
+        "target": "self"
+      },
+      {
+        "op": "exhaust_self"
+      }
+    ],
+    "tags": [
+      "legendaria",
+      "fusion"
+    ],
+    "upgrade": {}
+  },
+  {
+    "id": "card_procesion",
+    "name": "La Procesión",
+    "type": "skill",
+    "family": "glandulas",
+    "cost": 2,
+    "rarity": "legendary",
+    "text": "Aplica 6 de Veneno a TODOS los enemigos y roba 3 cartas. Consumir.",
+    "effects": [
+      {
+        "op": "apply_power",
+        "power": "venom",
+        "stacks": 6,
+        "target": "all_enemies"
+      },
+      {
+        "op": "draw",
+        "amount": 3
+      },
+      {
+        "op": "exhaust_self"
+      }
+    ],
+    "tags": [
+      "legendaria",
+      "fusion"
+    ],
+    "upgrade": {}
+  },
+  {
+    "id": "card_relicario",
+    "name": "El Relicario",
+    "type": "skill",
+    "family": "caparazon",
+    "cost": 2,
+    "rarity": "legendary",
+    "text": "Gana 20 de bloqueo y 5 de Espinas. Consumir.",
+    "effects": [
+      {
+        "op": "block",
+        "amount": 20,
+        "target": "self"
+      },
+      {
+        "op": "apply_power",
+        "power": "thorns",
+        "stacks": 5,
+        "target": "self"
+      },
+      {
+        "op": "exhaust_self"
+      }
+    ],
+    "tags": [
+      "legendaria",
+      "fusion"
+    ],
+    "upgrade": {}
+  },
+  {
+    "id": "card_milagro_podrido",
+    "name": "El Milagro Podrido",
+    "type": "skill",
+    "family": "glandulas",
+    "cost": 1,
+    "rarity": "legendary",
+    "text": "Gana 5 de Regeneración y aplica 5 de Veneno. Consumir.",
+    "effects": [
+      {
+        "op": "apply_power",
+        "power": "regen",
+        "stacks": 5,
+        "target": "self"
+      },
+      {
+        "op": "apply_power",
+        "power": "venom",
+        "stacks": 5,
+        "target": "enemy"
+      },
+      {
+        "op": "exhaust_self"
+      }
+    ],
+    "tags": [
+      "legendaria",
+      "fusion"
+    ],
+    "upgrade": {}
   }
 ]

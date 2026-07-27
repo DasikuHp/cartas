@@ -18,6 +18,10 @@ var fusion_families: Array = []
 var fusion_effects: Array = []
 var fusion_symbiosis: Array = [] # bloques symbiosis heredados de los padres
 var fusion_text: String = ""
+## Nacida de un SACRIFICIO en combate: se consume al jugarse, pase lo que pase.
+## Es lo que separa la fusión táctica (rápida, de un turno) de la permanente
+## (plasma, entre combates).
+var ephemeral: bool = false
 
 
 static func create(p_template_id: String, p_uid: int) -> CardInstance:
@@ -116,6 +120,7 @@ func to_dict() -> Dictionary:
 		"fusion_effects": fusion_effects.duplicate(true),
 		"fusion_symbiosis": fusion_symbiosis.duplicate(true),
 		"fusion_text": fusion_text,
+		"ephemeral": ephemeral,
 	}
 
 
@@ -133,4 +138,5 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	ci.fusion_effects = (d.get("fusion_effects", []) as Array).duplicate(true)
 	ci.fusion_symbiosis = (d.get("fusion_symbiosis", []) as Array).duplicate(true)
 	ci.fusion_text = d.get("fusion_text", "")
+	ci.ephemeral = d.get("ephemeral", false)
 	return ci

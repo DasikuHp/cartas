@@ -223,6 +223,41 @@ static func screen_flash(parent: Control, color: Color, intensity: float = 0.35,
 	tw.tween_callback(r.queue_free)
 
 
+## Velo de sangre: la pantalla se llena por los bordes cuando TE golpean a ti.
+## Es la señal más barata y más clara de "esto me ha pasado a mí" — el número
+## flotante encima del enemigo no distingue quién recibe.
+static func blood_veil(parent: Control, intensity: float = 0.6) -> void:
+	var r := TextureRect.new()
+	r.texture = SymTheme.vignette_texture()
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.z_index = 380
+	var c := SymTheme.DMG_RED.darkened(0.25)
+	r.modulate = Color(c.r, c.g, c.b, 0.0)
+	parent.add_child(r)
+	var a := clampf(intensity, 0.0, 1.0)
+	var tw := r.create_tween()
+	tw.tween_property(r, "modulate:a", a, 0.06)
+	tw.tween_property(r, "modulate:a", a * 0.45, 0.12)
+	tw.tween_property(r, "modulate:a", 0.0, 0.55).set_ease(Tween.EASE_IN)
+	tw.tween_callback(r.queue_free)
+
+
+## Rebote: la escena entera encoge y vuelve. Se aplica al pivote de la arena,
+## no a la cámara, porque esta UI no tiene Camera2D.
+static func punch(node: Control, amount: float = 0.05) -> void:
+	if node == null or not is_instance_valid(node):
+		return
+	node.pivot_offset = node.size / 2.0
+	var tw := node.create_tween()
+	tw.tween_property(node, "scale", Vector2.ONE * (1.0 + amount), 0.05) \
+		.set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "scale", Vector2.ONE, 0.28) \
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
+
+
 ## Estela detrás de una carta que vuela.
 static func trail(parent: Node, pos: Vector2, color: Color) -> void:
 	var mat := ParticleProcessMaterial.new()

@@ -27,16 +27,19 @@ var playing: bool = false
 var _bus: EventBus
 var _shake: CameraShake
 var _layer: Control
+var _arena: Control                 # pivote que rebota al encajar un golpe
 var _resolve_actor: Callable        # (combatant) -> ActorView
 var _steps: Array = []
 var _recording: bool = false
 var _chain: int = 0                 # eslabón actual, para el pitch ascendente
 
 
-func setup(bus: EventBus, shake: CameraShake, layer: Control, resolve_actor: Callable) -> AnimDirector:
+func setup(bus: EventBus, shake: CameraShake, layer: Control, resolve_actor: Callable,
+		arena: Control = null) -> AnimDirector:
 	_bus = bus
 	_shake = shake
 	_layer = layer
+	_arena = arena if arena != null else layer
 	_resolve_actor = resolve_actor
 	for ev in WATCHED:
 		# bind conserva el nombre del evento en el payload grabado.
@@ -110,6 +113,10 @@ func _damage(p: Dictionary, is_hit: bool) -> void:
 		Vfx.impact(_layer, at, color, weight)
 		Vfx.splatter(_layer, at, SymTheme.FLESH_VIOLET.lightened(0.15), weight)
 		DamageNumber.spawn(_layer, at, amount, "damage" if is_hit else "poison")
+	# Recibir NO se siente igual que pegar. Si el golpeado eres tú, la pantalla
+	# se llena de sangre por los bordes y la escena rebota: es la señal
+	# inequívoca de a quién le ha pasado.
+	var on_player := view != null and view.kind == "player"
 	if not is_hit:
 		Sfx.play("venom")
 	elif weight > 0.85:
@@ -119,8 +126,12 @@ func _damage(p: Dictionary, is_hit: bool) -> void:
 		Sfx.play("hit_hard")
 	else:
 		Sfx.play("hit")
+	if on_player:
+		Vfx.blood_veil(_layer, 0.35 + 0.5 * weight)
+		Vfx.punch(_arena, 0.03 + 0.05 * weight)
 	if _shake != null:
-		_shake.add_trauma(TweenKit.trauma_for(amount))
+		# Encajar un golpe sacude bastante más que darlo.
+		_shake.add_trauma(TweenKit.trauma_for(amount) * (1.7 if on_player else 1.0))
 	# Hitstop: congela el juego un instante para que el golpe pese. Los timers
 	# del director ignoran time_scale, así que la reproducción no se cuelga.
 	var stop := TweenKit.hitstop_for(amount)

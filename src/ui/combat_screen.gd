@@ -65,7 +65,7 @@ func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: A
 	_build(background)
 	_spawn_player(creature_parts)
 	_sync_enemies(true)
-	_director = AnimDirector.new().setup(engine.bus, _shake, _fx, _actor_for)
+	_director = AnimDirector.new().setup(engine.bus, _shake, _fx, _actor_for, _arena)
 	add_child(_director)
 	_subscribe_log()
 	_refresh(true)

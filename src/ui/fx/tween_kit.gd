@@ -72,8 +72,10 @@ const STEP_GAP := 0.10             # pausa entre eventos encadenados
 const SEMITONE := 1.059463         # GDD §7: pitch sube un semitono por eslabón
 
 # --- Respiración (identidad orgánica) ----------------------------------------
-const BREATH_PERIOD := 2.4
-const BREATH_AMOUNT := 0.02        # escala 0.98 .. 1.02
+## Respiración: ciclo corto y algo más marcado. A 2,4 s parecía que el bicho
+## estaba quieto; a 1,4 s se lee que está vivo y agitado.
+const BREATH_PERIOD := 1.4
+const BREATH_AMOUNT := 0.032       # escala 0.968 .. 1.032
 
 
 ## Tween estándar para escala de carta: mata el anterior y aplica la curva [ref].

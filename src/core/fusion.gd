@@ -12,6 +12,20 @@ extends RefCounted
 ## una familia no se agota con una fusión (siempre se puede cosechar más).
 
 
+## Receta autorada: un par CONCRETO de plantillas produce una carta con id
+## propio. Devuelve "" si ese par no tiene punta de tenedor.
+static func recipe_for(a: CardInstance, b: CardInstance, db: Db) -> String:
+	if a.is_hybrid() or b.is_hybrid():
+		return ""
+	for r in db.fusion_recipes:
+		var ra: String = r.get("a", "")
+		var rb: String = r.get("b", "")
+		if (ra == a.template_id and rb == b.template_id) \
+				or (ra == b.template_id and rb == a.template_id):
+			return r.get("into", "")
+	return ""
+
+
 static func can_fuse(a: CardInstance, b: CardInstance, deck: Array, plasma: int, db: Db) -> Dictionary:
 	if plasma < 1:
 		return _no("sin_plasma")
@@ -21,7 +35,9 @@ static func can_fuse(a: CardInstance, b: CardInstance, deck: Array, plasma: int,
 		return _no("hibrida_no_refusiona")
 	if not a.is_implemented(db) or not b.is_implemented(db):
 		return _no("carta_spec")
-	if not compatible(db.card(a.template_id).family, db.card(b.template_id).family, db.fusion_pairs):
+	# Una receta es una excepción autorada: manda sobre la whitelist de familias.
+	if recipe_for(a, b, db) == "" \
+			and not compatible(db.card(a.template_id).family, db.card(b.template_id).family, db.fusion_pairs):
 		return _no("familias_incompatibles")
 	var hosts := _surviving_symbiont_hosts(deck, a, b, db)
 	if hosts.has(a.template_id) or hosts.has(b.template_id):
@@ -31,6 +47,15 @@ static func can_fuse(a: CardInstance, b: CardInstance, deck: Array, plasma: int,
 
 ## Crea la híbrida. NO consume plasma ni toca el deck: eso es del llamador (RunState).
 static func fuse(a: CardInstance, b: CardInstance, db: Db, p_uid: int) -> CardInstance:
+	# Punta de tenedor: el par tiene receta, así que el resultado es una CARTA
+	# REAL con su plantilla, no una híbrida. Por eso puede volver a fusionarse si
+	# alguna receta la usa: el tope de "una fusión por carta" solo vigila la
+	# fusión genérica, que es la que degenera.
+	var into := recipe_for(a, b, db)
+	if into != "":
+		var named := CardInstance.create(into, p_uid)
+		named.times_played = maxi(a.times_played, b.times_played)
+		return named
 	var ta := db.card(a.template_id)
 	var tb := db.card(b.template_id)
 	var h := CardInstance.create(a.template_id, p_uid)

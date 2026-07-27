@@ -84,7 +84,9 @@ func play_card(ci: CardInstance, target = null) -> bool:
 	player.energy -= cost
 	ci.times_played += 1
 	var ctype := ci.effective_type(db)
-	var exhausts := false
+	# Una carta nacida de un sacrificio se consume siempre, diga lo que diga la
+	# plantilla: ese es el precio de haberla creado a mitad de turno.
+	var exhausts := ci.ephemeral
 	for eff in effs:
 		if eff.get("op", "") == "exhaust_self":
 			exhausts = true
@@ -104,6 +106,46 @@ func play_card(ci: CardInstance, target = null) -> bool:
 	bus.emit_event("card_played", {"card": ci})
 	_check_combat_end()
 	return true
+
+
+const SACRIFICE_COST := 1
+
+## SACRIFICIO (fusión táctica, dentro del turno). Cuesta 1 de energía, consume
+## las dos cartas de la MANO y devuelve una carta nacida de ellas — por receta si
+## el par tiene punta de tenedor, genérica si no. La resultante se consume al
+## jugarse (`ephemeral`), así que no engorda el mazo: es tempo, no construcción.
+## La fusión permanente sigue siendo la de plasma entre combates (§4.1).
+func can_sacrifice(a: CardInstance, b: CardInstance) -> Dictionary:
+	if phase != Phase.PLAYER_MAIN:
+		return {"ok": false, "reason": "fuera_de_turno"}
+	if player.energy < SACRIFICE_COST:
+		return {"ok": false, "reason": "sin_energia"}
+	if a == b:
+		return {"ok": false, "reason": "misma_instancia"}
+	if not cards.hand.has(a) or not cards.hand.has(b):
+		return {"ok": false, "reason": "no_en_mano"}
+	if a.is_hybrid() or b.is_hybrid():
+		return {"ok": false, "reason": "hibrida_no_refusiona"}
+	if not a.is_implemented(db) or not b.is_implemented(db):
+		return {"ok": false, "reason": "carta_spec"}
+	if Fusion.recipe_for(a, b, db) == "" \
+			and not Fusion.compatible(db.card(a.template_id).family,
+				db.card(b.template_id).family, db.fusion_pairs):
+		return {"ok": false, "reason": "familias_incompatibles"}
+	return {"ok": true, "reason": ""}
+
+
+func sacrifice(a: CardInstance, b: CardInstance, p_uid: int) -> CardInstance:
+	if not can_sacrifice(a, b)["ok"]:
+		return null
+	player.energy -= SACRIFICE_COST
+	var born := Fusion.fuse(a, b, db, p_uid)
+	born.ephemeral = true
+	cards.exhaust_card(a)
+	cards.exhaust_card(b)
+	cards.hand.append(born)
+	bus.emit_event("sacrificed", {"a": a, "b": b, "born": born})
+	return born
 
 
 func end_turn() -> void:
