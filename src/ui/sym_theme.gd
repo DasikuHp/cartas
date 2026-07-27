@@ -105,11 +105,18 @@ static var _font_body: Font = null
 static var _font_flavour: Font = null
 
 
-## Títulos, nombres y números: Grenze Gotisch. Gótica condensada — Cinzel era
-## una capital romana, demasiado limpia y clásica para tinta y hueso.
+## Títulos, nombres y números: Kreon — la fuente de Slay the Spire (slab serif,
+## OFL). La Grenze Gotisch anterior no se leía: gótica de capitales ilegibles en
+## los títulos ("ELIGE TU MANO" parecía otro idioma). Check-first: si el TTF de
+## Kreon aún no está descargado, se cae a Grenze en vez de romper.
+const KREON := "res://assets/fonts/kreon/Kreon.ttf"
+
 static func font_title() -> Font:
 	if _font_title == null:
-		_font_title = load("res://assets/fonts/grenze/GrenzeGotisch.ttf")
+		if ResourceLoader.exists(KREON):
+			_font_title = load(KREON)
+		else:
+			_font_title = load("res://assets/fonts/grenze/GrenzeGotisch.ttf")
 	return _font_title
 
 
