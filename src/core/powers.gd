@@ -4,8 +4,7 @@ extends RefCounted
 ## Convención de eventos: turn_started/turn_ended llevan {"who": Combatant}.
 
 ## Nombre jugable de cada estado. Vive AQUÍ y no en la UI porque el núcleo también
-## genera texto de reglas: `Amalgam._describe` escribe el texto de una carta que
-## acaba de nacer, y estaba enseñando el id interno en inglés ("Thorns").
+## enseña texto de reglas y llegó a escribir el id interno en inglés ("Thorns").
 ## `SymTheme.power_label()` lee de aquí para que no haya dos verdades.
 const LABEL := {
 	"strength": "Fuerza",

@@ -9,6 +9,9 @@ var parts: Dictionary = {}      # id -> PartTemplate
 var enemies: Dictionary = {}    # id -> EnemyTemplate
 var fusion_pairs: Array = []    # whitelist de pares de familias (GDD §4.1)
 var fusion_recipes: Array = []  # pares concretos -> carta con id propio (tenedor)
+## Cartas autoradas por PAR ORDENADO DE FAMILIAS y brazo del tenedor. Es lo que
+## cubre la baraja entera sin una sola fórmula de escalado (ver el _doc del JSON).
+var fusion_archetypes: Dictionary = {}
 var _encounters: Array = []
 
 
@@ -31,8 +34,17 @@ static func load_all(base_path: String = "res://data") -> Db:
 	var fr: Dictionary = _read_json_dict(base_path + "/fusion_rules.json")
 	db.fusion_pairs = (fr.get("compatible", []) as Array).duplicate(true)
 	db.fusion_recipes = (fr.get("recipes", []) as Array).duplicate(true)
+	db.fusion_archetypes = _read_json_dict(base_path + "/fusion_archetypes.json")
 	db._check_refs()
 	return db
+
+
+## Carta autorada para un brazo del tenedor. `key` es el par ORDENADO de familias
+## ("fauces>caparazon") para ascenso y aberración, y la familia del principal a
+## secas para el vestigio. Devuelve {} si no hay entrada — el llamador decide.
+func archetype(arm: String, key: String) -> Dictionary:
+	var table: Dictionary = fusion_archetypes.get(arm, {})
+	return (table.get(key, {}) as Dictionary).duplicate(true)
 
 
 func card(id: String) -> CardTemplate:

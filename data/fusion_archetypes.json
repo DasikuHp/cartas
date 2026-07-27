@@ -1,0 +1,370 @@
+{
+  "_doc": [
+    "ARQUETIPOS DE AMALGAMA — la baraja entera, en los dos sentidos y en los dos brazos.",
+    "18 cartas jugables dan 306 pares ordenados; a mano son inautorables, y una formula de",
+    "escalado (sumar importes y aplicar x1.25) daba variedad APARENTE: todas las fusiones se",
+    "sentian igual porque eran la misma operacion con otros numeros. Aqui la unidad autorada es",
+    "el PAR ORDENADO DE FAMILIAS: 4x4 = 16 combinaciones, cada una con nombre y mecanica propias,",
+    "x2 brazos del tenedor. Un par concreto con receta en fusion_rules.json manda sobre esto.",
+    "",
+    "ASCENSO   el principal absorbe y se lo queda todo. Vía limpia, sin factura.",
+    "ABERRACION  absorbes por encima de tu rango: te da mas de lo que puedes contener, y la",
+    "            maldicion de mazo la pone Amalgam segun cuanto te pasaste.",
+    "VESTIGIO  lo que queda cuando no puedes contener nada: un rastro del PRINCIPAL, y ya.",
+    "          Por eso va por familia suelta y no por par: un vestigio no recuerda al otro."
+  ],
+
+  "ascenso": {
+    "fauces>fauces": {
+      "name": "Boca Sobre Boca",
+      "type": "attack", "cost": 2,
+      "text": "Inflige 7 de daño tres veces.",
+      "effects": [
+        {"op": "damage", "amount": 7, "target": "enemy"},
+        {"op": "damage", "amount": 7, "target": "enemy"},
+        {"op": "damage", "amount": 7, "target": "enemy"}
+      ]
+    },
+    "fauces>caparazon": {
+      "name": "Hueso Astillado",
+      "type": "attack", "cost": 2,
+      "text": "Inflige 13 de daño y gana 7 de bloqueo.",
+      "effects": [
+        {"op": "damage", "amount": 13, "target": "enemy"},
+        {"op": "block", "amount": 7}
+      ]
+    },
+    "fauces>glandulas": {
+      "name": "Colmillo Séptico",
+      "type": "attack", "cost": 2,
+      "text": "Inflige 10 de daño y aplica 5 de Veneno.",
+      "effects": [
+        {"op": "damage", "amount": 10, "target": "enemy"},
+        {"op": "apply_power", "power": "venom", "stacks": 5, "target": "enemy"}
+      ]
+    },
+    "fauces>membranas": {
+      "name": "Zarpa Liviana",
+      "type": "attack", "cost": 1,
+      "text": "Inflige 8 de daño, roba 1 carta y gana 1 de energía.",
+      "effects": [
+        {"op": "damage", "amount": 8, "target": "enemy"},
+        {"op": "draw", "amount": 1},
+        {"op": "energy", "amount": 1}
+      ]
+    },
+
+    "caparazon>fauces": {
+      "name": "Puño de Costras",
+      "type": "skill", "cost": 2,
+      "text": "Gana 13 de bloqueo e inflige 6 de daño.",
+      "effects": [
+        {"op": "block", "amount": 13},
+        {"op": "damage", "amount": 6, "target": "enemy"}
+      ]
+    },
+    "caparazon>caparazon": {
+      "name": "Doble Mortaja",
+      "type": "skill", "cost": 2,
+      "text": "Gana 10 de bloqueo dos veces y 3 de Espinas.",
+      "effects": [
+        {"op": "block", "amount": 10},
+        {"op": "block", "amount": 10},
+        {"op": "apply_power", "power": "thorns", "stacks": 3, "target": "self"}
+      ]
+    },
+    "caparazon>glandulas": {
+      "name": "Costra Purulenta",
+      "type": "skill", "cost": 2,
+      "text": "Gana 12 de bloqueo y 5 de Espinas.",
+      "effects": [
+        {"op": "block", "amount": 12},
+        {"op": "apply_power", "power": "thorns", "stacks": 5, "target": "self"}
+      ]
+    },
+    "caparazon>membranas": {
+      "name": "Vendaje Rápido",
+      "type": "skill", "cost": 1,
+      "text": "Gana 11 de bloqueo y roba 2 cartas.",
+      "effects": [
+        {"op": "block", "amount": 11},
+        {"op": "draw", "amount": 2}
+      ]
+    },
+
+    "glandulas>fauces": {
+      "name": "Óleo Negro",
+      "type": "attack", "cost": 2,
+      "text": "Aplica 6 de Veneno e inflige 6 de daño.",
+      "effects": [
+        {"op": "apply_power", "power": "venom", "stacks": 6, "target": "enemy"},
+        {"op": "damage", "amount": 6, "target": "enemy"}
+      ]
+    },
+    "glandulas>caparazon": {
+      "name": "Bálsamo Rancio",
+      "type": "skill", "cost": 2,
+      "text": "Cura 8 y gana 9 de bloqueo.",
+      "effects": [
+        {"op": "heal", "amount": 8},
+        {"op": "block", "amount": 9}
+      ]
+    },
+    "glandulas>glandulas": {
+      "name": "Miasma Espesa",
+      "type": "attack", "cost": 2,
+      "text": "Aplica 5 de Veneno dos veces y cura 4.",
+      "effects": [
+        {"op": "apply_power", "power": "venom", "stacks": 5, "target": "enemy"},
+        {"op": "apply_power", "power": "venom", "stacks": 5, "target": "enemy"},
+        {"op": "heal", "amount": 4}
+      ]
+    },
+    "glandulas>membranas": {
+      "name": "Vaho Dulce",
+      "type": "skill", "cost": 1,
+      "text": "Cura 6, roba 2 cartas y gana 3 de Regeneración.",
+      "effects": [
+        {"op": "heal", "amount": 6},
+        {"op": "draw", "amount": 2},
+        {"op": "apply_power", "power": "regen", "stacks": 3, "target": "self"}
+      ]
+    },
+
+    "membranas>fauces": {
+      "name": "Limosna Armada",
+      "type": "attack", "cost": 1,
+      "text": "Roba 2 cartas e inflige 7 de daño.",
+      "effects": [
+        {"op": "draw", "amount": 2},
+        {"op": "damage", "amount": 7, "target": "enemy"}
+      ]
+    },
+    "membranas>caparazon": {
+      "name": "Sudario Liviano",
+      "type": "skill", "cost": 1,
+      "text": "Roba 2 cartas y gana 9 de bloqueo.",
+      "effects": [
+        {"op": "draw", "amount": 2},
+        {"op": "block", "amount": 9}
+      ]
+    },
+    "membranas>glandulas": {
+      "name": "Diezmo Podrido",
+      "type": "skill", "cost": 1,
+      "text": "Roba 2 cartas, aplica 4 de Veneno y cura 3.",
+      "effects": [
+        {"op": "draw", "amount": 2},
+        {"op": "apply_power", "power": "venom", "stacks": 4, "target": "enemy"},
+        {"op": "heal", "amount": 3}
+      ]
+    },
+    "membranas>membranas": {
+      "name": "Tañido Doble",
+      "type": "skill", "cost": 1,
+      "text": "Roba 3 cartas y gana 2 de energía.",
+      "effects": [
+        {"op": "draw", "amount": 3},
+        {"op": "energy", "amount": 2}
+      ]
+    }
+  },
+
+  "aberracion": {
+    "fauces>fauces": {
+      "name": "Fauces Que No Cierran",
+      "type": "attack", "cost": 2,
+      "text": "Inflige 11 de daño cuatro veces. Consumir.",
+      "effects": [
+        {"op": "damage", "amount": 11, "target": "enemy"},
+        {"op": "damage", "amount": 11, "target": "enemy"},
+        {"op": "damage", "amount": 11, "target": "enemy"},
+        {"op": "damage", "amount": 11, "target": "enemy"},
+        {"op": "exhaust_self"}
+      ]
+    },
+    "fauces>caparazon": {
+      "name": "Reliquia Dentada",
+      "type": "attack", "cost": 2,
+      "text": "Inflige 22 de daño, gana 14 de bloqueo y 4 de Espinas.",
+      "effects": [
+        {"op": "damage", "amount": 22, "target": "enemy"},
+        {"op": "block", "amount": 14},
+        {"op": "apply_power", "power": "thorns", "stacks": 4, "target": "self"}
+      ]
+    },
+    "fauces>glandulas": {
+      "name": "Gangrena",
+      "type": "attack", "cost": 2,
+      "text": "Inflige 14 de daño a TODOS y aplica 9 de Veneno.",
+      "effects": [
+        {"op": "damage", "amount": 14, "target": "all_enemies"},
+        {"op": "apply_power", "power": "venom", "stacks": 9, "target": "enemy"}
+      ]
+    },
+    "fauces>membranas": {
+      "name": "Mano Que Sigue Comiendo",
+      "type": "attack", "cost": 1,
+      "text": "Inflige 13 de daño, roba 2 cartas y gana 2 de energía.",
+      "effects": [
+        {"op": "damage", "amount": 13, "target": "enemy"},
+        {"op": "draw", "amount": 2},
+        {"op": "energy", "amount": 2}
+      ]
+    },
+
+    "caparazon>fauces": {
+      "name": "Cilicio de Dientes",
+      "type": "skill", "cost": 2,
+      "text": "Gana 20 de bloqueo, 8 de Espinas e inflige 10 de daño.",
+      "effects": [
+        {"op": "block", "amount": 20},
+        {"op": "apply_power", "power": "thorns", "stacks": 8, "target": "self"},
+        {"op": "damage", "amount": 10, "target": "enemy"}
+      ]
+    },
+    "caparazon>caparazon": {
+      "name": "Sarcófago",
+      "type": "skill", "cost": 2,
+      "text": "Gana 16 de bloqueo tres veces.",
+      "effects": [
+        {"op": "block", "amount": 16},
+        {"op": "block", "amount": 16},
+        {"op": "block", "amount": 16}
+      ]
+    },
+    "caparazon>glandulas": {
+      "name": "Absceso Blindado",
+      "type": "skill", "cost": 2,
+      "text": "Gana 18 de bloqueo, 10 de Espinas y cura 8.",
+      "effects": [
+        {"op": "block", "amount": 18},
+        {"op": "apply_power", "power": "thorns", "stacks": 10, "target": "self"},
+        {"op": "heal", "amount": 8}
+      ]
+    },
+    "caparazon>membranas": {
+      "name": "Torniquete",
+      "type": "skill", "cost": 1,
+      "text": "Gana 17 de bloqueo, roba 3 cartas y gana 1 de energía.",
+      "effects": [
+        {"op": "block", "amount": 17},
+        {"op": "draw", "amount": 3},
+        {"op": "energy", "amount": 1}
+      ]
+    },
+
+    "glandulas>fauces": {
+      "name": "Lepra Abierta",
+      "type": "attack", "cost": 2,
+      "text": "Aplica 12 de Veneno, inflige 11 de daño y cura 6.",
+      "effects": [
+        {"op": "apply_power", "power": "venom", "stacks": 12, "target": "enemy"},
+        {"op": "damage", "amount": 11, "target": "enemy"},
+        {"op": "heal", "amount": 6}
+      ]
+    },
+    "glandulas>caparazon": {
+      "name": "Milagro Turbio",
+      "type": "skill", "cost": 2,
+      "text": "Cura 16, gana 16 de bloqueo y 5 de Regeneración.",
+      "effects": [
+        {"op": "heal", "amount": 16},
+        {"op": "block", "amount": 16},
+        {"op": "apply_power", "power": "regen", "stacks": 5, "target": "self"}
+      ]
+    },
+    "glandulas>glandulas": {
+      "name": "Peste Mayor",
+      "type": "attack", "cost": 2,
+      "text": "Aplica 8 de Veneno a TODOS dos veces y cura 8.",
+      "effects": [
+        {"op": "apply_power", "power": "venom", "stacks": 8, "target": "all_enemies"},
+        {"op": "apply_power", "power": "venom", "stacks": 8, "target": "all_enemies"},
+        {"op": "heal", "amount": 8}
+      ]
+    },
+    "glandulas>membranas": {
+      "name": "Extremaunción",
+      "type": "skill", "cost": 1,
+      "text": "Cura 12, roba 3 cartas y gana 6 de Regeneración.",
+      "effects": [
+        {"op": "heal", "amount": 12},
+        {"op": "draw", "amount": 3},
+        {"op": "apply_power", "power": "regen", "stacks": 6, "target": "self"}
+      ]
+    },
+
+    "membranas>fauces": {
+      "name": "Campana de Guerra",
+      "type": "attack", "cost": 1,
+      "text": "Roba 3 cartas, gana 1 de energía e inflige 12 de daño.",
+      "effects": [
+        {"op": "draw", "amount": 3},
+        {"op": "energy", "amount": 1},
+        {"op": "damage", "amount": 12, "target": "enemy"}
+      ]
+    },
+    "membranas>caparazon": {
+      "name": "Mortaja Que Respira",
+      "type": "skill", "cost": 1,
+      "text": "Roba 3 cartas, gana 15 de bloqueo y 4 de Espinas.",
+      "effects": [
+        {"op": "draw", "amount": 3},
+        {"op": "block", "amount": 15},
+        {"op": "apply_power", "power": "thorns", "stacks": 4, "target": "self"}
+      ]
+    },
+    "membranas>glandulas": {
+      "name": "Procesión Sin Fin",
+      "type": "skill", "cost": 1,
+      "text": "Roba 3 cartas, aplica 8 de Veneno, cura 6 y gana 1 de energía.",
+      "effects": [
+        {"op": "draw", "amount": 3},
+        {"op": "apply_power", "power": "venom", "stacks": 8, "target": "enemy"},
+        {"op": "heal", "amount": 6},
+        {"op": "energy", "amount": 1}
+      ]
+    },
+    "membranas>membranas": {
+      "name": "Repique",
+      "type": "skill", "cost": 0,
+      "text": "Roba 4 cartas y gana 3 de energía. Consumir.",
+      "effects": [
+        {"op": "draw", "amount": 4},
+        {"op": "energy", "amount": 3},
+        {"op": "exhaust_self"}
+      ]
+    }
+  },
+
+  "vestigio": {
+    "fauces": {
+      "name": "Muñón",
+      "type": "attack", "cost": 1,
+      "text": "Inflige 4 de daño. Sin maldición.",
+      "effects": [{"op": "damage", "amount": 4, "target": "enemy"}]
+    },
+    "caparazon": {
+      "name": "Jirón",
+      "type": "skill", "cost": 1,
+      "text": "Gana 5 de bloqueo. Sin maldición.",
+      "effects": [{"op": "block", "amount": 5}]
+    },
+    "glandulas": {
+      "name": "Gota",
+      "type": "skill", "cost": 1,
+      "text": "Aplica 2 de Veneno y cura 2. Sin maldición.",
+      "effects": [
+        {"op": "apply_power", "power": "venom", "stacks": 2, "target": "enemy"},
+        {"op": "heal", "amount": 2}
+      ]
+    },
+    "membranas": {
+      "name": "Susurro",
+      "type": "skill", "cost": 0,
+      "text": "Roba 1 carta. Sin maldición.",
+      "effects": [{"op": "draw", "amount": 1}]
+    }
+  }
+}

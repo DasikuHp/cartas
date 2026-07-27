@@ -25,47 +25,52 @@ func _count(effects: Array, op: String) -> int:
 	return n
 
 
+## CAMBIO DE CONTENIDO A PROPOSITO (T40-T42): la amalgama ya no funde importes con
+## un x1.25 de sinergia. Cada brazo devuelve una CARTA AUTORADA de
+## data/fusion_archetypes.json indexada por el par ORDENADO de familias, asi que lo
+## que hay que comprobar ya no es la aritmetica: es que la direccion cambie de carta
+## y que toda la baraja tenga una.
 func test_t40_direccion_importa_el_principal_manda() -> void:
 	var db := Db.load_all()
-	# Zarpazo (6 dmg) y Mortaja (11 block): mismo tier y SIN receta, que es donde
-	# la direccion decide. Un par con receta produce su punta de tenedor en los
-	# dos sentidos — la receta es una excepcion autorada y manda sobre todo.
+	# Zarpazo (fauces) y Muda (caparazon): mismo tier y SIN receta concreta, que es
+	# donde manda el arquetipo de familias.
 	var ab := Amalgam.make(_c("card_zarpazo"), _c("card_muda"), db, 900, Amalgam.MODE_ASCENSO)
 	var ba := Amalgam.make(_c("card_muda"), _c("card_zarpazo"), db, 901, Amalgam.MODE_ASCENSO)
 	assert_ne(ab, null); assert_ne(ba, null)
-	# A+B: ataque que ademas protege. B+A: defensa que ademas muerde.
+	assert_ne(ab.display_name(db), ba.display_name(db),
+		"T40: invertir el par da otra CARTA, no los mismos numeros al reves")
 	assert_eq(ab.effective_type(db), "attack", "T40: la identidad la pone el principal")
 	assert_eq(ba.effective_type(db), "skill", "T40: al invertir, cambia la identidad")
-	var dmg_ab := _amount(ab.effective_effects(db), "damage")
-	var dmg_ba := _amount(ba.effective_effects(db), "damage")
-	assert_true(dmg_ab > dmg_ba,
-		"T40: el principal llega entero y lo absorbido mermado (%d vs %d)" % [dmg_ab, dmg_ba])
-	var blk_ba := _amount(ba.effective_effects(db), "block")
-	var blk_ab := _amount(ab.effective_effects(db), "block")
-	assert_true(blk_ba > blk_ab, "T40: y al reves con el bloqueo")
+	assert_eq(ab.display_name(db), db.archetype("ascenso", "fauces>caparazon")["name"])
+	assert_eq(ba.display_name(db), db.archetype("ascenso", "caparazon>fauces")["name"])
 
 
-func test_t41_funde_no_concatena() -> void:
+func test_t41_toda_la_baraja_tiene_carta_autorada() -> void:
 	var db := Db.load_all()
-	# Dos Zarpazo (6 dmg cada uno): al fundirse deben dar UN solo damage sumado
-	# con sinergia, no dos entradas de 6.
-	var h := Amalgam.make(_c("card_zarpazo"), _c("card_zarpazo"), db, 902, Amalgam.MODE_ASCENSO)
-	assert_ne(h, null)
-	var effs := h.effective_effects(db)
-	assert_eq(_count(effs, "damage"), 1, "T41: se funden en UN efecto, no se apilan dos")
-	var d := _amount(effs, "damage")
-	assert_true(d > 6, "T41: y el resultado supera al original (%d)" % d)
+	# Ni un solo par de familias puede caer en el vacio: si falta uno, hay una
+	# fusion del juego que no tiene carta y saldria una instancia sin nombre.
+	var fams := ["fauces", "caparazon", "glandulas", "membranas"]
+	for a in fams:
+		assert_true(not db.archetype("vestigio", a).is_empty(), "falta vestigio de " + a)
+		for b in fams:
+			var k: String = "%s>%s" % [a, b]
+			for arm in ["ascenso", "aberracion"]:
+				var arch := db.archetype(arm, k)
+				assert_true(not arch.is_empty(), "falta arquetipo %s de %s" % [arm, k])
+				assert_true(String(arch["name"]) != "", "arquetipo sin nombre: " + k)
+				assert_true((arch["effects"] as Array).size() >= 1, "arquetipo vacio: " + k)
 
 
-func test_t42_el_multigolpe_sobrevive() -> void:
+func test_t42_ninguna_salida_se_repite() -> void:
 	var db := Db.load_all()
-	# Mordisco doble son DOS damage de 3. Al fundirlo con Zarpazo (un damage),
-	# solo uno debe emparejarse: sigue habiendo dos golpes.
-	var h := Amalgam.make(_c("card_mordisco_doble"), _c("card_zarpazo"), db, 903,
-		Amalgam.MODE_ASCENSO)
-	assert_ne(h, null)
-	assert_eq(_count(h.effective_effects(db), "damage"), 2,
-		"T42: el emparejamiento es ENTRE listas, nunca dentro de una")
+	# Dos combinaciones distintas no pueden producir la misma carta: eso seria
+	# volver a "variedad aparente".
+	var vistos := {}
+	for arm in ["ascenso", "aberracion"]:
+		for k in (db.fusion_archetypes[arm] as Dictionary).keys():
+			var n: String = db.archetype(arm, String(k))["name"]
+			assert_true(not vistos.has(n), "T42: nombre repetido en arquetipos: " + n)
+			vistos[n] = true
 
 
 func test_t43_bajar_de_rango_abre_el_otro_brazo() -> void:
@@ -100,10 +105,14 @@ func test_t45_el_vestigio_es_limpio_pero_pobre() -> void:
 	var ab := Amalgam.make(_c("card_zarpazo"), _c("card_bastion_quitinoso"), db, 906,
 		Amalgam.MODE_ABERRACION)
 	assert_eq(ve.curses.size(), 0, "T45: el vestigio no maldice")
-	var blk_ve := _amount(ve.effective_effects(db), "block")
-	var blk_ab := _amount(ab.effective_effects(db), "block")
-	assert_true(blk_ab > blk_ve,
-		"T45: la aberracion da mas (%d) que el vestigio (%d) — ese es el trato" % [blk_ab, blk_ve])
+	# El vestigio es un rastro del PRINCIPAL (fauces), asi que se llama por su
+	# familia; la aberracion se llama por el par.
+	assert_eq(ve.display_name(db), db.archetype("vestigio", "fauces")["name"])
+	assert_eq(ab.display_name(db), db.archetype("aberracion", "fauces>caparazon")["name"])
+	var dmg_ve := _amount(ve.effective_effects(db), "damage")
+	var dmg_ab := _amount(ab.effective_effects(db), "damage")
+	assert_true(dmg_ab > dmg_ve,
+		"T45: la aberracion da mas (%d) que el vestigio (%d) — ese es el trato" % [dmg_ab, dmg_ve])
 
 
 func test_t46_la_maldicion_pesa_por_estar_en_el_mazo() -> void:
