@@ -41,6 +41,9 @@ const ALTAR_POS := Vector2(60.0, 428.0)
 ## Zona de suelta. Cubre también las ofrendas ya puestas: soltar la segunda carta
 ## "sobre la primera" cuenta como echarla al cuenco.
 const ALTAR_DROP := Rect2(46.0, 392.0, 348.0, 396.0)
+## La campana cuelga arriba a la derecha: el enemigo manda el centro y el log la
+## esquina izquierda, y ahi arriba no se pisa nada.
+const BELL_POS := Vector2(1660.0, 40.0)
 
 var engine: CombatEngine
 
@@ -69,6 +72,7 @@ var _fork: ForkPanel = null
 var _run: RunState = null        # para anotar en el grimorio; null en los harness
 var _grimoire: GrimoireView = null
 var _pulse: Pulse
+var _bell: BellView
 ## Uids de lo que nace a mitad de turno. Van en NEGATIVO: los de la run empiezan
 ## en 1 y suben, y el combate no se serializa, así que jamás pueden chocar.
 var _born_uid: int = 0
@@ -156,6 +160,12 @@ func _build(background: String) -> void:
 		_grimoire = GrimoireView.new().setup(_run)
 		_grimoire.position = Vector2(24.0, 1080.0 - GrimoireView.TAB.y - 14.0)
 		add_child(_grimoire)
+
+	# La campana del leproso: el pulso hecho objeto. Va en la arena para que el
+	# shake la mueva con todo lo demás.
+	_bell = BellView.new().setup()
+	_bell.position = BELL_POS
+	_arena.add_child(_bell)
 
 	# La mano va ÚLTIMA: es el cursor, tiene que dibujarse encima de todo.
 	_hand_cursor = HandCursor.new().setup("leproso")
@@ -352,6 +362,10 @@ func _on_card_clicked(cv: CardView) -> void:
 
 
 func _process(_delta: float) -> void:
+	# La campana se arma con el compás aunque no estés tocando nada: el ritmo
+	# existe antes de que decidas jugar.
+	if _bell != null:
+		_bell.set_phase(_pulse.phase())
 	if _dragging == null or not is_instance_valid(_dragging):
 		return
 	# El altar se enciende en cuanto arrastras algo que puede tragar. Ese tirón es
@@ -389,9 +403,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_beat(_index: int) -> void:
-	# El latido se siente en la mano y se oye grave. Nada en pantalla lo anuncia.
+	# El latido lo da la CAMPANA. La mano acusa el golpe, no lo anuncia.
+	_bell.toll()
 	_hand_cursor.beat(0.5)
-	Sfx.play("energy", 0.42, -16.0)
 
 
 func _cancel_drag() -> void:
@@ -484,6 +498,7 @@ func _play(cv: CardView, target) -> void:
 ## la superficie. Y el Temblor no se lee en un contador: se ve en la mano.
 func _show_beat(grade: String, offset: float, chain_before: int) -> void:
 	_hand_cursor.set_tremble(engine.tremble)
+	_bell.set_tremble(engine.tremble)
 	var color := SymTheme.DMG_RED.lightened(0.3)
 	if grade == Rhythm.GRADE_MISS:
 		Sfx.play("card_reject", 0.8)
@@ -677,7 +692,6 @@ func _on_end_turn() -> void:
 	_director.run(func(): engine.end_turn())
 	await _director.playback()
 	_hand_cursor.set_tremble(engine.tremble)
+	_bell.set_tremble(engine.tremble)
 	_busy = false
 	_refresh()
-
-

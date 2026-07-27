@@ -36,6 +36,13 @@ func heat() -> float:
 	return clampf(1.0 - absf(offset_ms() / 1000.0) / half, 0.0, 1.0)
 
 
+## Cuánto queda para el próximo golpe, de 0 (acaba de sonar) a 1 (está a punto).
+## Es lo que arma la campana. Se saca de aquí y no de un reloj propio de la
+## campana para que no puedan desincronizarse entre ellos.
+func phase() -> float:
+	return clampf(fposmod(_t, period) / period, 0.0, 1.0)
+
+
 func _process(delta: float) -> void:
 	if not running:
 		return

@@ -51,3 +51,25 @@ plain dark violet background (#1a1423), no text, no watermark"*.
 
 Estas piezas son provisionales de calidad media: las definitivas se harán con
 Blender/Meshy en el PC (ver `PENDING.md`).
+
+## Arte IA — segunda tanda (`cards/art/`, `seals/`)
+Generado el 2026-07-27 vía Higgsfield con **Nano Banana** (`nano_banana`, 1 crédito
+por imagen a 1k). Toda la tanda sale de UNA maestra pasada como referencia
+(`medias[].role = "image_references"`), que es lo que garantiza que sean la misma
+mano y no treinta estilos. Post-proceso obligatorio: `rembg` para el alfa y
+`scripts/crop_alpha.gd` para recortar al bounding box de contenido — sin eso las
+piezas quedan con aire y se colocan por la caja en vez de por el cuerpo.
+
+| Carpeta | Piezas | Maestra |
+|---|---|---|
+| `cards/art/card_*.png` | 27 ilustraciones, una por plantilla de carta | `card_zarpazo` (la mano leprosa en garra) |
+| `cards/art/campana.png` | La campana del leproso — el pulso del ritmo | misma |
+| `seals/*.png` | 7 sigilos de sello: lacre sobre astilla de hueso | `sanguijuela` |
+
+Prompt base de las cartas: *"Dark macabre gothic illustration for a horror card
+game. […] Desaturated bone-white and ash-grey palette with sickly amber
+highlights and deep cold shadows. Ink wash with etching crosshatch texture,
+hand-drawn, painterly not photographic. Tim Burton silhouette. Pure flat black
+background edge to edge. NO paper border, NO frame, no text, no watermark."*
+
+Los originales sin recortar se conservan en `_raw/` de cada carpeta.

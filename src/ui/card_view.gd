@@ -17,6 +17,9 @@ signal drag_released(view: CardView)
 const CARD_SIZE := Vector2(246.0, 328.0)
 const REFLOW_SPEED := 16.0
 const FRAME := "res://assets/cards/frame.png"
+## Ilustración por carta. Si no está, la carta cae al icono de familia y se ve
+## igual de bien montada: el arte entra soltando el PNG, sin tocar código.
+const ART := "res://assets/cards/art/%s.png"
 
 ## Zonas del marco, en coordenadas normalizadas medidas sobre frame.png. El
 ## marco no es decoración pegada encima: define dónde va cada cosa.
@@ -380,6 +383,14 @@ func animate_reject() -> void:
 
 # --- Construcción ------------------------------------------------------------
 
+## Qué ilustración le toca. Una híbrida no tiene plantilla propia, así que hereda
+## la del PRINCIPAL — que es de quien hereda también la identidad.
+func _art_id() -> String:
+	if card.is_hybrid() and not card.fusion_lineage.is_empty():
+		return String(card.fusion_lineage[0])
+	return card.template_id
+
+
 func _rarity_key() -> String:
 	if card.is_hybrid():
 		return "hybrid"
@@ -417,17 +428,30 @@ func _build() -> void:
 	add_child(_frame)
 
 	# Arte en la ventana superior, POR ENCIMA del marco: sus ventanas son negro
-	# opaco, así que cualquier cosa puesta detrás desaparece. Mientras no haya
-	# ilustración por carta va el icono de familia.
+	# opaco, así que cualquier cosa puesta detrás desaparece.
 	var art := _rect(R_ART)
-	for fam in card.effective_families(_db):
-		var d := art.size.y * 0.72
-		var icon := SymTheme.glow_icon(SymTheme.family_icon(fam), d,
-			SymTheme.FAMILY_COLOR.get(fam, SymTheme.TEXT_LIGHT))
-		icon.size = Vector2.ONE * d
-		icon.position = art.position + (art.size - icon.size) / 2.0
-		add_child(icon)
-		break
+	var art_path := ART % _art_id()
+	if ResourceLoader.exists(art_path):
+		# Ilustración propia de la carta. Recortada a su bounding box y con alfa,
+		# así que se coloca por el CUERPO y llena la ventana sin aire.
+		var pic := TextureRect.new()
+		pic.texture = load(art_path)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.size = art.size
+		pic.position = art.position
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(pic)
+	else:
+		# Sin ilustración todavía: el icono de familia hace de marcador de sitio.
+		for fam in card.effective_families(_db):
+			var d := art.size.y * 0.72
+			var icon := SymTheme.glow_icon(SymTheme.family_icon(fam), d,
+				SymTheme.FAMILY_COLOR.get(fam, SymTheme.TEXT_LIGHT))
+			icon.size = Vector2.ONE * d
+			icon.position = art.position + (art.size - icon.size) / 2.0
+			add_child(icon)
+			break
 
 	# Nombre sobre la barra divisoria del marco, en hueso: el marco ahí es
 	# oscuro, así que en negro no se leía nada.
