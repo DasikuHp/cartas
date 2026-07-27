@@ -89,6 +89,21 @@ func _run() -> void:
 	_check(gr.run != null and gr.run.character == "burgues",
 		"la run recuerda el personaje")
 
+	# 2b. La moneda: cadena coin→catch y el VFX con sus dos finales, forzados
+	# para verlos en captura (el resultado real lo decide el motor en juego).
+	if combat != null:
+		var hand := combat.hand_cursor()
+		var from: Vector2 = Vector2(1010.0, 700.0) + Vector2(24.0, -70.0)
+		hand.set_pose_chain(["coin", "catch"])
+		Vfx.coin_toss(combat._fx, from, true)
+		await _settle(22)
+		_shot("flow_coin_vuelo")
+		await _settle(40)
+		_shot("flow_coin_oro")
+		Vfx.coin_toss(combat._fx, from, false)
+		await _settle(62)
+		_shot("flow_coin_sello")
+
 	# 3. El save escrito restaura el personaje.
 	var back := SaveIo.load_run("user://symbiont_save.json", gr.db)
 	_check(back.character == "burgues", "Continuar restauraría al burgués")

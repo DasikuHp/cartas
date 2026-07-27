@@ -348,3 +348,158 @@ static func milestone(parent: Control, pos: Vector2, color: Color) -> void:
 	ring(parent, pos, color, 320.0, 0.5)
 	ring(parent, pos, Color.WHITE, 190.0, 0.34)
 	screen_flash(parent, color, 0.3, 0.3)
+
+
+# --- LA MONEDA del burgués (mazo 2) -------------------------------------------
+## Arte REAL del mazo, no procedural: la cara y la cruz son los PNG del usuario
+## y el estallido de oro y el sello de deuda son los VFX dibujados del mazo. El
+## único papel del código es moverlos — el tema sigue viviendo en el dibujo.
+
+## Las dos caras DEFINITIVAS son las del traspaso (HANDOFF_COINFLIP §5): el
+## burgués retratado en su propia moneda. Hasta que esos PNG existan, la moneda
+## vuela con un disco de oro neutro generado aquí — check-first: se sueltan los
+## ficheros con estos nombres y el VFX los coge solo, sin tocar código.
+const COIN_CARA := "res://assets/cards/art/coinflip/vfx/moneda_cara.png"
+const COIN_CRUZ := "res://assets/cards/art/coinflip/vfx/moneda_cruz.png"
+const COIN_ORO := [
+	"res://assets/cards/art/coinflip/vfx/vfx_oro_1.png",
+	"res://assets/cards/art/coinflip/vfx/vfx_oro_2.png",
+]
+const COIN_SELLO_DEUDA := "res://assets/cards/art/coinflip/vfx/sello_deuda.png"
+const COIN_SIZE := 96.0
+const COIN_RISE := 170.0
+const COIN_AIR := 0.85       # cuánto vuela; la espera ES la anticipación
+const COIN_SPINS := 5.0      # vueltas completas en el aire
+
+## La tirada, ENSEÑADA: la moneda sube desde la mano girando (cara/cruz
+## alternando con la escala X, como gira una moneda de verdad) y cae mostrando
+## lo que el motor ya tiró. La animación enseña el resultado, jamás lo maquilla.
+## `on_land` recibe won al aterrizar — ahí la mano pone su actitud.
+## Disco de oro provisional (cara clara, cruz oscura) mientras no exista el arte
+## definitivo de la moneda. Borde más oscuro para que gire legible.
+static var _coin_fallback: Dictionary = {}
+
+static func _coin_texture(face_cara: bool) -> Texture2D:
+	var path := COIN_CARA if face_cara else COIN_CRUZ
+	if ResourceLoader.exists(path):
+		return load(path)
+	var key := "cara" if face_cara else "cruz"
+	if not _coin_fallback.has(key):
+		var s := 128
+		var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+		var c := (float(s) - 1.0) / 2.0
+		var base := Color(0.87, 0.66, 0.30) if face_cara else Color(0.62, 0.46, 0.22)
+		var rim := base.darkened(0.45)
+		for y in s:
+			for x in s:
+				var d := Vector2(float(x) - c, float(y) - c).length() / c
+				if d > 1.0:
+					img.set_pixel(x, y, Color(0, 0, 0, 0))
+				else:
+					var col := rim if d > 0.82 else base.lightened(maxf(0.25 - d * 0.35, 0.0))
+					col.a = clampf((1.0 - d) * 14.0, 0.0, 1.0)
+					img.set_pixel(x, y, col)
+		_coin_fallback[key] = ImageTexture.create_from_image(img)
+	return _coin_fallback[key]
+
+
+static func coin_toss(parent: Control, from: Vector2, won: bool,
+		on_land: Callable = Callable()) -> void:
+	var coin := TextureRect.new()
+	coin.texture = _coin_texture(true)
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin.size = Vector2(COIN_SIZE, COIN_SIZE)
+	coin.pivot_offset = coin.size / 2.0
+	coin.position = from - coin.size / 2.0
+	coin.z_index = 260   # por delante de la mano (250): la moneda vuela hacia ti
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(coin)
+	# Arco: sube seco y cae con peso.
+	var pos := coin.create_tween()
+	pos.tween_property(coin, "position:y", coin.position.y - COIN_RISE, COIN_AIR * 0.5) \
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	pos.tween_property(coin, "position:y", coin.position.y, COIN_AIR * 0.5) \
+		.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	# Giro: la escala X es el canto; el lado visible alterna con el coseno.
+	var cara: Texture2D = _coin_texture(true)
+	var cruz: Texture2D = _coin_texture(false)
+	var spin := coin.create_tween()
+	spin.tween_method(func(t: float) -> void:
+		var c := cos(t * TAU)
+		coin.scale.x = maxf(absf(c), 0.07)
+		coin.texture = cara if c >= 0.0 else cruz, 0.0, COIN_SPINS, COIN_AIR)
+	spin.tween_callback(func() -> void:
+		coin.texture = cara if won else cruz
+		coin.scale = Vector2.ONE
+		if won:
+			_coin_win(parent, coin)
+		else:
+			_coin_lose(parent, coin)
+		if on_land.is_valid():
+			on_land.call(won))
+
+
+## Cara: el oro estalla (aditivo: su negro no dibuja) y la moneda se va arriba
+## brillando. El premio se VE aunque el bote se difiera.
+static func _coin_win(parent: Control, coin: TextureRect) -> void:
+	var center: Vector2 = coin.position + coin.size / 2.0
+	var oro := TextureRect.new()
+	oro.texture = load(COIN_ORO[randi() % COIN_ORO.size()])
+	oro.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	oro.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	oro.size = Vector2(300.0, 300.0)
+	oro.pivot_offset = oro.size / 2.0
+	oro.position = center - oro.size / 2.0
+	oro.material = SymTheme.glow_material()
+	oro.scale = Vector2.ONE * 0.35
+	oro.z_index = 259
+	oro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(oro)
+	var tw := oro.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(oro, "scale", Vector2.ONE * 1.25, 0.30) \
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(oro, "modulate:a", 0.0, 0.55).set_delay(0.12)
+	tw.chain().tween_callback(oro.queue_free)
+	impact(parent, center, SymTheme.ENERGY_YELLOW, 0.5)
+	ring(parent, center, SymTheme.ENERGY_YELLOW, 160.0, 0.32)
+	var up := coin.create_tween()
+	up.set_parallel(true)
+	up.tween_property(coin, "position:y", coin.position.y - 60.0, 0.4) \
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	up.tween_property(coin, "modulate:a", 0.0, 0.4)
+	up.chain().tween_callback(coin.queue_free)
+
+
+## Cruz: la moneda cae muerta y el SELLO DE DEUDA se estampa encima, con golpe.
+## El estado entra dibujado, no tintado: el sello es el arte del mazo.
+static func _coin_lose(parent: Control, coin: TextureRect) -> void:
+	var center: Vector2 = coin.position + coin.size / 2.0
+	var drop := coin.create_tween()
+	drop.set_parallel(true)
+	drop.tween_property(coin, "position:y", coin.position.y + 26.0, 0.3) \
+		.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	drop.tween_property(coin, "modulate", Color(0.5, 0.45, 0.4, 0.0), 0.5)
+	drop.chain().tween_callback(coin.queue_free)
+	var sello := TextureRect.new()
+	sello.texture = load(COIN_SELLO_DEUDA)
+	sello.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sello.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sello.size = Vector2(240.0, 120.0)
+	sello.pivot_offset = sello.size / 2.0
+	sello.position = center - sello.size / 2.0
+	sello.rotation = deg_to_rad(-7.0)
+	sello.scale = Vector2.ONE * 2.0
+	sello.modulate.a = 0.0
+	sello.z_index = 261
+	sello.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(sello)
+	var tw := sello.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(sello, "scale", Vector2.ONE, 0.20) \
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(sello, "modulate:a", 1.0, 0.12)
+	tw.chain().tween_interval(0.7)
+	tw.chain().tween_property(sello, "modulate:a", 0.0, 0.35)
+	tw.chain().tween_callback(sello.queue_free)

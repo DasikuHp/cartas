@@ -61,24 +61,30 @@ const POSES := {
 	},
 }
 
-## Qué gesto le toca a cada operación de carta. El orden importa: una carta que
-## hace varias cosas se lee por la PRIMERA que aparece aquí, que es la que manda.
+## Qué gesto le toca a cada operación de carta, POR PERSONAJE. El orden importa:
+## una carta que hace varias cosas se lee por la PRIMERA que aparece aquí.
 ##
 ## DAÑO y BLOQUEO no están: los dice la ACTITUD —la peineta y el OK—, que es lo
-## que el jugador ya sabe leer. Tener además una garra para pegar y una palma para
-## bloquear era decir lo mismo dos veces con dos dibujos distintos; aquí abajo solo
-## queda lo que la actitud no puede decir.
-##
-## El ROBO tampoco está: su llamada con los dedos era otra garra más, y robar no
-## necesita una mano propia. Esta tabla no va a crecer por operación; va a crecer
-## por TEMA —veneno, espinas, y lo que se genere después—, que es lo que el mazo
-## usa para encadenar combos.
-const EFFECT_POSE := [
-	["pudredumbre", "drip"],
-	["heal", "offer"],
-	["energy", "fist"],
-]
+## que el jugador ya sabe leer. En el leproso la tabla crece por TEMA (veneno,
+## espinas…); en el burgués crece por lo que el dinero SABE hacer: pagar deuda
+## frota los dedos, cobrar (robo/energía) pide con la palma. La TIRADA no está
+## aquí: dispara la cadena coin → catch y su actitud la pone la moneda al caer.
+const EFFECT_POSE := {
+	"leproso": [
+		["pudredumbre", "drip"],
+		["heal", "offer"],
+		["energy", "fist"],
+	],
+	"burgues": [
+		["pay_debt", "rub"],
+		["draw", "palm"],
+		["energy", "palm"],
+	],
+}
 const CROSSFADE := 0.09
+## Cadena de poses pendiente tras la actual (coin → catch → …): cada una aguanta
+## su POSE_HOLD y cae a la siguiente. Generaliza el `then` de dos pasos.
+var _chain: Array = []
 const POSE_HOLD := 0.55            # cuánto se queda una pose reactiva antes de volver
 ## Encaje de golpe: cuánto se va la mano y cuánto gira en cada impacto. El primer
 ## golpe de una carta ya lo cuenta el gesto; estos son los SIGUIENTES.
@@ -213,8 +219,12 @@ func _placeholder(name: String, dim: Vector2) -> Control:
 # --- Poses -------------------------------------------------------------------
 
 ## Cambia de pose. `hold` la mantiene un momento; `then` es a qué pose cae después
-## en vez de volver directamente a "point".
-func set_pose(name: String, hold: bool = false, then: String = "") -> void:
+## en vez de volver directamente a "point". `keep_chain` es solo para el avance
+## interno de una cadena: cualquier gesto externo la cancela — un gesto nuevo
+## manda sobre la secuencia pendiente.
+func set_pose(name: String, hold: bool = false, then: String = "", keep_chain: bool = false) -> void:
+	if not keep_chain:
+		_chain.clear()
 	if not _sprites.has(name) or name == pose:
 		if hold:
 			_hold = POSE_HOLD
@@ -234,6 +244,16 @@ func set_pose(name: String, hold: bool = false, then: String = "") -> void:
 	pose_changed.emit(name)
 
 
+## Cadena de gestos: cada uno aguanta su POSE_HOLD y cae al siguiente. Es la
+## secuencia de la apuesta —coin (lanza) → catch (la espera)—; el resultado lo
+## pone quien lo sabe: la moneda al aterrizar.
+func set_pose_chain(poses: Array) -> void:
+	if poses.is_empty():
+		return
+	set_pose(String(poses[0]), true)
+	_chain = poses.slice(1)
+
+
 ## Pose reactiva según la carta jugada. Van los DOS juegos de gestos, encadenados:
 ## primero el gesto del EFECTO —qué acaba de hacer la mano— y al soltarlo cae en la
 ## ACTITUD de siempre —qué opina de haberlo hecho—, la peineta tras pegar y el OK
@@ -249,7 +269,17 @@ func react_to_card(db: Db, card: CardInstance) -> void:
 	var effs: Array = card.effective_effects(db).duplicate()
 	for block in card.effective_symbiosis(db):
 		effs.append_array(block.get("effects", []) as Array)
+	# La TIRADA manda sobre todo: lanza la cadena coin → catch y la actitud la
+	# pone la moneda al caer (flip_resolved), no esta función — decidirla aquí
+	# sería amañar el resultado antes de tirarlo.
 	for eff in effs:
+		if String(eff.get("op", "")) == "flip" \
+				and _sprites.has("coin") and _sprites.has("catch"):
+			set_pose_chain(["coin", "catch"])
+			return
+	# El resto de ops se miran APLANADAS: lo que la carta puede hacer, gane o
+	# pierda, cuenta para el gesto.
+	for eff in CombatEngine.flatten_effects(effs):
 		var op := String(eff.get("op", ""))
 		ops[op] = true
 		if op == "apply_power" and String(eff.get("power", "")) == "pudredumbre":
@@ -265,7 +295,7 @@ func react_to_card(db: Db, card: CardInstance) -> void:
 	if card.is_hybrid() and _sprites.has("graft"):
 		set_pose("graft", true, attitude)
 		return
-	for entry in EFFECT_POSE:
+	for entry in EFFECT_POSE.get(character, []):
 		if ops.has(entry[0]) and _sprites.has(entry[1]):
 			set_pose(entry[1], true, attitude)
 			return
@@ -325,7 +355,10 @@ func _process(delta: float) -> void:
 	if _hold > 0.0:
 		_hold -= delta
 		if _hold <= 0.0:
-			if _next_pose != "" and _next_pose != pose:
+			if not _chain.is_empty():
+				var link := String(_chain.pop_front())
+				set_pose(link, true, "", true)
+			elif _next_pose != "" and _next_pose != pose:
 				var nxt := _next_pose
 				_next_pose = ""
 				set_pose(nxt, true)

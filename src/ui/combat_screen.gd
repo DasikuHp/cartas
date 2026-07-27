@@ -90,6 +90,8 @@ func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: A
 	# los cinco golpes de una ráfaga en el mismo frame, y un multigolpe se leería
 	# igual que un golpe.
 	_director.on_player_hit = func(i: int): _hand_cursor.jab(i)
+	# La moneda vuela cuando la reproducción llega a la tirada, desde la mano.
+	_director.on_flip = _on_coin_flip
 	add_child(_director)
 	_subscribe_log()
 	_refresh(true)
@@ -450,7 +452,9 @@ func _play(cv: CardView, target) -> void:
 		return
 	_busy = true
 	Sfx.play("card_play")
-	# El gesto lo elige la carta: atacar saca la peineta, defender el OK.
+	# El gesto lo elige la carta: atacar saca la peineta, defender el OK. Si trae
+	# tirada, la actitud la pondrá la moneda al caer — se guarda cuál toca.
+	_flip_attitude = "flip" if cv.card.effective_type(_db) == "attack" else "ok"
 	_hand_cursor.react_to_card(_db, cv.card)
 	# La carta sale de la mano YA: la mano se recoloca mientras vuela.
 	var detached := _hand.detach(uid)
@@ -462,8 +466,73 @@ func _play(cv: CardView, target) -> void:
 	_set_energy(engine.player.energy)
 	await TweenKit.wait(self, TweenKit.CARD_PLAY_RISE_TIME)
 	await _director.playback()
+	# DOBLE O NADA: si la tirada dejó bote, el tenedor decide. El bucle aguanta
+	# los relances encadenados; perder o cobrar siempre lo cierra.
+	while not engine.pending_double.is_empty():
+		await _double_choice()
 	_busy = false
 	_refresh()
+
+
+## Actitud que la moneda pondrá al caer (peineta si la carta era de ataque).
+var _flip_attitude: String = "ok"
+
+
+## La tirada, en pantalla: la moneda REAL sale de la punta de la mano (que está
+## en `catch`, esperándola) y al aterrizar la mano opina — peineta u OK si cara,
+## y si cruz la mano se queda vacía: el sello de deuda ya dice lo demás.
+func _on_coin_flip(won: bool) -> void:
+	var from: Vector2 = _hand_cursor.position + Vector2(24.0, -70.0)
+	Sfx.play("card_play", 1.4)
+	Vfx.coin_toss(_fx, from, won, func(w: bool) -> void:
+		if not is_instance_valid(_hand_cursor):
+			return
+		if w:
+			_hand_cursor.set_pose(_flip_attitude, true)
+			_hand_cursor.punch(0.8)
+		else:
+			_hand_cursor.set_pose("point"))
+
+
+## EL BOTE del doble o nada, con el tenedor de siempre: la MISMA pregunta que el
+## altar —esto o aquello, léelo antes—, así que el mismo panel. Cancelar (ESC)
+## COBRA: salirse del tenedor jamás deja el bote colgado ni el turno secuestrado.
+func _double_choice() -> void:
+	var pd: Dictionary = engine.pending_double
+	var ci: CardInstance = pd["card"]
+	var mult: int = int(pd["mult"])
+	var paths: Array = [
+		{"title": "COBRAR", "flavour": "trato hecho", "card": ci,
+			"note": "El bote se aplica ×%d, ahora." % mult,
+			"color": SymTheme.ENERGY_YELLOW},
+		{"title": "RELANZAR", "flavour": "doble o nada", "card": ci,
+			"note": "Cara: el bote pasa a ×%d." % (mult * 2),
+			"warn": "Cruz: pierdes el bote entero y la DEUDA se cobra.",
+			"color": SymTheme.DMG_RED},
+	]
+	var fork := ForkPanel.new().setup(_db, "DOBLE O NADA",
+		"la moneda sigue en la mesa · bote ×%d" % mult, paths, "COBRAR Y CERRAR")
+	add_child(fork)
+	var done := [false, 0]
+	fork.chosen.connect(func(i: int) -> void:
+		done[1] = i
+		done[0] = true)
+	fork.cancelled.connect(func() -> void:
+		done[1] = 0
+		done[0] = true)
+	while not done[0]:
+		await get_tree().process_frame
+	fork.queue_free()
+	if done[1] == 0:
+		_director.run(func(): engine.double_collect())
+		await _director.playback()
+		if is_instance_valid(_hand_cursor):
+			_hand_cursor.set_pose(_flip_attitude, true)
+	else:
+		_director.run(func(): engine.double_relaunch())
+		if is_instance_valid(_hand_cursor):
+			_hand_cursor.set_pose_chain(["coin", "catch"])
+		await _director.playback()
 
 
 # --- Altar: sacrificio en combate --------------------------------------------

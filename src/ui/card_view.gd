@@ -16,26 +16,38 @@ signal drag_released(view: CardView)
 ## reglas no cabía dentro de la ventana inferior del marco.
 const CARD_SIZE := Vector2(246.0, 328.0)
 const REFLOW_SPEED := 16.0
-const FRAME := "res://assets/cards/frame.png"
+## Marco POR MAZO. La clave es el campo `deck` de la plantilla del principal.
+const FRAME := {
+	"leproso": "res://assets/cards/frame.png",
+	"coinflip": "res://assets/cards/frame_burgues.png",
+}
 ## Ilustración por carta. Si no está, la carta cae al icono de familia y se ve
 ## igual de bien montada: el arte entra soltando el PNG, sin tocar código.
-## MAZO al que pertenece el arte. Va a haber varios —la mecánica es armar el mazo
-## que pida la situación—, así que las ilustraciones viven separadas por mazo desde
-## ya: `assets/cards/art/<mazo>/`. Lo que no pertenece a ninguno está en
-## `assets/cards/art/_libres/`, que se comparte.
-##
-## Hoy es una constante porque solo hay un mazo. Cuando entre el segundo, esto pasa a
-## salir de la carta o de la run — y el único sitio que hay que tocar es este.
-const DECK := "leproso"
-const ART := "res://assets/cards/art/%s/%%s.png" % DECK
+## Las ilustraciones viven separadas por mazo (`assets/cards/art/<mazo>/`); el
+## mazo sale del campo `deck` de la plantilla del PRINCIPAL — lo que prometía el
+## viejo `const DECK` cuando solo había uno. `_libres/` se comparte.
+const ART := "res://assets/cards/art/%s/%s.png"
 
-## Zonas del marco, en coordenadas normalizadas medidas sobre frame.png. El
-## marco no es decoración pegada encima: define dónde va cada cosa.
-const R_ART := Rect2(0.185, 0.135, 0.633, 0.467)     # ventana grande
-const R_NAME := Rect2(0.195, 0.596, 0.610, 0.054)    # barra ambarina divisoria
-const R_RULES := Rect2(0.175, 0.680, 0.650, 0.178)   # panel inferior
-const COST_CENTER := Vector2(0.105, 0.078)
-const COST_R := 0.088
+## Zonas del marco, en coordenadas normalizadas MEDIDAS SOBRE CADA PNG. El
+## marco no es decoración pegada encima: define dónde va cada cosa, y cada mazo
+## trae el suyo con las ventanas en sitios distintos — compartir zonas
+## descolocaría arte y texto igual que compartir puntas descolocaba las manos.
+const ZONES := {
+	"leproso": {
+		"art": Rect2(0.185, 0.135, 0.633, 0.467),     # ventana grande
+		"name": Rect2(0.195, 0.596, 0.610, 0.054),    # barra ambarina divisoria
+		"rules": Rect2(0.175, 0.680, 0.650, 0.178),   # panel inferior
+		"cost_center": Vector2(0.105, 0.078),
+		"cost_r": 0.088,
+	},
+	"coinflip": {
+		"art": Rect2(0.155, 0.108, 0.695, 0.480),
+		"name": Rect2(0.180, 0.600, 0.640, 0.058),
+		"rules": Rect2(0.165, 0.670, 0.670, 0.200),
+		"cost_center": Vector2(0.128, 0.094),          # medallón de la esquina
+		"cost_r": 0.082,
+	},
+}
 ## Los sellos bajan por el margen izquierdo, justo debajo del disco de coste.
 const SEALS_TOP := 62.0
 
@@ -386,6 +398,7 @@ func animate_reject() -> void:
 ## mano la ilustración de su principal. Los peldaños nuevos entran así: nacen sin
 ## arte propio y llevan la cara de quien mandó en la fusión hasta que se dibujen.
 func _art_id() -> String:
+	var deck: String = _db.card(card.template_id).deck
 	var candidatos: Array = []
 	if card.fusion_art != "":
 		candidatos.append(card.fusion_art)
@@ -393,7 +406,7 @@ func _art_id() -> String:
 		candidatos.append(String(card.fusion_lineage[0]))
 	candidatos.append(card.template_id)
 	for c in candidatos:
-		if ResourceLoader.exists(ART % c):
+		if ResourceLoader.exists(ART % [deck, c]):
 			return String(c)
 	return ""
 
@@ -426,8 +439,12 @@ func _build() -> void:
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
 
+	# El mazo del PRINCIPAL decide marco, zonas y carpeta de arte.
+	var deck: String = _db.card(card.template_id).deck
+	var zones: Dictionary = ZONES[deck]
+	var frame_path: String = FRAME[deck]
 	_frame = TextureRect.new()
-	_frame.texture = load(FRAME) if ResourceLoader.exists(FRAME) else null
+	_frame.texture = load(frame_path) if ResourceLoader.exists(frame_path) else null
 	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_frame.stretch_mode = TextureRect.STRETCH_SCALE
 	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -436,8 +453,8 @@ func _build() -> void:
 
 	# Arte en la ventana superior, POR ENCIMA del marco: sus ventanas son negro
 	# opaco, así que cualquier cosa puesta detrás desaparece.
-	var art := _rect(R_ART)
-	var art_path := ART % _art_id()
+	var art := _rect(zones["art"])
+	var art_path := ART % [deck, _art_id()]
 	if ResourceLoader.exists(art_path):
 		# Ilustración propia de la carta. Recortada a su bounding box y con alfa,
 		# así que se coloca por el CUERPO y llena la ventana sin aire.
@@ -458,7 +475,7 @@ func _build() -> void:
 
 	# Nombre sobre la barra divisoria del marco, en hueso: el marco ahí es
 	# oscuro, así que en negro no se leía nada.
-	var nr := _rect(R_NAME)
+	var nr := _rect(zones["name"])
 	var name_l := SymTheme.title_label(card.display_name(_db), 18, SymTheme.TEXT_LIGHT)
 	name_l.add_theme_constant_override("outline_size", 5)
 	name_l.add_theme_color_override("font_outline_color", SymTheme.OUTLINE)
@@ -470,7 +487,7 @@ func _build() -> void:
 	add_child(name_l)
 
 	# Reglas en el panel inferior.
-	var rr := _rect(R_RULES)
+	var rr := _rect(zones["rules"])
 	var text_l := SymTheme.body_label(card.display_text(_db), 13)
 	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -482,12 +499,12 @@ func _build() -> void:
 	add_child(text_l)
 
 	# Coste: disco de hueso encajado en la esquina, por encima del marco.
-	var cr := COST_R * CARD_SIZE.x
+	var cr: float = zones["cost_r"] * CARD_SIZE.x
 	var cost_disc := Panel.new()
 	cost_disc.add_theme_stylebox_override("panel",
 		SymTheme.panel_style(SymTheme.ENERGY_YELLOW, SymTheme.OUTLINE, 3, int(cr)))
 	cost_disc.size = Vector2.ONE * cr * 2.0
-	cost_disc.position = COST_CENTER * CARD_SIZE - Vector2.ONE * cr
+	cost_disc.position = (zones["cost_center"] as Vector2) * CARD_SIZE - Vector2.ONE * cr
 	cost_disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cost_disc)
 	_cost_label = SymTheme.title_label(str(card.effective_cost(_db)), 26, SymTheme.BG_DEEP)
@@ -502,7 +519,7 @@ func _build() -> void:
 	if not card.seals.is_empty():
 		_seals = SealMarks.new().setup(card.seals)
 		_seals.position = Vector2(
-			COST_CENTER.x * CARD_SIZE.x - SealMarks.DISC / 2.0, SEALS_TOP)
+			(zones["cost_center"] as Vector2).x * CARD_SIZE.x - SealMarks.DISC / 2.0, SEALS_TOP)
 		add_child(_seals)
 
 	set_selected(false)

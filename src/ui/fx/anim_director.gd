@@ -19,8 +19,12 @@ signal finished
 ## (event_bus.gd:21-29), así que la grabación conserva el orden causal.
 const WATCHED := [
 	"damage_dealt", "hp_lost", "block_gained", "power_applied",
-	"healed", "combatant_died", "symbiosis_triggered",
+	"healed", "combatant_died", "symbiosis_triggered", "flip_resolved",
 ]
+## Cuánto vuela la moneda antes de que el resto de la cascada aterrice. Tiene
+## que cubrir el COIN_AIR del VFX: el daño de la tirada no puede caer antes que
+## la propia moneda — la anticipación es el pago del mazo entero.
+const COIN_WAIT := 1.0
 
 var playing: bool = false
 
@@ -34,6 +38,11 @@ var _resolve_actor: Callable        # (combatant) -> ActorView
 ## el bus emite mientras el motor resuelve a toda velocidad: suscribirse allí daría
 ## los cinco golpes de una ráfaga en el mismo frame.
 var on_player_hit: Callable = Callable()
+## Se llama con (won: bool) cuando la cascada llega a una tirada de moneda. Va
+## aquí por la misma razón que on_player_hit: el bus emite mientras el motor
+## resuelve a toda velocidad, y la moneda tiene que volar EN SU TURNO de la
+## reproducción, no en el frame del click.
+var on_flip: Callable = Callable()
 var _hits: int = 0
 var _steps: Array = []
 var _recording: bool = false
@@ -97,6 +106,10 @@ func _play_step(event: String, p: Dictionary) -> void:
 			_died(p)
 		"symbiosis_triggered":
 			_symbiosis()
+		"flip_resolved":
+			if on_flip.is_valid():
+				on_flip.call(bool(p.get("won", false)))
+				await TweenKit.wait(self, COIN_WAIT)
 	await TweenKit.wait(self, TweenKit.STEP_GAP)
 
 

@@ -32,12 +32,19 @@ const RARITY_COLOR := {
 	"hybrid": Color("6b3d42"),
 }
 
+## Las cuatro de la carne (mazo 1) y las cuatro del oro (mazo 2, COIN-FLIP):
+## lacre para el daño, oro viejo para el patrimonio, verde billete para el
+## interés y acero con humo para la influencia.
 const FAMILY_COLOR := {
 	"fauces": Color("c04a38"),
 	"caparazon": Color("9a7b45"),
 	"glandulas": Color("8aa856"),
 	"membranas": Color("6f8a8a"),
 	"ninguna": Color("948b7a"),
+	"contrato": Color("9c2f2f"),
+	"patrimonio": Color("b08d3e"),
+	"interes": Color("7a8a4f"),
+	"influencia": Color("6f7f8f"),
 }
 
 const FAMILY_ICON := {
@@ -46,6 +53,10 @@ const FAMILY_ICON := {
 	"glandulas": "res://assets/game-icons/lorc/acid-blob.svg",
 	"membranas": "res://assets/game-icons/lorc/bat-wing.svg",
 	"ninguna": "res://assets/game-icons/lorc/dna1.svg",
+	"contrato": "res://assets/game-icons/lorc/crossed-swords.svg",
+	"patrimonio": "res://assets/game-icons/lorc/checked-shield.svg",
+	"interes": "res://assets/game-icons/lorc/hourglass.svg",
+	"influencia": "res://assets/game-icons/faithtoken/card-draw.svg",
 }
 
 const INTENT_ICON := {
@@ -64,6 +75,12 @@ const POWER_ICON := {
 	"pudredumbre": "res://assets/game-icons/lorc/poison-gas.svg",
 	"thorns": "res://assets/game-icons/lorc/spiked-shell.svg",
 	"regen": "res://assets/game-icons/sbed/regeneration.svg",
+	# La escalera del oro. El reloj es el interés que corre; la carta que arde es
+	# el mazo que pierdes. La mora reutiliza el reloj con el rojo de herida: es
+	# la MISMA cuenta, pero ya no se puede parar.
+	"deuda": "res://assets/game-icons/lorc/hourglass.svg",
+	"mora": "res://assets/game-icons/lorc/hourglass.svg",
+	"embargo": "res://assets/game-icons/delapouite/card-burn.svg",
 }
 
 const POWER_COLOR := {
@@ -71,6 +88,9 @@ const POWER_COLOR := {
 	"pudredumbre": Color("7ee24c"),
 	"thorns": Color("8f7a4b"),
 	"regen": Color("4c9be2"),
+	"deuda": Color("d9a24a"),
+	"mora": Color("c04a38"),
+	"embargo": Color("9a7b45"),
 }
 
 ## Los nombres jugables viven en `Powers.LABEL` (núcleo): el núcleo también genera
