@@ -27,7 +27,9 @@ var fusion_art: String = ""
 ## (plasma, entre combates).
 var ephemeral: bool = false
 ## Rango. 0 = usa el de la plantilla. Negativo = carta corrupta (aberración).
-var tier_override: int = 0
+## Peldaño de la escalera. Es FLOAT porque los subtiers son medios peldaños: mezclar
+## dos rangos distintos da 2,5 y no 2 ni 3. 0 = sin override, usa el de la plantilla.
+var tier_override: float = 0.0
 ## Maldiciones de MAZO: pesan mientras la carta esté en el mazo, se juegue o no.
 var curses: Array = []
 ## SELLOS pegados a esta carta. Cambian lo que HACE y sobreviven a cualquier
@@ -154,7 +156,7 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	ci.fusion_text = d.get("fusion_text", "")
 	ci.fusion_art = d.get("fusion_art", "")
 	ci.ephemeral = d.get("ephemeral", false)
-	ci.tier_override = int(d.get("tier_override", 0))
+	ci.tier_override = float(d.get("tier_override", 0.0))
 	ci.curses = (d.get("curses", []) as Array).duplicate()
 	ci.seals = (d.get("seals", []) as Array).duplicate()
 	return ci
