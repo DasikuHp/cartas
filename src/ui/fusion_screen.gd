@@ -63,6 +63,7 @@ var _fuse_btn: Button
 var _plasma_label: Label
 var _fx: Control                     # capa de nacimiento, por encima de todo
 var _fork: ForkPanel = null
+var _grimoire: GrimoireView = null
 var _busy: bool = false
 
 
@@ -169,6 +170,11 @@ func _build() -> void:
 	_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fx.z_index = 150
 	add_child(_fx)
+
+	# Mismo libro que en combate, misma esquina: el grimorio es uno solo.
+	_grimoire = GrimoireView.new().setup(_run)
+	_grimoire.position = Vector2(24.0, 1080.0 - GrimoireView.TAB.y - 14.0)
+	add_child(_grimoire)
 
 
 ## Una ranura del tenedor: el rótulo del papel y, debajo, qué carta lo ocupa.
@@ -307,14 +313,21 @@ func _on_amalgamate() -> void:
 	var a: CardInstance = _principal.card
 	var b: CardInstance = _secundaria.card
 	var modes: Array = (chk["preview"] as Dictionary)["modes"]
+	var known := _run.grimoire_count(a.template_id, b.template_id)
 	var paths: Array = []
 	var offered: Array = []
 	for mode in modes:
 		var born := Amalgam.make(a, b, _db, 0, mode)
 		if born == null:
 			continue
-		paths.append(mode_path(_db, String(mode), born))
+		var p := mode_path(_db, String(mode), born)
+		# Lo ya forjado se avisa ANTES de gastar el plasma.
+		if known > 0:
+			p["warn"] = ("YA FORJADO ×%d  ·  " % known) + String(p.get("warn", ""))
+		paths.append(p)
 		offered.append(mode)
+	if known > 0 and _grimoire != null:
+		_grimoire.warn_known(known)
 	if offered.is_empty():
 		_status.text = REASON_TEXT["modo_no_ofrecido"]
 		return
@@ -352,14 +365,25 @@ static func mode_path(db: Db, mode: String, born: CardInstance) -> Dictionary:
 
 func _on_mode_chosen(index: int, offered: Array, uid_a: int, uid_b: int) -> void:
 	_close_fork()
+	# Los templates de los padres se leen ANTES: `amalgamate` los saca del mazo.
+	var ta := _card_template(uid_a)
+	var tb := _card_template(uid_b)
 	var r := _run.amalgamate(uid_a, uid_b, String(offered[index]))
 	if not r["ok"]:
 		_status.text = REASON_TEXT.get(r["reason"], r["reason"])
 		_busy = false
 		return
-	await _birth(r["card"] as CardInstance)
+	var born := r["card"] as CardInstance
+	if _grimoire != null:
+		_grimoire.announce(born.display_name(_db), _run.grimoire_count(ta, tb))
+	await _birth(born)
 	_busy = false
 	_refresh()
+
+
+func _card_template(uid: int) -> String:
+	var ci := _run.find_card(uid)
+	return ci.template_id if ci != null else ""
 
 
 ## El nacimiento: la carta sube del centro de la cámara mientras revienta el

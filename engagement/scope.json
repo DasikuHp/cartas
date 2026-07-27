@@ -1,0 +1,9 @@
+{
+  "targets": [
+    "localhost",
+    "127.0.0.1",
+    "d8j0ntlcm91z4.cloudfront.net"
+  ],
+  "authorized_by": "usuario",
+  "note": "d8j0ntlcm91z4.cloudfront.net es el CDN donde Higgsfield deja el arte generado en la cuenta del usuario. Autorizado SOLO para descargar (GET) esos assets propios al repo: fondos, enemigos, manos y sellos. No es un objetivo de pentest y no se ataca. Cualquier otro host externo sigue bloqueado por el hook inward-only."
+}

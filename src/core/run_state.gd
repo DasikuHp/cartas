@@ -22,9 +22,31 @@ var player_hp: int = BASE_HP
 var player_max_hp: int = BASE_HP
 var encounter_index: int = 0
 var next_uid: int = 1
-var pending_rewards: Array = []  # [{type:"part"|"card", id}]
 var plasma: int = 0              # recurso de fusión (§4.1): solo lo pagan élite/jefe
 var defeated: bool = false
+
+## Las TRES VÍAS de recompensa tras un enfrentamiento. Ya no se coge "lo que
+## quieras" ni se puede renunciar al botín: eliges UNA vía y, dentro de ella, UNA
+## cosa. Esa es toda la presión del bucle — cada victoria te obliga a decidir en
+## qué crece la run, y las tres crecen en direcciones distintas.
+##
+##   ESTADÍSTICAS  lo cosechado del bicho (partes, §1: el bestiario es la tienda)
+##                 y SELLOS para pegar a una carta. Mejora permanente del cuerpo.
+##   CARTAS        tres cartas del pool, ya MEJORADAS. Mejora del mazo por volumen.
+##   AMALGAMA      un plasma y la cámara abierta: gastas DOS cartas para forjar
+##                 una. Es la única vía que hace el mazo más pequeño y más raro.
+const ROUTE_STATS := "estadisticas"
+const ROUTE_CARDS := "cartas"
+const ROUTE_AMALGAM := "amalgama"
+const ROUTES: Array = [ROUTE_STATS, ROUTE_CARDS, ROUTE_AMALGAM]
+const ROUTE_OPTIONS := 3
+
+var pending_routes: Dictionary = {}   # vía -> Array de opciones
+
+## GRIMORIO — qué fusiones has forjado ya. Solo las HECHAS: no es un catálogo de
+## lo posible (eso sería un manual de instrucciones), es el registro de lo que
+## has descubierto tú. Y sirve para avisar cuando estás a punto de repetir.
+var grimoire: Dictionary = {}         # "id_a>id_b" -> {name, count, kind}
 
 
 static func start_new(p_db: Db, p_master_seed: int) -> RunState:
@@ -84,34 +106,95 @@ func apply_combat_result(r: Dictionary) -> void:
 		return
 	player_hp = min(player_max_hp, int(r.get("player_hp", player_hp)))
 	plasma += int(r.get("plasma_dropped", 0))
-	pending_rewards = []
-	# El harvest SIEMPRE es opción de draft (una por parte cosechada)…
-	for part_id in r.get("harvest_part_ids", []):
-		pending_rewards.append({"type": "part", "id": part_id})
-	# …más 2 cartas del pool por rareza (75% común / 25% rara), stream rewards.
-	for i in 2:
-		pending_rewards.append({"type": "card", "id": _roll_card_reward()})
+	pending_routes = _roll_routes(r.get("harvest_part_ids", []))
 	encounter_index += 1
 
 
-func reward_options() -> Array:
-	return pending_rewards.duplicate(true)
+## Contenido de las tres vías. Todo lo aleatorio sale del stream "rewards", así
+## que una misma semilla ofrece exactamente el mismo botín (T20).
+func _roll_routes(harvest: Array) -> Dictionary:
+	# ESTADÍSTICAS: manda lo cosechado del bicho que acabas de matar, y se
+	# completa con sellos — la otra mejora permanente que existe en el juego.
+	var stats: Array = []
+	for part_id in harvest:
+		stats.append({"type": "part", "id": part_id})
+	var pool: Array = Seals.all_ids().duplicate()
+	while stats.size() < ROUTE_OPTIONS and not pool.is_empty():
+		var s: String = rng.pick("rewards", pool)
+		pool.erase(s)
+		stats.append({"type": "seal", "id": s})
+	# CARTAS: del pool por rareza y YA mejoradas. Coger carta es engordar el mazo,
+	# así que lo que se ofrece tiene que valer la pena por sí solo.
+	var cards: Array = []
+	for i in ROUTE_OPTIONS:
+		cards.append({"type": "card", "id": _roll_card_reward(), "upgraded": true})
+	return {
+		ROUTE_STATS: stats,
+		ROUTE_CARDS: cards,
+		ROUTE_AMALGAM: [{"type": "plasma", "id": "plasma"}],
+	}
 
 
-## Elige UNA opción del draft (o skip_reward): mazo pequeño = mazo rápido.
-func pick_reward(idx: int) -> void:
-	assert(idx >= 0 and idx < pending_rewards.size())
-	var opt: Dictionary = pending_rewards[idx]
-	if opt["type"] == "part":
-		creature_parts.append(PartInstance.create(opt["id"]))
-	else:
-		deck.append(CardInstance.create(opt["id"], next_uid))
-		next_uid += 1
-	pending_rewards = []
+func reward_routes() -> Dictionary:
+	return pending_routes.duplicate(true)
 
 
-func skip_reward() -> void:
-	pending_rewards = []
+func has_rewards() -> bool:
+	return not pending_routes.is_empty()
+
+
+## Toma UNA opción de UNA vía y cierra el botín. Un sello necesita además a qué
+## carta se pega, porque un sello suelto no existe: vive pegado a algo.
+func take_reward(route: String, idx: int, target_uid: int = -1) -> Dictionary:
+	if not pending_routes.has(route):
+		return {"ok": false, "reason": "via_no_ofrecida"}
+	var opts: Array = pending_routes[route]
+	if idx < 0 or idx >= opts.size():
+		return {"ok": false, "reason": "opcion_no_ofrecida"}
+	var opt: Dictionary = opts[idx]
+	match String(opt.get("type", "")):
+		"part":
+			creature_parts.append(PartInstance.create(opt["id"]))
+		"seal":
+			var ci := find_card(target_uid)
+			if ci == null:
+				return {"ok": false, "reason": "sin_carta"}
+			if ci.seals.has(opt["id"]):
+				return {"ok": false, "reason": "sello_repetido"}
+			ci.seals.append(opt["id"])
+		"card":
+			var born := CardInstance.create(opt["id"], next_uid)
+			born.upgraded = bool(opt.get("upgraded", false))
+			next_uid += 1
+			deck.append(born)
+		"plasma":
+			plasma += 1
+		_:
+			return {"ok": false, "reason": "opcion_desconocida"}
+	pending_routes = {}
+	return {"ok": true, "reason": ""}
+
+
+# --- Grimorio -----------------------------------------------------------------
+
+## La clave es el par ORDENADO: A+B y B+A son hallazgos distintos, así que se
+## descubren por separado.
+static func fusion_key(id_a: String, id_b: String) -> String:
+	return "%s>%s" % [id_a, id_b]
+
+
+func grimoire_count(id_a: String, id_b: String) -> int:
+	var e: Dictionary = grimoire.get(fusion_key(id_a, id_b), {})
+	return int(e.get("count", 0))
+
+
+func record_fusion(id_a: String, id_b: String, born_name: String, kind: String) -> void:
+	var k := fusion_key(id_a, id_b)
+	var e: Dictionary = grimoire.get(k, {"name": born_name, "count": 0, "kind": kind})
+	e["count"] = int(e.get("count", 0)) + 1
+	e["name"] = born_name
+	e["kind"] = kind
+	grimoire[k] = e
 
 
 ## Fusión en la fase de mixeo (GDD §4.1). La UI muestra can_fuse_cards().reason
@@ -168,11 +251,21 @@ func amalgamate(uid_a: int, uid_b: int, mode: String) -> Dictionary:
 	if born == null:
 		return {"ok": false, "reason": "modo_no_ofrecido"}
 	next_uid += 1
+	record_fusion(a.template_id, b.template_id, born.display_name(db), "amalgama")
 	deck.erase(a)
 	deck.erase(b)
 	deck.append(born)
 	plasma -= 1
 	return {"ok": true, "reason": "", "card": born}
+
+
+## Igual que `_card_by_uid` pero sin aserción: la UI puede preguntar por un uid
+## que ya no está (una carta consumida mientras el panel seguía abierto).
+func find_card(p_uid: int) -> CardInstance:
+	for ci in deck:
+		if ci.uid == p_uid:
+			return ci
+	return null
 
 
 func _card_by_uid(p_uid: int) -> CardInstance:
@@ -208,7 +301,8 @@ func to_dict() -> Dictionary:
 		"player_max_hp": player_max_hp,
 		"encounter_index": encounter_index,
 		"next_uid": next_uid,
-		"pending_rewards": pending_rewards.duplicate(true),
+		"pending_routes": pending_routes.duplicate(true),
+		"grimoire": grimoire.duplicate(true),
 		"plasma": plasma,
 		"defeated": defeated,
 	}
@@ -227,7 +321,8 @@ static func from_dict(d: Dictionary, p_db: Db) -> RunState:
 	run.player_max_hp = int(d["player_max_hp"])
 	run.encounter_index = int(d["encounter_index"])
 	run.next_uid = int(d["next_uid"])
-	run.pending_rewards = (d.get("pending_rewards", []) as Array).duplicate(true)
+	run.pending_routes = (d.get("pending_routes", {}) as Dictionary).duplicate(true)
+	run.grimoire = (d.get("grimoire", {}) as Dictionary).duplicate(true)
 	run.plasma = int(d.get("plasma", 0))
 	run.defeated = d.get("defeated", false)
 	return run

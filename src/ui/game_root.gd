@@ -67,8 +67,8 @@ func _on_new_run() -> void:
 
 func _on_continue() -> void:
 	run = SaveIo.load_run(SAVE_PATH, db)
-	if not run.reward_options().is_empty():
-		_show_draft()   # el save cayó a mitad de draft: no se pierde el botín
+	if run.has_rewards():
+		_show_draft()   # el save cayó a mitad de botín: no se pierde
 	else:
 		_next_node()
 
@@ -97,7 +97,8 @@ func _next_node() -> void:
 func _show_combat(node_type: String) -> void:
 	var engine := run.make_combat()
 	var screen := CombatScreen.new()
-	screen.setup(db, engine, BACKGROUNDS.get(node_type, BACKGROUNDS["combat"]), run.creature_parts)
+	screen.setup(db, engine, BACKGROUNDS.get(node_type, BACKGROUNDS["combat"]),
+		run.creature_parts, run)
 	screen.combat_finished.connect(_on_combat_finished)
 	_swap_screen(screen)
 
@@ -105,7 +106,7 @@ func _show_combat(node_type: String) -> void:
 func _on_combat_finished(result: Dictionary) -> void:
 	run.apply_combat_result(result)
 	_save()
-	if result.get("victory", false) and not run.reward_options().is_empty():
+	if result.get("victory", false) and run.has_rewards():
 		_show_draft()
 	else:
 		_next_node()
@@ -140,8 +141,10 @@ func _show_fusion(origin: String) -> void:
 
 func _on_fusion_done(origin: String) -> void:
 	_save()
+	# Desde el botín, elegir la vía AMALGAMA ya gastó la recompensa: al salir de la
+	# cámara se avanza, no se vuelve a ofrecer el botín.
 	if origin == "draft":
-		_show_draft()
+		_next_node()
 	else:
 		_show_rest()
 

@@ -21,7 +21,9 @@ func _play_out_combat(e: CombatEngine) -> Dictionary:
 	return e.result()
 
 
-func test_t20_reward_draft_deterministic_with_seed() -> void:
+## CAMBIO DE CONTENIDO A PROPOSITO: el botin ya no es una fila de tres cosas
+## sueltas con boton de rechazar, son TRES VIAS y solo se entra por una.
+func test_t20_reward_routes_deterministic_with_seed() -> void:
 	var db := Db.load_all()
 	var a := RunState.start_new(db, 314)
 	var b := RunState.start_new(db, 314)
@@ -30,18 +32,49 @@ func test_t20_reward_draft_deterministic_with_seed() -> void:
 	a.apply_combat_result(fake_result)
 	b.apply_combat_result(fake_result)
 	c.apply_combat_result(fake_result)
-	assert_eq(a.reward_options(), b.reward_options(), "T20: misma semilla, mismo draft")
-	assert_eq(a.reward_options()[0], {"type": "part", "id": "part_glandula_acida"},
-		"el harvest SIEMPRE es la primera opción")
-	assert_eq(a.reward_options().size(), 3, "harvest + 2 cartas")
-	assert_ne(c.reward_options(), a.reward_options(), "semilla distinta, draft distinto")
+	assert_eq(a.reward_routes(), b.reward_routes(), "T20: misma semilla, mismo botin")
+	assert_ne(c.reward_routes(), a.reward_routes(), "semilla distinta, botin distinto")
+	var stats: Array = a.reward_routes()[RunState.ROUTE_STATS]
+	assert_eq(stats[0], {"type": "part", "id": "part_glandula_acida"},
+		"T20: el harvest SIEMPRE encabeza la via de estadisticas")
+	assert_eq(stats.size(), RunState.ROUTE_OPTIONS, "la via se completa con sellos")
+	for i in range(1, stats.size()):
+		assert_eq(stats[i]["type"], "seal")
+	var cards: Array = a.reward_routes()[RunState.ROUTE_CARDS]
+	assert_eq(cards.size(), RunState.ROUTE_OPTIONS)
+	assert_true(cards[0]["upgraded"], "T20: las cartas del botin vienen MEJORADAS")
+
+
+func test_t20b_una_via_cierra_las_otras() -> void:
+	var db := Db.load_all()
+	var run := RunState.start_new(db, 77)
+	run.apply_combat_result({"victory": true, "player_hp": 50, "harvest_part_ids": []})
+	var before := run.deck.size()
+	assert_true(run.take_reward(RunState.ROUTE_CARDS, 0)["ok"])
+	assert_eq(run.deck.size(), before + 1, "T20b: la carta entra en el mazo")
+	assert_true(run.deck[-1].upgraded, "T20b: y entra mejorada")
+	assert_true(not run.has_rewards(), "T20b: elegir una via cierra el botin entero")
+	assert_true(not run.take_reward(RunState.ROUTE_STATS, 0)["ok"],
+		"T20b: ya no se puede coger nada mas")
+
+
+func test_t20c_el_sello_necesita_carta_y_no_se_repite() -> void:
+	var db := Db.load_all()
+	var run := RunState.start_new(db, 91)
+	run.apply_combat_result({"victory": true, "player_hp": 50, "harvest_part_ids": []})
+	var seal_id: String = (run.reward_routes()[RunState.ROUTE_STATS] as Array)[0]["id"]
+	assert_eq(run.take_reward(RunState.ROUTE_STATS, 0, -1)["reason"], "sin_carta",
+		"T20c: un sello suelto no existe, va pegado a algo")
+	var uid: int = run.deck[0].uid
+	assert_true(run.take_reward(RunState.ROUTE_STATS, 0, uid)["ok"])
+	assert_true(run.deck[0].seals.has(seal_id), "T20c: la carta queda marcada")
 
 
 func test_t21_run_state_json_roundtrip() -> void:
 	var db := Db.load_all()
 	var run := RunState.start_new(db, 55)
 	run.apply_combat_result({"victory": true, "player_hp": 41, "harvest_part_ids": ["part_ventosa"]})
-	run.pick_reward(0)
+	run.take_reward(RunState.ROUTE_STATS, 0)
 	var path := "user://test_save_symbiont.json"
 	SaveIo.save_run(run, path)
 	var back := SaveIo.load_run(path, db)
@@ -78,8 +111,10 @@ func test_full_act_playthrough_pure_logic() -> void:
 				run.apply_combat_result(r)
 				if not r["victory"]:
 					break
-				if not run.reward_options().is_empty():
-					run.pick_reward(0)  # siempre cosecha la parte (la build crece)
+				if run.has_rewards():
+					# Siempre la via de estadisticas: es la que hace crecer el cuerpo.
+					var taken := run.take_reward(RunState.ROUTE_STATS, 0, run.deck[0].uid)
+					assert_true(taken["ok"], "el botin siempre se puede cobrar")
 		guard += 1
 	assert_true(run.defeated or run.is_complete() or combats > 0,
 		"la run avanza sin atascarse")

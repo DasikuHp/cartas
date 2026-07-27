@@ -66,14 +66,20 @@ var _busy: bool = false          # hay una animación en curso: no aceptar input
 var _altar: AltarView
 var _offered: Array = []         # CardViews cedidas al altar (máx 2)
 var _fork: ForkPanel = null
+var _run: RunState = null        # para anotar en el grimorio; null en los harness
+var _grimoire: GrimoireView = null
 ## Uids de lo que nace a mitad de turno. Van en NEGATIVO: los de la run empiezan
 ## en 1 y suben, y el combate no se serializa, así que jamás pueden chocar.
 var _born_uid: int = 0
 
 
-func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: Array) -> void:
+## `run` es opcional porque los harness de captura montan combates sueltos; sin
+## él simplemente no hay grimorio que anotar.
+func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: Array,
+		run: RunState = null) -> void:
 	_db = db
 	engine = p_engine
+	_run = run
 	Sfx.setup(self)
 	_build(background)
 	_spawn_player(creature_parts)
@@ -138,6 +144,13 @@ func _build(background: String) -> void:
 	add_child(_arrow)
 
 	_build_hud()
+
+	# El grimorio se apoya en la esquina inferior izquierda, como un libro en el
+	# borde de la mesa. Solo existe si hay run que anotar.
+	if _run != null:
+		_grimoire = GrimoireView.new().setup(_run)
+		_grimoire.position = Vector2(24.0, 1080.0 - GrimoireView.TAB.y - 14.0)
+		add_child(_grimoire)
 
 	# La mano va ÚLTIMA: es el cursor, tiene que dibujarse encima de todo.
 	_hand_cursor = HandCursor.new().setup("leproso")
@@ -498,6 +511,13 @@ func _open_sacrifice_fork() -> void:
 		if not engine.can_sacrifice(pair[0], pair[1])["ok"]:
 			continue
 		var born := Fusion.fuse(pair[0], pair[1], _db, 0)
+		# Lo que ya has forjado se dice ANTES de forjarlo otra vez. Repetir es
+		# legal; hacerlo sin enterarte, no.
+		var known := 0 if _run == null else _run.grimoire_count(
+			pair[0].template_id, pair[1].template_id)
+		var warn := "Nace efímera: se consume al jugarla."
+		if known > 0:
+			warn = "YA FORJADA ×%d  ·  %s" % [known, warn]
 		paths.append({
 			"title": born.display_name(_db),
 			"flavour": "%s manda · %s se disuelve dentro" % [
@@ -506,7 +526,7 @@ func _open_sacrifice_fork() -> void:
 			# Las reglas ya están escritas en la carta: repetirlas debajo solo
 			# hace ruido. Aquí abajo va lo que la carta NO puede decir.
 			"note": "",
-			"warn": "Nace efímera: se consume al jugarla.",
+			"warn": warn,
 			"color": tints[orders.size() % tints.size()],
 		})
 		orders.append(pair)
@@ -537,6 +557,14 @@ func _on_sacrifice_chosen(index: int, orders: Array) -> void:
 		_return_offered()
 		_busy = false
 		return
+	# Al grimorio: el sacrificio usa la misma tabla de recetas que la amalgama, así
+	# que descubrir un par aquí es descubrirlo de verdad.
+	if _run != null:
+		_run.record_fusion(pair[0].template_id, pair[1].template_id,
+			born.display_name(_db), "sacrificio")
+		if _grimoire != null:
+			_grimoire.announce(born.display_name(_db),
+				_run.grimoire_count(pair[0].template_id, pair[1].template_id))
 	# Las dos ofrendas se hunden en el cuenco y arde.
 	for i in _offered.size():
 		var cv: CardView = _offered[i]

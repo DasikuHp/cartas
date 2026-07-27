@@ -29,7 +29,7 @@ func _run() -> void:
 	# 1. Combate real del primer nodo.
 	var engine := run.make_combat()
 	var combat := CombatScreen.new()
-	combat.setup(db, engine, "res://assets/ai/bg_cienaga.png", run.creature_parts)
+	combat.setup(db, engine, "res://assets/ai/bg_cienaga.png", run.creature_parts, run)
 	# La mano ES el cursor. En un script de SceneTree no hay foco de ventana y
 	# Input.warp_mouse() no surte efecto, así que se fija con el override.
 	combat.hand_cursor().override_target = Vector2(1010.0, 806.0)
@@ -56,7 +56,7 @@ func _run() -> void:
 	# no mover los streams de RNG de las capturas anteriores.
 	var run2 := RunState.start_new(db, 20260726)
 	var sac := CombatScreen.new()
-	sac.setup(db, run2.make_combat(), "res://assets/ai/bg_cienaga.png", run2.creature_parts)
+	sac.setup(db, run2.make_combat(), "res://assets/ai/bg_cienaga.png", run2.creature_parts, run2)
 	sac.hand_cursor().override_target = Vector2(560.0, 700.0)
 	await _shot(sac, "sacrificio", 46, func(): sac.harness_offer(2))
 
