@@ -70,6 +70,19 @@ func test_t20c_el_sello_necesita_carta_y_no_se_repite() -> void:
 	assert_true(run.deck[0].seals.has(seal_id), "T20c: la carta queda marcada")
 
 
+func test_character_roundtrip_y_saves_viejos() -> void:
+	var db := Db.load_all()
+	var run := RunState.start_new(db, 13, "burgues")
+	assert_eq(run.character, "burgues", "start_new fija el personaje")
+	var back := RunState.from_dict(run.to_dict(), db)
+	assert_eq(back.character, "burgues", "el personaje sobrevive al roundtrip")
+	# Un save de antes del mazo 2 no trae la clave: era siempre el leproso.
+	var old := run.to_dict()
+	old.erase("character")
+	assert_eq(RunState.from_dict(old, db).character, "leproso",
+		"save viejo sin personaje carga como leproso")
+
+
 func test_t21_run_state_json_roundtrip() -> void:
 	var db := Db.load_all()
 	var run := RunState.start_new(db, 55)

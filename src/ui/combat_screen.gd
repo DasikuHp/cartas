@@ -158,7 +158,8 @@ func _build(background: String) -> void:
 		add_child(_grimoire)
 
 	# La mano va ÚLTIMA: es el cursor, tiene que dibujarse encima de todo.
-	_hand_cursor = HandCursor.new().setup("leproso")
+	# Sin run (harness de captura) se queda la mano de siempre.
+	_hand_cursor = HandCursor.new().setup(_run.character if _run != null else "leproso")
 	add_child(_hand_cursor)
 
 

@@ -20,23 +20,45 @@ const DIR := "res://assets/hands/%s_%s.png"
 ## Poses y su "punta" en coordenadas normalizadas de la textura: el punto que
 ## queda exactamente bajo el ratón, y que es TAMBIÉN el centro de rotación y
 ## escala — así la mano pivota desde el dedo y no desde su centro.
-## Las tres primeras se redibujaron el 27 jul: mismo leproso, mano de hueso y
-## verrugas, y sus puntas están medidas sobre el recorte NUEVO. El encuadre cambió
-## bastante —`pinch` agarra por la esquina de arriba a la izquierda, no por el
-## centro—, así que estos números no se parecen a los de antes y no deben "corregirse"
-## hacia ellos.
+##
+## UN BLOQUE POR PERSONAJE, y no es opcional: cada punta está medida sobre el
+## recorte concreto de ese PNG, y cada personaje tiene su propio encuadre. Las
+## puntas del leproso puestas sobre las manos del burgués despegan la mano del
+## cursor — no hay números "compartibles".
+##
+## Leproso: las tres primeras se redibujaron el 27 jul (mano de hueso y verrugas)
+## y sus puntas están medidas sobre el recorte NUEVO; `pinch` agarra por la
+## esquina de arriba a la izquierda, no por el centro, así que esos números no
+## deben "corregirse" hacia los antiguos.
 const POSES := {
-	"point": Vector2(0.348, 0.018),  # yema del índice — estado por defecto
-	"pinch": Vector2(0.09, 0.09),    # donde pulgar e índice se tocan: ahí cuelga la carta
-	"flip": Vector2(0.50, 0.015),    # yema del corazón — DAÑO
-	"ok": Vector2(0.56, 0.017),      # la uña más alta — DEFENSA
-	# Gestos POR EFECTO, solo para lo que la actitud no sabe decir. Cada uno trae
-	# su estado DENTRO del dibujo: el veneno no es un tinte por código, es una
-	# mano distinta, con la carne agrietada y verde.
-	"drip": Vector2(0.46, 0.03),     # goteo verde — veneno
-	"offer": Vector2(0.46, 0.06),    # cuenco hacia arriba — curación
-	"fist": Vector2(0.46, 0.03),     # puño — energía
-	"graft": Vector2(0.46, 0.02),    # dedos anudados — fusión
+	"leproso": {
+		"point": Vector2(0.348, 0.018),  # yema del índice — estado por defecto
+		"pinch": Vector2(0.09, 0.09),    # donde pulgar e índice se tocan: ahí cuelga la carta
+		"flip": Vector2(0.50, 0.015),    # yema del corazón — DAÑO
+		"ok": Vector2(0.56, 0.017),      # la uña más alta — DEFENSA
+		# Gestos POR EFECTO, solo para lo que la actitud no sabe decir. Cada uno trae
+		# su estado DENTRO del dibujo: el veneno no es un tinte por código, es una
+		# mano distinta, con la carne agrietada y verde.
+		"drip": Vector2(0.46, 0.03),     # goteo verde — veneno
+		"offer": Vector2(0.46, 0.06),    # cuenco hacia arriba — curación
+		"fist": Vector2(0.46, 0.03),     # puño — energía
+		"graft": Vector2(0.46, 0.02),    # dedos anudados — fusión
+	},
+	# Medidas con scripts/hand_poses_shots.gd: captura cada pose con una cruz en
+	# el punto del ratón y se corrige hasta que la yema cae en la cruz.
+	"burgues": {
+		"point": Vector2(0.386, 0.038),  # yema del índice
+		"pinch": Vector2(0.193, 0.077),  # donde se tocan pulgar e índice
+		"flip": Vector2(0.227, 0.024),   # yema del corazón — DAÑO
+		"ok": Vector2(0.603, 0.057),     # el dedo más alto del abanico — DEFENSA
+		# La punta de `coin` es la YEMA, no la moneda: la moneda gira por encima
+		# del dedo y es lo que sube el borde superior del recorte, por eso este
+		# 0.22 no se parece al ~0.03 de las demás y no debe "corregirse".
+		"coin": Vector2(0.372, 0.223),   # moneda girando sobre el índice — lanzar
+		"catch": Vector2(0.50, 0.04),    # puño cerrado, luz dorada — la espera
+		"rub": Vector2(0.466, 0.064),    # frotar los dedos — dinero
+		"palm": Vector2(0.465, 0.052),   # palma pidiendo — cobrar
+	},
 }
 
 ## Qué gesto le toca a cada operación de carta. El orden importa: una carta que
@@ -107,7 +129,7 @@ func setup(p_character: String = "leproso") -> HandCursor:
 	_pivot.pivot_offset = Vector2.ZERO
 	_pivot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_pivot)
-	for name in POSES:
+	for name in POSES[character]:
 		# Los gestos por efecto solo existen si su PNG existe. Sin esto saldría el
 		# polígono de desarrollo en medio de una partida con arte real.
 		if name in ["point", "pinch", "flip", "ok"] or ResourceLoader.exists(DIR % [character, name]):
@@ -143,7 +165,7 @@ func _build_pose(name: String) -> Control:
 		# antes de tener las imágenes. Se sustituye sola cuando aparezcan.
 		node = _placeholder(name, dim)
 	# Desplazamiento para que la punta de la pose quede en el origen del pivote.
-	node.position = -(POSES[name] as Vector2) * dim
+	node.position = -(POSES[character][name] as Vector2) * dim
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	node.modulate.a = 0.0
 	_pivot.add_child(node)

@@ -59,8 +59,16 @@ func _show_title() -> void:
 	_swap_screen(root)
 
 
+## "Nueva run" ya no arranca nada: primero se elige la mano (boceto 27 jul).
 func _on_new_run() -> void:
-	run = RunState.start_new(db, int(Time.get_unix_time_from_system()))
+	var screen := HandSelectScreen.new().setup()
+	screen.hand_chosen.connect(_start_run)
+	_swap_screen(screen)
+
+
+## La run nace aquí, con la mano elegida en el carrusel.
+func _start_run(character: String) -> void:
+	run = RunState.start_new(db, int(Time.get_unix_time_from_system()), character)
 	_save()
 	_next_node()
 

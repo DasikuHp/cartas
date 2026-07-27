@@ -34,6 +34,10 @@ const STARTING_PARTS: Array = ["part_fauces_basicas", "part_placa_basica"]
 var db: Db
 var rng: RngService
 var master_seed: int = 0
+## Qué mano juega esta run — el personaje elegido en el menú. Decide el juego de
+## PNGs y el bloque de puntas de HandCursor.POSES. El mazo de arranque sigue
+## siendo STARTER para todos hasta que exista el mazo 2.
+var character: String = "leproso"
 var deck: Array = []             # CardInstance
 var creature_parts: Array = []   # PartInstance
 var player_hp: int = BASE_HP
@@ -67,10 +71,11 @@ var pending_routes: Dictionary = {}   # vía -> Array de opciones
 var grimoire: Dictionary = {}         # "id_a>id_b" -> {name, count, kind}
 
 
-static func start_new(p_db: Db, p_master_seed: int) -> RunState:
+static func start_new(p_db: Db, p_master_seed: int, p_character: String = "leproso") -> RunState:
 	var run := RunState.new()
 	run.db = p_db
 	run.master_seed = p_master_seed
+	run.character = p_character
 	run.rng = RngService.create(p_master_seed)
 	for id in STARTER:
 		run.deck.append(CardInstance.create(id, run.next_uid))
@@ -312,6 +317,7 @@ func to_dict() -> Dictionary:
 		parts_d.append(pi.to_dict())
 	return {
 		"master_seed": str(master_seed),
+		"character": character,
 		"rng": rng.to_dict(),
 		"deck": deck_d,
 		"creature_parts": parts_d,
@@ -330,6 +336,8 @@ static func from_dict(d: Dictionary, p_db: Db) -> RunState:
 	var run := RunState.new()
 	run.db = p_db
 	run.master_seed = int(d.get("master_seed", "0"))
+	# Los saves de antes del mazo 2 no traen personaje: eran todos el leproso.
+	run.character = String(d.get("character", "leproso"))
 	run.rng = RngService.from_dict(d["rng"])
 	for cd in d.get("deck", []):
 		run.deck.append(CardInstance.from_dict(cd))

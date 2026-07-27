@@ -52,6 +52,12 @@ func _run() -> void:
 	var main_scene: Control = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	await _shot(main_scene, "title")
 
+	# 5b. El selector de mano: por defecto (leproso al centro) y con el burgués
+	# traído al centro — composición, placa y atenuado de las laterales.
+	await _shot(HandSelectScreen.new().setup(), "hand_select")
+	var select := HandSelectScreen.new().setup()
+	await _shot(select, "hand_select_burgues", 34, func(): select._select(1))
+
 	# 6. Altar cebado con el tenedor abierto. Va al final y con una run NUEVA para
 	# no mover los streams de RNG de las capturas anteriores.
 	var run2 := RunState.start_new(db, 20260726)
