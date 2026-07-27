@@ -479,6 +479,39 @@ func _play(cv: CardView, target) -> void:
 	_refresh()
 
 
+## NEAR-MISS HONESTO: se dice lo que pasó de verdad, con sus milisegundos. Nunca
+## se amaña nada para fabricar un "casi" — el casi ya ocurrió, esto solo lo saca a
+## la superficie. Y el Temblor no se lee en un contador: se ve en la mano.
+func _show_beat(grade: String, offset: float, chain_before: int) -> void:
+	_hand_cursor.set_tremble(engine.tremble)
+	var color := SymTheme.DMG_RED.lightened(0.3)
+	if grade == Rhythm.GRADE_MISS:
+		Sfx.play("card_reject", 0.8)
+		_shake.add_trauma(0.2)
+	elif grade == Rhythm.GRADE_PERFECT:
+		Sfx.play("crit", 1.0, -4.0)
+		Vfx.ring(_fx, PLAY_CENTER, SymTheme.ENERGY_YELLOW, 200.0, 0.34)
+		color = SymTheme.ENERGY_YELLOW.lightened(0.25)
+	elif grade == Rhythm.GRADE_SYNC:
+		color = SymTheme.TEXT_LIGHT
+	var txt := Rhythm.near_miss(grade, offset, chain_before)
+	if engine.chain >= 2:
+		txt += "   CADENA ×%d" % engine.chain
+	var l := SymTheme.title_label(txt, 30, color)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", SymTheme.OUTLINE)
+	l.size = Vector2(900.0, 40.0)
+	l.position = PLAY_CENTER - Vector2(450.0, 190.0)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fx.add_child(l)
+	var tw := TweenKit.move_tween(l)
+	tw.set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y - 46.0, 0.7)
+	tw.tween_property(l, "modulate:a", 0.0, 0.7).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(l.queue_free)
+
+
 # --- Altar: sacrificio en combate --------------------------------------------
 
 ## Por qué el altar NO puede aceptar esta carta ahora, o "" si puede. Con el
