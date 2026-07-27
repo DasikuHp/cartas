@@ -95,3 +95,9 @@ drenado, ceniza con un fantasma de la familia.
 36 fusiones (16 ascenso + 16 aberración + 4 vestigios) y 7 gestos de mano nuevos
 (garra, goteo, palma, cuenco, llamada, puño, injerto), estos últimos referenciando
 la mano maestra para que sea la MISMA mano que las cuatro poses originales.
+
+### Manos temáticas (`hands/_tematicas/`)
+El estado de la carta va DENTRO del dibujo, no en un VFX por código: se referencia
+el job de la pose ya existente y se pide que cambie solo la carne. Muestra
+aprobada: `leproso_drip_veneno.png` — la misma mano en goteo, con las grietas
+verdes brillando por dentro. Faltan las variantes del resto de gestos.
