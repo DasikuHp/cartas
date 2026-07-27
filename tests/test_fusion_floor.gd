@@ -25,8 +25,12 @@ func test_no_reachable_hybrid_kills_boss_turn_one() -> void:
 	var dmg_bonus := _max_reachable_stat(db, "damage_bonus")
 	var pudredumbre_bonus := _max_reachable_stat(db, "pudredumbre_bonus")
 	# Mejor daño de relleno por energía sobrante (knapsack sin límite de copias —
-	# cota superior a cualquier mano real):
-	var filler := _best_filler_damage(db, dmg_bonus, pudredumbre_bonus)
+	# cota superior a cualquier mano real). POR MAZO: una run juega un solo mazo,
+	# así que el relleno del par leproso no puede ser oro burgués ni al revés.
+	var filler_by_deck := {
+		"leproso": _best_filler_damage(db, dmg_bonus, pudredumbre_bonus, "leproso"),
+		"coinflip": _best_filler_damage(db, dmg_bonus, pudredumbre_bonus, "coinflip"),
+	}
 	var implemented: Array = []
 	for t in db.all_cards():
 		if t.implemented:
@@ -39,6 +43,9 @@ func test_no_reachable_hybrid_kills_boss_turn_one() -> void:
 		for j in range(i, implemented.size()):
 			var ta: CardTemplate = implemented[i]
 			var tb: CardTemplate = implemented[j]
+			# Mazos distintos no se funden (can_fuse los corta): par inalcanzable.
+			if ta.deck != tb.deck:
+				continue
 			if not Fusion.compatible(ta.family, tb.family, db.fusion_blocked):
 				continue
 			checked += 1
@@ -46,12 +53,16 @@ func test_no_reachable_hybrid_kills_boss_turn_one() -> void:
 			var cost: int = h.effective_cost(db)
 			if cost > 3:
 				continue  # injugable en el turno 1: el suelo se cumple trivialmente
+			var filler: Array = filler_by_deck[ta.deck]
 			var total: int = _card_damage(h.effective_effects(db), dmg_bonus, pudredumbre_bonus) + filler[3 - cost]
 			assert_true(total < boss_hp,
 				"%s: %d de daño máximo turno 1 >= %d HP del jefe (fusión degenerada)" % [h.fusion_name, total, boss_hp])
 	assert_true(checked > 0, "hay pares fusionables que comprobar")
-	# Y el suelo BASE sin fusión también aguanta:
-	assert_true(filler[3] < boss_hp, "ni la mejor mano sin híbrida mata al jefe turno 1")
+	# Y el suelo BASE sin fusión también aguanta, en LOS DOS mazos:
+	assert_true(filler_by_deck["leproso"][3] < boss_hp,
+		"ni la mejor mano leprosa sin híbrida mata al jefe turno 1")
+	assert_true(filler_by_deck["coinflip"][3] < boss_hp,
+		"ni la mejor mano burguesa (moneda al brazo bueno) mata al jefe turno 1")
 
 
 ## EL CONTRATO QUE FALTABA. El test de arriba mide `Fusion.fuse`, que es la híbrida
@@ -172,12 +183,16 @@ func test_dos_peldanos_en_la_misma_mano_no_matan_al_jefe() -> void:
 	assert_true(checked > 0, "ninguna pareja de peldaños cabe en un turno: el test no mira nada")
 
 
-## Energía NETA que la carta devuelve al jugarla.
+## Energía NETA que la carta devuelve al jugarla. Una TIRADA aporta su brazo más
+## generoso: cota peor-caso, la moneda puede caer de ese lado.
 func _card_energy(effects: Array) -> int:
 	var total := 0
 	for eff in effects:
 		if eff.get("op", "") == "energy":
 			total += int(eff["amount"])
+		elif eff.get("op", "") == "flip":
+			total += maxi(_card_energy(eff.get("win", []) as Array),
+				_card_energy(eff.get("lose", []) as Array))
 	return total
 
 
@@ -199,6 +214,10 @@ func _max_reachable_stat(db: Db, stat: String) -> int:
 
 
 ## Daño potencial turno-1 de una carta: golpes con bonus + veneno contado 1:1.
+## Una TIRADA cuenta su brazo de MÁS daño (la moneda puede caer ahí: peor caso).
+## El multiplicador del DOBLE O NADA queda fuera a propósito: exige N caras
+## seguidas (probabilidad 2^-N) y este suelo vigila lo GARANTIZADO, no la
+## varianza que es la tesis del mazo.
 func _card_damage(effects: Array, dmg_bonus: int, pudredumbre_bonus: int) -> int:
 	var total := 0
 	for eff in effects:
@@ -208,6 +227,10 @@ func _card_damage(effects: Array, dmg_bonus: int, pudredumbre_bonus: int) -> int
 			"apply_power":
 				if eff.get("power", "") == "pudredumbre":
 					total += int(eff["stacks"]) + pudredumbre_bonus
+			"flip":
+				total += maxi(
+					_card_damage(eff.get("win", []) as Array, dmg_bonus, pudredumbre_bonus),
+					_card_damage(eff.get("lose", []) as Array, dmg_bonus, pudredumbre_bonus))
 	return total
 
 
@@ -217,8 +240,9 @@ func _card_damage(effects: Array, dmg_bonus: int, pudredumbre_bonus: int) -> int
 const ENERGY_CEIL := 8
 
 ## dp[e] = mejor daño con e de energía usando cartas implementadas sin límite de
-## copias (unbounded knapsack — cota superior a cualquier mano real).
-func _best_filler_damage(db: Db, dmg_bonus: int, pudredumbre_bonus: int) -> Array:
+## copias (unbounded knapsack — cota superior a cualquier mano real). `deck`
+## filtra el pool: las manos reales no mezclan mazos.
+func _best_filler_damage(db: Db, dmg_bonus: int, pudredumbre_bonus: int, deck: String = "leproso") -> Array:
 	for t in db.all_cards():
 		# Una carta gratis con daño haría infinita la cota (infinitas copias):
 		if t.implemented and t.cost <= 0 and _card_damage(t.effects, dmg_bonus, pudredumbre_bonus) > 0:
@@ -228,7 +252,7 @@ func _best_filler_damage(db: Db, dmg_bonus: int, pudredumbre_bonus: int) -> Arra
 	dp.fill(0)
 	for e in range(1, ENERGY_CEIL + 1):
 		for t in db.all_cards():
-			if not t.implemented or t.cost <= 0 or t.cost > e:
+			if not t.implemented or t.deck != deck or t.cost <= 0 or t.cost > e:
 				continue
 			var dmg := _card_damage(t.effects, dmg_bonus, pudredumbre_bonus)
 			dp[e] = maxi(dp[e], dp[e - t.cost] + dmg)

@@ -56,6 +56,10 @@ static func can_fuse(a: CardInstance, b: CardInstance, _deck: Array, plasma: int
 		return _no("misma_instancia")
 	if not a.is_implemented(db) or not b.is_implemented(db):
 		return _no("carta_spec")
+	# Mazos distintos no se funden: el par cruzado no existe en ninguna tabla
+	# autorada y caería siempre al _merge genérico — justo lo vetado.
+	if db.card(a.template_id).deck != db.card(b.template_id).deck:
+		return _no("mazos_distintos")
 	# Una receta es una excepción autorada: manda sobre la regla de familias.
 	if recipe_for(a, b, db) == "" \
 			and not compatible(db.card(a.template_id).family, db.card(b.template_id).family, db.fusion_blocked):

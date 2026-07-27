@@ -71,6 +71,11 @@ func current_intents() -> Array:
 func play_card(ci: CardInstance, target = null) -> bool:
 	if phase != Phase.PLAYER_MAIN:
 		return false
+	# Hay un bote de DOBLE O NADA esperando decisión: no se juega nada más hasta
+	# cobrarlo o perderlo. Sin esto una segunda carta podría matar al objetivo
+	# del bote y dejar daño diferido apuntando a un cadáver.
+	if not pending_double.is_empty():
+		return false
 	if not ci.is_implemented(db):
 		return false
 	if not cards.hand.has(ci):
@@ -86,7 +91,12 @@ func play_card(ci: CardInstance, target = null) -> bool:
 	# Simbiosis (GDD §4.2): condición evaluada AL JUGAR, con la mano/historial de
 	# ese momento; los efectos extra se encolan tras los base (misma FIFO, R1-R6).
 	var extra := _symbiosis_effects(ci)
-	if (_effects_need_enemy_target(effs) or _effects_need_enemy_target(extra)) and (target == null or not target.is_alive()):
+	# La puerta de objetivo mira los efectos APLANADOS: el daño de una tirada
+	# vive dentro de win/lose, y sin aplanar una Cara o Cruz jugada sin objetivo
+	# ganaría la tirada para que el daño muriese en un fizzle silencioso.
+	if (_effects_need_enemy_target(flatten_effects(effs))
+			or _effects_need_enemy_target(flatten_effects(extra))) \
+			and (target == null or not target.is_alive()):
 		return false
 	player.energy -= cost
 	free_next_card = false
@@ -104,10 +114,10 @@ func play_card(ci: CardInstance, target = null) -> bool:
 		if eff.get("op", "") == "exhaust_self":
 			exhausts = true
 		else:
-			_enqueue_effect(eff, ctype, target)
+			_enqueue_effect(eff, ctype, target, ci)
 	for eff in extra:
 		if eff.get("op", "") != "exhaust_self":
-			_enqueue_effect(eff, ctype, target)
+			_enqueue_effect(eff, ctype, target, ci)
 	if Seals.has(ci, "coro"):
 		free_next_card = true
 	_register_played(ci)
@@ -129,6 +139,16 @@ func play_card(ci: CardInstance, target = null) -> bool:
 var active_curses: Dictionary = {}
 ## Lo deja puesto el Sello del Coro: la SIGUIENTE carta cuesta 0.
 var free_next_card: bool = false
+## EL BOTE del DOBLE O NADA: al ganar la tirada de una carta `doble`, los efectos
+## del brazo cara NO se aplican — se guardan aquí y el jugador decide COBRAR (se
+## aplican ×mult) o RELANZAR (ganar dobla el mult; perder pierde el bote entero,
+## aplica el brazo cruz y suma 2 de DEUDA por relance ya ganado). Mientras haya
+## bote, play_card y end_turn se bloquean: la apuesta secuestra el turno, no la
+## partida — perder o cobrar siempre lo cierra.
+var pending_double: Dictionary = {}   # {effects, lose, mult, relances, max, target, ctype, card}
+## Stacks de EMBARGO al cerrar el combate, capturados ANTES del teardown (que
+## limpia los powers). RunState los cobra quitando cartas del mazo de la run.
+var embargo_final: int = 0
 
 
 const SACRIFICE_COST := 1
@@ -152,6 +172,10 @@ func can_sacrifice(a: CardInstance, b: CardInstance) -> Dictionary:
 	# así que aquí no engorda nada.
 	if not a.is_implemented(db) or not b.is_implemented(db):
 		return {"ok": false, "reason": "carta_spec"}
+	# La carne no se funde con el oro: un par cruzado no tiene identidad autorada
+	# en ninguna tabla, y aquí no se fabrican amalgamas genéricas.
+	if db.card(a.template_id).deck != db.card(b.template_id).deck:
+		return {"ok": false, "reason": "mazos_distintos"}
 	if Fusion.recipe_for(a, b, db) == "" \
 			and not Fusion.compatible(db.card(a.template_id).family,
 				db.card(b.template_id).family, db.fusion_blocked):
@@ -174,6 +198,8 @@ func sacrifice(a: CardInstance, b: CardInstance, p_uid: int) -> CardInstance:
 
 func end_turn() -> void:
 	if phase != Phase.PLAYER_MAIN:
+		return
+	if not pending_double.is_empty():
 		return
 	phase = Phase.PLAYER_TURN_END
 	bus.emit_event("turn_ended", {"who": player})
@@ -217,7 +243,75 @@ func result() -> Dictionary:
 		"player_hp": player.hp,
 		"harvest_part_ids": harvest_part_ids.duplicate(),
 		"plasma_dropped": plasma_dropped,
+		"embargo_stacks": embargo_final,
 	}
+
+
+# --- Doble o nada -------------------------------------------------------------
+
+## COBRAR: aplica el bote (brazo cara × mult) y cierra la apuesta. También es el
+## destino del `cancelled` del panel — salir del tenedor jamás deja el bote
+## colgado, se cobra y ya.
+func double_collect() -> void:
+	if pending_double.is_empty():
+		return
+	var pd := pending_double
+	pending_double = {}
+	for i in int(pd["mult"]):
+		for eff in pd["effects"]:
+			_enqueue_effect(eff, pd["ctype"], pd["target"], pd["card"])
+	queue.resolve_all(self)
+	bus.emit_event("double_closed", {"won": true, "mult": pd["mult"], "card": pd["card"]})
+	_check_combat_end()
+
+
+## RELANZAR: nueva tirada. Cara dobla el mult y el bote sigue en la mesa; cruz
+## pierde el bote entero, aplica el brazo cruz y cobra 2 de DEUDA por cada
+## relance que ya habías ganado — una racha mala es un evento, no un "no pasa nada".
+func double_relaunch() -> void:
+	if pending_double.is_empty():
+		return
+	if int(pending_double["relances"]) >= int(pending_double["max"]):
+		double_collect()
+		return
+	var won := rng.randi_range("combat", 0, 1) == 1
+	bus.emit_event("flip_resolved", {"won": won, "card": pending_double["card"]})
+	if won:
+		pending_double["mult"] = int(pending_double["mult"]) * 2
+		pending_double["relances"] = int(pending_double["relances"]) + 1
+		bus.emit_event("double_offered", {"card": pending_double["card"],
+			"mult": pending_double["mult"], "relances": pending_double["relances"]})
+		return
+	var pd := pending_double
+	pending_double = {}
+	for eff in pd["lose"]:
+		_enqueue_effect(eff, pd["ctype"], pd["target"], pd["card"])
+	if int(pd["relances"]) > 0:
+		queue.enqueue(Actions.apply_power(player, player, "deuda", 2 * int(pd["relances"])))
+	queue.resolve_all(self)
+	bus.emit_event("double_closed", {"won": false, "mult": 0, "card": pd["card"]})
+	_check_combat_end()
+
+
+func _any_enemy_alive() -> bool:
+	for e in enemies:
+		if e.is_alive():
+			return true
+	return false
+
+
+## Aplana efectos ANIDADOS (los brazos win/lose de las tiradas) en una lista
+## plana. Lo usan la puerta de objetivo y la mano-cursor: los dos necesitan saber
+## qué PUEDE hacer la carta, gane o pierda.
+static func flatten_effects(effs: Array) -> Array:
+	var out: Array = []
+	for eff in effs:
+		if eff.get("op", "") == "flip":
+			out.append_array(flatten_effects(eff.get("win", []) as Array))
+			out.append_array(flatten_effects(eff.get("lose", []) as Array))
+		else:
+			out.append(eff)
+	return out
 
 
 func _begin_player_turn() -> void:
@@ -296,10 +390,36 @@ func _register_played(ci: CardInstance) -> void:
 
 
 ## El ÚNICO sitio donde se leen los importes de una carta. Lo que dice la carta es
-## lo que hace la carta: no hay multiplicador de por medio.
-func _enqueue_effect(eff: Dictionary, card_type: String, target) -> void:
+## lo que hace la carta: no hay multiplicador de por medio. La MONEDA tampoco lo
+## rompe: la tirada elige brazo, y el brazo se encola tal cual está escrito.
+func _enqueue_effect(eff: Dictionary, card_type: String, target, ci: CardInstance = null) -> void:
 	var op: String = eff.get("op", "")
 	match op:
+		"flip":
+			# La tirada sale del stream "combat": misma semilla, misma moneda.
+			var won := rng.randi_range("combat", 0, 1) == 1
+			var doble_max := 0
+			if ci != null and not ci.is_hybrid():
+				doble_max = db.card(ci.template_id).doble_max
+			bus.emit_event("flip_resolved", {"won": won, "card": ci})
+			if won and doble_max > 0 and _any_enemy_alive():
+				# DOBLE O NADA: el bote se difiere a la decisión del jugador. Si
+				# había otro bote esperando (Sello del Enjambre repite la carta),
+				# el primero se cobra solo antes de abrir el segundo.
+				if not pending_double.is_empty():
+					double_collect()
+				pending_double = {
+					"effects": (eff.get("win", []) as Array).duplicate(true),
+					"lose": (eff.get("lose", []) as Array).duplicate(true),
+					"mult": 1, "relances": 0, "max": doble_max,
+					"target": target, "ctype": card_type, "card": ci,
+				}
+				bus.emit_event("double_offered", {"card": ci, "mult": 1, "relances": 0})
+				return
+			for sub in (eff.get("win", []) if won else eff.get("lose", [])) as Array:
+				_enqueue_effect(sub, card_type, target, ci)
+		"pay_debt":
+			queue.enqueue(Actions.pay_debt(player, int(eff["amount"]), bool(eff.get("force", false))))
 		"damage":
 			var amount: int = int(eff["amount"]) 				+ player.power_stacks("strength") + _player_stat("damage_bonus")
 			for tgt in _resolve_targets(eff.get("target", "enemy"), target):
@@ -393,6 +513,9 @@ func _check_combat_end() -> bool:
 		if e.is_alive():
 			return false
 	phase = Phase.VICTORY
+	# El EMBARGO se cobra fuera del combate: snapshot ANTES de que _teardown
+	# limpie los powers, o la cuenta se pierde con ellos.
+	embargo_final = player.power_stacks("embargo")
 	# Harvest (GDD §3): cada enemigo derrotado deja SU parte. El bestiario es la tienda.
 	harvest_part_ids = []
 	plasma_dropped = 0

@@ -29,6 +29,16 @@ const STARTER: Array = [
 	"card_caparazon", "card_caparazon", "card_caparazon",
 	"card_mordisco_doble", "card_secrecion", "card_esporas",
 ]
+## MAZO 2 — el del burgués, mismo esqueleto: cuatro familias desde el turno 1 y
+## la MONEDA en la mano inicial (Cara o Cruz es al burgués lo que Miasma al
+## leproso: la cuarta ranura y el arranque de su vía).
+const STARTER_BURGUES: Array = [
+	"card_letra_cambio", "card_letra_cambio", "card_letra_cambio", "card_letra_cambio",
+	"card_aval", "card_aval", "card_aval",
+	"card_doble_cobro", "card_soborno", "card_cara_o_cruz",
+]
+## Qué mazo (campo `deck` de las plantillas) juega cada personaje.
+const CHARACTER_DECK := {"leproso": "leproso", "burgues": "coinflip"}
 const STARTING_PARTS: Array = ["part_fauces_basicas", "part_placa_basica"]
 
 var db: Db
@@ -77,7 +87,7 @@ static func start_new(p_db: Db, p_master_seed: int, p_character: String = "lepro
 	run.master_seed = p_master_seed
 	run.character = p_character
 	run.rng = RngService.create(p_master_seed)
-	for id in STARTER:
+	for id in (STARTER_BURGUES if p_character == "burgues" else STARTER):
 		run.deck.append(CardInstance.create(id, run.next_uid))
 		run.next_uid += 1
 	for pid in STARTING_PARTS:
@@ -129,6 +139,13 @@ func apply_combat_result(r: Dictionary) -> void:
 		return
 	player_hp = min(player_max_hp, int(r.get("player_hp", player_hp)))
 	plasma += int(r.get("plasma_dropped", 0))
+	# EL EMBARGO se cobra aquí: el único estado que salta del combate a la run.
+	# Pierde cartas AL AZAR (stream "rewards", determinista) con un suelo: nunca
+	# deja el mazo por debajo del tamaño del starter — injugable no es divertido.
+	var embargoed := mini(int(r.get("embargo_stacks", 0)), deck.size() - STARTER.size())
+	for i in maxi(embargoed, 0):
+		var lost: CardInstance = rng.pick("rewards", deck)
+		deck.erase(lost)
 	pending_routes = _roll_routes(r.get("harvest_part_ids", []))
 	encounter_index += 1
 
@@ -300,10 +317,20 @@ func _card_by_uid(p_uid: int) -> CardInstance:
 
 
 func _roll_card_reward() -> String:
-	var rarity := "common" if rng.randi_range("rewards", 0, 99) < 75 else "rare"
+	var my_deck: String = CHARACTER_DECK.get(character, "leproso")
+	# El burgués reparte legendarias en el botín (5%): sus cartas-tesis (doble o
+	# nada, MORA, EMBARGO) son legendarias y aún no tiene peldaños de fusión que
+	# las fabriquen — sin esta rendija serían código muerto. El leproso no cambia:
+	# sus legendarias nacen del altar y de la cámara.
+	var roll := rng.randi_range("rewards", 0, 99)
+	var rarity := "common"
+	if my_deck == "coinflip":
+		rarity = "common" if roll < 70 else ("rare" if roll < 95 else "legendary")
+	else:
+		rarity = "common" if roll < 75 else "rare"
 	var pool: Array = []
 	for t in db.all_cards():
-		if t.rarity == rarity and t.implemented:
+		if t.rarity == rarity and t.implemented and t.deck == my_deck:
 			pool.append(t.id)
 	return rng.pick("rewards", pool)
 

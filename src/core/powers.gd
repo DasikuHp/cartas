@@ -15,6 +15,12 @@ extends RefCounted
 ##
 ## Ninguno de los dos últimos hace daño por su cuenta: lo que hacen es cambiarle las
 ## reglas al de abajo. Por eso subir de peldaño no es "más números", es otra cosa.
+## Y LA ESCALERA DEL ORO (mazo 2), espejo exacto pero sobre EL JUGADOR — el
+## leproso pudre al rival, el burgués se hipoteca a sí mismo:
+##
+##   DEUDA    el interés compuesto → te muerde cada turno, y va a MÁS
+##   MORA     el moroso no elige   → la Deuda deja de poder pagarse
+##   EMBARGO  te quitan lo tuyo    → al acabar el combate pierdes cartas del MAZO
 const LABEL := {
 	"strength": "Fuerza",
 	"pudredumbre": "Pudredumbre",
@@ -22,6 +28,9 @@ const LABEL := {
 	"lepra": "Lepra",
 	"thorns": "Espinas",
 	"regen": "Regeneración",
+	"deuda": "Deuda",
+	"mora": "Mora",
+	"embargo": "Embargo",
 }
 
 
@@ -117,6 +126,49 @@ class Lepra:
 		return out
 
 
+class Deuda:
+	extends Power
+	## Espejo de la Pudredumbre con el signo cambiado: al FIN del turno del dueño
+	## muerde HP = stacks (ignora block, como el veneno)… y después CRECE 1. El
+	## interés compuesto no mengua solo: se PAGA (op pay_debt) o se arrastra, y el
+	## castigo real es procrastinar el pago. Sin tope a propósito.
+
+	func _init() -> void:
+		id = "deuda"
+
+	func _on_attach() -> void:
+		_listen("turn_ended", _on_turn_ended)
+
+	func _on_turn_ended(p: Dictionary) -> void:
+		if p.get("who") != owner or stacks <= 0:
+			return
+		engine.queue.enqueue(Actions.lose_hp(null, owner, stacks))
+		stacks += 1
+
+
+class Mora:
+	extends Power
+	## EL MOROSO NO ELIGE. No suma daño: le cambia la regla a la Deuda de abajo —
+	## los pagos dejan de reducirla (lo consulta PayDebtAction, mismo patrón que
+	## Gangrena↔Pudredumbre). No decae nunca; EL RESCATE paga a pesar de ella
+	## (flag force) pero no la quita.
+
+	func _init() -> void:
+		id = "mora"
+
+
+class Embargo:
+	extends Power
+	## EL ÚLTIMO PELDAÑO, y el único estado del juego que salta del combate a la
+	## RUN: al cerrar el combate pierdes 1 carta del MAZO por stack, para siempre.
+	## No hace nada durante el combate — el engine cuenta los stacks al terminar
+	## (antes del teardown) y RunState ejecuta la pérdida. Autoinfligido: solo tu
+	## propia avaricia te lo pone encima.
+
+	func _init() -> void:
+		id = "embargo"
+
+
 class Thorns:
 	extends Power
 	## Reacciona SOLO a ataques (is_attack) que dañen al dueño: encola daño al
@@ -170,5 +222,11 @@ static func make(power_id: String) -> Power:
 			return Thorns.new()
 		"regen":
 			return Regen.new()
+		"deuda":
+			return Deuda.new()
+		"mora":
+			return Mora.new()
+		"embargo":
+			return Embargo.new()
 	assert(false, "power desconocido: " + power_id)
 	return null

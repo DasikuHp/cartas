@@ -90,7 +90,7 @@ Mismo esqueleto: 3 starter · 12 comunes (3 con simbiosis) · 3 raras · 9 legen
 | 3× | **Aval** | patrimonio | 1 | Gana 5 de bloqueo. |
 | 1× | **Doble Cobro** | contrato | 1 | Inflige 3 de daño dos veces. |
 | 1× | **Soborno** | influencia | 1 | Roba 2 cartas. |
-| 1× | **Cara o Cruz** | interes | 1 | TIRADA — cara: inflige 8 de daño. Cruz: ganas 2 de DEUDA. |
+| 1× | **Cara o Cruz** | interes | 1 | TIRADA — cara: inflige 10 de daño. Cruz: ganas 2 de DEUDA. (subido de 8 a 10 para entrar en la banda 5-7 de daño esperado por energía) |
 
 La moneda está en la mano inicial igual que el Miasma metía la cuarta familia: el
 primer combate ya enseña `coin → catch` y la primera deuda.
@@ -109,7 +109,7 @@ primer combate ya enseña `coin → catch` y la primera deuda.
 | **Untar la Mano** | influencia | 1 | Gana 1 de energía y roba 1 carta. |
 | **A Sueldo** | influencia | 1 | TIRADA — cara: 2 de energía. Cruz: 1 DEUDA. |
 | **Aval Solidario** | patrimonio | 1 | Gana 4 de bloqueo. Simbiosis — si jugaste CONTRATO este combate: +2 de bloqueo y paga 1 DEUDA. |
-| **Comisión** | contrato | 1 | Inflige 4 de daño. Simbiosis — si tienes Soborno en la mano: roba 1. |
+| **Comisión** | contrato | 1 | Inflige 5 de daño. Simbiosis — si tienes Soborno en la mano: roba 1. (4→5 por la banda de daño/energía) |
 | **Testaferro** | influencia | 1 | Gana 3 de bloqueo. Simbiosis — si tienes una carta de INTERÉS en la mano: roba 1. |
 
 ### Raras (3)

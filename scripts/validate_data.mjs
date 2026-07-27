@@ -20,12 +20,17 @@ const rungs = read("rungs.json");
 const errors = [];
 const err = (msg) => errors.push(msg);
 
-const OPS = new Set(["damage", "block", "draw", "energy", "apply_power", "heal", "exhaust_self"]);
+const OPS = new Set(["damage", "block", "draw", "energy", "apply_power", "heal", "exhaust_self", "flip", "pay_debt"]);
 const TARGETS = new Set(["enemy", "self", "all_enemies"]);
-// La escalera de la carne (pudredumbre → gangrena → lepra) más los dos de siempre.
-const POWERS = new Set(["strength", "pudredumbre", "gangrena", "lepra", "thorns", "regen"]);
+// La escalera de la carne (pudredumbre → gangrena → lepra), la del oro
+// (deuda → mora → embargo, sobre el JUGADOR) y los de siempre.
+const POWERS = new Set(["strength", "pudredumbre", "gangrena", "lepra", "thorns", "regen", "deuda", "mora", "embargo"]);
 const RARITIES = new Set(["starter", "common", "rare", "legendary"]);
+// FAMILIES = las del CUERPO (partes, fusión, escalera). Las cartas admiten además
+// las cuatro del mazo 2 — el burgués no aporta partes de criatura.
 const FAMILIES = new Set(["fauces", "caparazon", "glandulas", "membranas", "ninguna"]);
+const CARD_FAMILIES = new Set([...FAMILIES, "contrato", "patrimonio", "interes", "influencia"]);
+const DECKS = new Set(["leproso", "coinflip"]);
 const STATS = new Set(["damage_bonus", "block_bonus", "pudredumbre_bonus", "block_on_turn_start", "heal_on_turn_start", "max_hp_bonus"]);
 const KEYWORDS = new Set(["colmillos", "colmillos_por_nivel", "espinas_1", "espinas_por_nivel", "digestion", "digestion_por_nivel", "planeo", "planeo_por_nivel"]);
 const MOVES = new Set(["attack", "block", "apply_power", "heal"]);
@@ -50,15 +55,43 @@ const checkEffects = (effects, ctx) => {
     if (["damage", "block", "apply_power"].includes(e.op) && e.target !== undefined && !TARGETS.has(e.target))
       err(`${ctx}: target desconocido "${e.target}"`);
     if (e.op === "apply_power" && !POWERS.has(e.power)) err(`${ctx}: power desconocido "${e.power}"`);
+    // La tirada anida sus dos brazos; se validan recursivo y no lleva amount.
+    if (e.op === "flip") {
+      for (const arm of ["win", "lose"]) {
+        if (!Array.isArray(e[arm]) || e[arm].length === 0) err(`${ctx}: flip sin brazo ${arm}`);
+        else checkEffects(e[arm], `${ctx} (flip ${arm})`);
+      }
+      continue;
+    }
     if (e.op !== "exhaust_self" && e.op !== "apply_power" && typeof e.amount !== "number")
       err(`${ctx}: amount ausente en op ${e.op}`);
   }
 };
 
+// Daño de una lista de efectos para la banda de balance. Una tirada aporta su
+// ESPERANZA: (daño del brazo cara + daño del brazo cruz) / 2 — así las cartas de
+// moneda quedan dentro del mismo contrato aritmético que las planas.
+const effDamage = (effects) => {
+  let d = 0;
+  for (const e of effects) {
+    if (e.op === "damage") d += e.amount;
+    if (e.op === "apply_power" && e.power === "pudredumbre") d += e.stacks;
+    if (e.op === "flip") d += (effDamage(e.win ?? []) + effDamage(e.lose ?? [])) / 2;
+  }
+  return d;
+};
+
 for (const c of cards) {
   const ctx = `card ${c.id}`;
   if (!RARITIES.has(c.rarity)) err(`${ctx}: rareza "${c.rarity}"`);
-  if (!FAMILIES.has(c.family)) err(`${ctx}: familia "${c.family}"`);
+  if (!CARD_FAMILIES.has(c.family)) err(`${ctx}: familia "${c.family}"`);
+  if (c.deck !== undefined && !DECKS.has(c.deck)) err(`${ctx}: deck "${c.deck}"`);
+  // Las familias del burgués solo existen en su mazo, y al revés: una carta
+  // coinflip con familia de carne (o una del leproso con familia de oro) es un
+  // dedazo que filtraría cartas al pool equivocado sin que ningún test lo vea.
+  const isCoinFamily = ["contrato", "patrimonio", "interes", "influencia"].includes(c.family);
+  if ((c.deck === "coinflip") !== isCoinFamily)
+    err(`${ctx}: familia "${c.family}" no casa con deck "${c.deck ?? "leproso"}"`);
   if (!["attack", "skill"].includes(c.type)) err(`${ctx}: type "${c.type}"`);
   if (c.cost < 0 || c.cost > 3) err(`${ctx}: coste ${c.cost} fuera de banda 0-3`);
   checkEffects(c.effects, ctx);
@@ -71,7 +104,7 @@ for (const c of cards) {
     if (typeof s.host !== "string" || s.host === "") err(`${ctx}: symbiosis.host ausente`);
     else if (s.host.startsWith("family:")) {
       const fam = s.host.slice(7);
-      if (!FAMILIES.has(fam) || fam === "ninguna") err(`${ctx}: symbiosis.host familia "${fam}"`);
+      if (!CARD_FAMILIES.has(fam) || fam === "ninguna") err(`${ctx}: symbiosis.host familia "${fam}"`);
     } else if (!cardIds.has(s.host)) err(`${ctx}: symbiosis.host "${s.host}" no existe`);
     else if (s.host === c.id) err(`${ctx}: una carta no puede ser su propio huésped`);
     if (!Array.isArray(s.effects) || s.effects.length === 0) err(`${ctx}: symbiosis.effects vacío`);
@@ -82,10 +115,7 @@ for (const c of cards) {
   // Banda de balance: daño EFECTIVO por energía de COMUNES entre 5 y 7 (GDD §6).
   // El veneno cuenta 1:1 (diferido y se pierde al matar: valoración conservadora).
   if (c.rarity === "common" && c.type === "attack") {
-    const dmg =
-      c.effects.filter((e) => e.op === "damage").reduce((s, e) => s + e.amount, 0) +
-      c.effects.filter((e) => e.op === "apply_power" && e.power === "pudredumbre").reduce((s, e) => s + e.stacks, 0);
-    const perEnergy = dmg / Math.max(1, c.cost);
+    const perEnergy = effDamage(c.effects) / Math.max(1, c.cost);
     if (perEnergy < 5 || perEnergy > 7) err(`${ctx}: ${perEnergy} daño/energía fuera de banda 5-7`);
   }
 }

@@ -15,6 +15,11 @@ var upgrade: Dictionary     # {text, effects} — vacío si no tiene
 var symbiosis: Dictionary   # {host, zone, effects} — vacío si no es simbionte (GDD §4.2)
 var tier: int = 1
 var implemented: bool       # false = solo spec (p.ej. legendaria de fase 3)
+## MAZO al que pertenece la carta. Decide el pool de recompensas, el arte y el
+## marco. Las 27 del primer mazo no llevan el campo: caen a "leproso".
+var deck: String = "leproso"
+## DOBLE O NADA: cuántos relances admite su tirada al ganar. 0 = tirada simple.
+var doble_max: int = 0
 ## Rango. Manda en el amalgamamiento: A+B no es B+A, y quien tiene mas tier
 ## absorbe. Por defecto 1; las raras 2, las puntas del tenedor 3.
 
@@ -34,4 +39,6 @@ static func from_dict(d: Dictionary) -> CardTemplate:
 	t.symbiosis = (d.get("symbiosis", {}) as Dictionary).duplicate(true)
 	t.implemented = d.get("implemented", true)
 	t.tier = int(d.get("tier", 1))
+	t.deck = d.get("deck", "leproso")
+	t.doble_max = int(d.get("doble_max", 0))
 	return t

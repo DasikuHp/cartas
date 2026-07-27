@@ -79,6 +79,32 @@ class ApplyPowerAction:
 		})
 
 
+class PayDebtAction:
+	extends GameAction
+	## Paga DEUDA del objetivo. La MORA bloquea el pago (espejo de cómo la
+	## Gangrena congela la Pudredumbre) salvo `force` — EL RESCATE paga a pesar de
+	## la mora, que se queda puesta. Pagar a 0 QUITA el power: nada de deudas
+	## fantasma de 0 stacks resucitando con el interés del turno.
+	var amount: int = 0
+	var force: bool = false
+
+	func _init() -> void:
+		kind = "pay_debt"
+
+	func resolve(engine) -> void:
+		var deuda: Power = target.get_power("deuda")
+		if deuda == null:
+			return
+		if target.power_stacks("mora") > 0 and not force:
+			engine.bus.emit_event("debt_pay_blocked", {"target": target, "amount": amount})
+			return
+		var paid: int = mini(amount, deuda.stacks)
+		deuda.stacks -= paid
+		if deuda.stacks <= 0:
+			target.remove_power(deuda)
+		engine.bus.emit_event("debt_paid", {"target": target, "amount": paid})
+
+
 class DrawAction:
 	extends GameAction
 	var amount: int = 0
@@ -144,6 +170,14 @@ static func apply_power(p_source, p_target, p_power_id: String, p_stacks: int) -
 	a.target = p_target
 	a.power_id = p_power_id
 	a.stacks = p_stacks
+	return a
+
+
+static func pay_debt(p_target, p_amount: int, p_force: bool = false) -> PayDebtAction:
+	var a := PayDebtAction.new()
+	a.target = p_target
+	a.amount = p_amount
+	a.force = p_force
 	return a
 
 
