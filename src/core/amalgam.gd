@@ -234,7 +234,7 @@ static func _describe(effects: Array, _db: Db) -> String:
 				partes.append("Gana %d de energía." % int(d.get("amount", 0)))
 			"apply_power":
 				partes.append("Aplica %d de %s." % [int(d.get("stacks", 0)),
-					String(d.get("power", "")).capitalize()])
+					Powers.label_of(String(d.get("power", "")))])
 			"exhaust_self":
 				partes.append("Consumir.")
 	return " ".join(partes)

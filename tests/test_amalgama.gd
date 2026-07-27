@@ -150,6 +150,54 @@ func test_t48_cada_direccion_su_carta_autorada() -> void:
 	assert_eq(db.card(ba.template_id).type, "skill", "T48: una defensa que ademas golpea")
 
 
+## Mazo minimo de dos cartas concretas, con el plasma que se le pida. Es lo que
+## necesita RunState.amalgamate, que trabaja por uid contra el mazo maestro.
+func _run_with(id_a: String, id_b: String, plasma: int) -> RunState:
+	var run := RunState.start_new(Db.load_all(), 4242)
+	run.deck.clear()
+	for id in [id_a, id_b]:
+		run.deck.append(CardInstance.create(id, run.next_uid))
+		run.next_uid += 1
+	run.plasma = plasma
+	return run
+
+
+func test_t50_amalgamar_desde_la_run_gasta_plasma_y_sustituye() -> void:
+	# Bastion (tier 2) absorbiendo a Zarpazo (tier 1): ascenso limpio.
+	var run := _run_with("card_bastion_quitinoso", "card_zarpazo", 1)
+	var uid_a: int = run.deck[0].uid
+	var uid_b: int = run.deck[1].uid
+	var r := run.amalgamate(uid_a, uid_b, Amalgam.MODE_ASCENSO)
+	assert_true(r["ok"], "T50: el ascenso es legal con plasma")
+	assert_eq(run.plasma, 0, "T50: cuesta 1 de plasma")
+	assert_eq(run.deck.size(), 1, "T50: las dos padres salen y entra UNA nacida")
+	assert_eq(run.deck[0], r["card"], "T50: la que queda en el mazo es la nacida")
+	for ci in run.deck:
+		assert_true(ci.uid != uid_a and ci.uid != uid_b, "T50: los padres ya no estan")
+
+
+func test_t51_sin_plasma_no_hay_amalgama() -> void:
+	var run := _run_with("card_bastion_quitinoso", "card_zarpazo", 0)
+	var r := run.amalgamate(run.deck[0].uid, run.deck[1].uid, Amalgam.MODE_ASCENSO)
+	assert_true(not r["ok"])
+	assert_eq(r["reason"], "sin_plasma")
+	assert_eq(run.deck.size(), 2, "T51: el mazo no se toca cuando se rechaza")
+
+
+func test_t52_un_modo_no_ofrecido_no_cuesta_nada() -> void:
+	# Ascenso (el principal manda en rango): la aberracion NO se ofrece.
+	var run := _run_with("card_bastion_quitinoso", "card_zarpazo", 1)
+	var chk := run.can_amalgamate(run.deck[0].uid, run.deck[1].uid)
+	assert_true(chk["ok"])
+	assert_eq(((chk["preview"] as Dictionary)["modes"] as Array), [Amalgam.MODE_ASCENSO],
+		"T52: por encima de rango solo hay un brazo")
+	var r := run.amalgamate(run.deck[0].uid, run.deck[1].uid, Amalgam.MODE_ABERRACION)
+	assert_true(not r["ok"], "T52: forzar el brazo que no existe se rechaza")
+	assert_eq(r["reason"], "modo_no_ofrecido")
+	assert_eq(run.plasma, 1, "T52: y no cuesta plasma")
+	assert_eq(run.deck.size(), 2, "T52: ni toca el mazo")
+
+
 func test_t49_las_ocho_recetas_son_direccionales_y_distintas() -> void:
 	var db := Db.load_all()
 	assert_eq(db.fusion_recipes.size(), 8, "T49: cuatro pares x dos sentidos")

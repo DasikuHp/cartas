@@ -135,6 +135,46 @@ func fuse_cards(uid_a: int, uid_b: int) -> Dictionary:
 	return {"ok": true, "reason": "", "card": h}
 
 
+## AMALGAMAMIENTO: la fusión con TIERS y DIRECCIÓN. `uid_a` es el PRINCIPAL y su
+## identidad es la que sobrevive; A+B y B+A no dan la misma carta.
+##
+## Ninguna de las dos verificaciones que hacen falta cubre sola el caso, así que
+## se componen: `Fusion.can_fuse` mira el plasma, la re-fusión de híbridas, el
+## huésped de simbionte y las familias; `Amalgam.preview` mira la instancia
+## repetida, la carta sin implementar, y sobre todo QUÉ brazos del tenedor se
+## abren (ascenso limpio, o aberración contra vestigio).
+func can_amalgamate(uid_a: int, uid_b: int) -> Dictionary:
+	var a := _card_by_uid(uid_a)
+	var b := _card_by_uid(uid_b)
+	var chk := Fusion.can_fuse(a, b, deck, plasma, db)
+	if not chk["ok"]:
+		return chk
+	var pv := Amalgam.preview(a, b, db)
+	if not pv["ok"]:
+		return {"ok": false, "reason": pv["reason"]}
+	return {"ok": true, "reason": "", "preview": pv}
+
+
+## Ejecuta el brazo elegido: gasta 1 plasma, consume las dos cartas y añade la
+## nacida. Pedir un modo que el preview NO ofreció no cuesta nada y no toca el
+## mazo — un tenedor no se puede forzar por el brazo que no existe.
+func amalgamate(uid_a: int, uid_b: int, mode: String) -> Dictionary:
+	var chk := can_amalgamate(uid_a, uid_b)
+	if not chk["ok"]:
+		return chk
+	var a := _card_by_uid(uid_a)
+	var b := _card_by_uid(uid_b)
+	var born := Amalgam.make(a, b, db, next_uid, mode)
+	if born == null:
+		return {"ok": false, "reason": "modo_no_ofrecido"}
+	next_uid += 1
+	deck.erase(a)
+	deck.erase(b)
+	deck.append(born)
+	plasma -= 1
+	return {"ok": true, "reason": "", "card": born}
+
+
 func _card_by_uid(p_uid: int) -> CardInstance:
 	for ci in deck:
 		if ci.uid == p_uid:

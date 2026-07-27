@@ -73,11 +73,30 @@ const POWER_COLOR := {
 	"regen": Color("4c9be2"),
 }
 
-const POWER_LABEL := {
-	"strength": "Fuerza",
-	"venom": "Veneno",
-	"thorns": "Espinas",
-	"regen": "Regeneración",
+## Los nombres jugables viven en `Powers.LABEL` (núcleo): el núcleo también genera
+## texto de reglas al nacer una carta amalgamada, así que no puede haber dos listas.
+
+## SELLOS (seals.gd). Cada uno tiene sigilo y color propios: un sello no es un
+## número, así que tampoco puede ser un icono genérico con otro tinte. Se marcan
+## a fuego en el canto de la carta y se leen antes que el nombre.
+const SEAL_ICON := {
+	"sanguijuela": "res://assets/game-icons/lorc/mite.svg",
+	"enjambre": "res://assets/game-icons/sbed/hive.svg",
+	"ceniza": "res://assets/game-icons/delapouite/card-burn.svg",
+	"coro": "res://assets/game-icons/faithtoken/card-draw.svg",
+	"mortaja": "res://assets/game-icons/lorc/checked-shield.svg",
+	"hambre": "res://assets/game-icons/skoll/fangs.svg",
+	"grieta": "res://assets/game-icons/lorc/dripping-goo.svg",
+}
+
+const SEAL_COLOR := {
+	"sanguijuela": DMG_RED,
+	"enjambre": CHITIN_AMBER,
+	"ceniza": Color("9a9285"),
+	"coro": ENERGY_YELLOW,
+	"mortaja": BLOCK_BLUE,
+	"hambre": Color("9c5a60"),
+	"grieta": VENOM_GREEN,
 }
 
 # Las fuentes se cargaban con load() en CADA creación de Label. Se cachean.
@@ -145,11 +164,34 @@ static func power_color(id: String) -> Color:
 
 
 static func power_label(id: String) -> String:
-	return POWER_LABEL.get(id, id.capitalize())
+	return Powers.label_of(id)
 
 
 static func family_icon(family: String) -> Texture2D:
 	return load(FAMILY_ICON.get(family, FAMILY_ICON["ninguna"]))
+
+
+## Arte propio de los sellos. Se prefiere sobre el SVG prestado en cuanto exista:
+## el código no espera al arte y el arte entra sin tocar el código. Mismo trato
+## que los recortes `ai/cut/` de los enemigos.
+const SEAL_ART := "res://assets/seals/%s.png"
+
+
+static func seal_icon(id: String) -> Texture2D:
+	if seal_is_art(id):
+		return load(SEAL_ART % id)
+	return load(SEAL_ICON.get(id, FAMILY_ICON["ninguna"]))
+
+
+## ¿Lo que devuelve `seal_icon` es arte propio? Importa para el blend: los SVG de
+## game-icons traen un rectángulo NEGRO de fondo y hay que quemarlo con blend
+## aditivo (`glow_icon`), pero un PNG ya recortado con aditivo se lavaría a blanco.
+static func seal_is_art(id: String) -> bool:
+	return ResourceLoader.exists(SEAL_ART % id)
+
+
+static func seal_color(id: String) -> Color:
+	return SEAL_COLOR.get(id, TEXT_LIGHT)
 
 
 static func intent_icon(icon: String) -> Texture2D:

@@ -32,7 +32,7 @@ func _build() -> void:
 	vbox.add_child(rest_btn)
 	if _run.plasma > 0:
 		var fuse_btn := Button.new()
-		fuse_btn.text = "Fusionar cartas (%d plasma)" % _run.plasma
+		fuse_btn.text = "Amalgamar cartas (%d plasma)" % _run.plasma
 		fuse_btn.pressed.connect(func(): fusion_requested.emit())
 		vbox.add_child(fuse_btn)
 

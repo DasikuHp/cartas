@@ -3,6 +3,21 @@ extends RefCounted
 ## Powers concretos del slice. strength/venom/thorns/regen.
 ## Convención de eventos: turn_started/turn_ended llevan {"who": Combatant}.
 
+## Nombre jugable de cada estado. Vive AQUÍ y no en la UI porque el núcleo también
+## genera texto de reglas: `Amalgam._describe` escribe el texto de una carta que
+## acaba de nacer, y estaba enseñando el id interno en inglés ("Thorns").
+## `SymTheme.power_label()` lee de aquí para que no haya dos verdades.
+const LABEL := {
+	"strength": "Fuerza",
+	"venom": "Veneno",
+	"thorns": "Espinas",
+	"regen": "Regeneración",
+}
+
+
+static func label_of(power_id: String) -> String:
+	return LABEL.get(power_id, power_id.capitalize())
+
 
 class Strength:
 	extends Power

@@ -25,6 +25,8 @@ const R_NAME := Rect2(0.195, 0.596, 0.610, 0.054)    # barra ambarina divisoria
 const R_RULES := Rect2(0.175, 0.680, 0.650, 0.178)   # panel inferior
 const COST_CENTER := Vector2(0.105, 0.078)
 const COST_R := 0.088
+## Los sellos bajan por el margen izquierdo, justo debajo del disco de coste.
+const SEALS_TOP := 62.0
 
 enum State { IDLE, HOVER, DRAG }
 
@@ -51,6 +53,9 @@ var _scripted: bool = false      # una animación guionizada manda sobre _proces
 var _free_layout: bool = false
 var _goal_scale: float = -1.0
 var _scale_tween: Tween
+var _seals: SealMarks = null      # null si la carta no tiene ningún sello
+var _litany: Control = null       # qué hace cada sello; se abre al pasar el cursor
+var _litany_tween: Tween
 
 
 func setup(db: Db, ci: CardInstance) -> CardView:
@@ -130,9 +135,11 @@ func _on_hover_in() -> void:
 	z_index = TweenKit.Z_CARD_HOVER
 	_set_scale(TweenKit.CARD_SCALE_HOVER)
 	Sfx.play("card_hover")
+	_show_litany()
 
 
 func _on_hover_out() -> void:
+	_hide_litany()
 	if state == State.DRAG:
 		return
 	state = State.IDLE
@@ -173,6 +180,44 @@ func _set_scale(goal: float) -> void:
 		_scale_tween.kill()
 	_scale_tween = TweenKit.scale_tween(self)
 	_scale_tween.tween_property(self, "scale", Vector2.ONE * goal, TweenKit.CARD_SCALE_TIME)
+
+
+# --- Letanía de sellos -------------------------------------------------------
+
+## Despliega qué hace cada sello. Se construye la primera vez que hace falta: una
+## carta sin sellos no paga ni un nodo por esto.
+func _show_litany() -> void:
+	if _seals == null:
+		return
+	if _litany == null:
+		_litany = SealMarks.litany(card.seals)
+		_litany.z_index = 6
+		add_child(_litany)
+	# Se abre al lado que tenga sitio: en el extremo derecho del abanico un panel
+	# a la derecha se saldría de la pantalla.
+	var margin := 16.0
+	var screen_w := get_viewport_rect().size.x
+	var to_right := global_position.x + CARD_SIZE.x + margin + SealMarks.LITANY_W < screen_w - 20.0
+	var x := CARD_SIZE.x + margin if to_right else -SealMarks.LITANY_W - margin
+	_litany.visible = true
+	_litany.modulate.a = 0.0
+	_litany.position = Vector2(x + (-12.0 if to_right else 12.0), SEALS_TOP - 12.0)
+	if _litany_tween != null and _litany_tween.is_valid():
+		_litany_tween.kill()
+	_litany_tween = TweenKit.move_tween(_litany)
+	_litany_tween.set_parallel(true)
+	_litany_tween.tween_property(_litany, "position:x", x, 0.14)
+	_litany_tween.tween_property(_litany, "modulate:a", 1.0, 0.12)
+
+
+func _hide_litany() -> void:
+	if _litany == null:
+		return
+	if _litany_tween != null and _litany_tween.is_valid():
+		_litany_tween.kill()
+	_litany_tween = _litany.create_tween()
+	_litany_tween.tween_property(_litany, "modulate:a", 0.0, 0.09)
+	_litany_tween.tween_callback(func(): _litany.visible = false)
 
 
 func set_playable(playable: bool) -> void:
@@ -251,6 +296,57 @@ func animate_discard(discard: Vector2, delay: float) -> void:
 	tw.tween_property(self, "rotation", randf_range(-1.2, 1.2), 0.3)
 	tw.tween_property(self, "scale", Vector2.ONE * 0.25, 0.3)
 	tw.tween_property(self, "modulate:a", 0.0, 0.3)
+	tw.chain().tween_callback(queue_free)
+
+
+## Ofrenda: el altar se queda la carta. Deja de seguir al abanico y se planta
+## donde le digan, ladeada hacia el cuenco y encogida. La carta SIGUE en la mano
+## del motor —el sacrificio lo exige—, solo deja de vivir en el abanico.
+func animate_to_slot(center: Vector2, rot: float, k: float) -> void:
+	_hide_litany()
+	_scripted = true
+	state = State.IDLE
+	aim_anchor = null
+	selectable = false
+	if _scale_tween != null and _scale_tween.is_valid():
+		_scale_tween.kill()
+	_goal_scale = k
+	z_index = TweenKit.Z_CARD_IDLE + 5
+	var tw := TweenKit.move_tween(self)
+	tw.set_parallel(true)
+	tw.tween_property(self, "position", center - CARD_SIZE / 2.0, 0.26)
+	tw.tween_property(self, "rotation", rot, 0.26)
+	tw.tween_property(self, "scale", Vector2.ONE * k, 0.26).set_trans(Tween.TRANS_BACK)
+
+
+## Ofrenda retirada: recupera la física de abanico. Quien la llama tiene que
+## resincronizar la mano después — es ella quien sabe dónde va ahora la carta.
+func release_from_slot() -> void:
+	_scripted = false
+	selectable = true
+	z_index = TweenKit.Z_CARD_IDLE
+	_last_x = position.x
+	_goal_scale = TweenKit.CARD_SCALE_IDLE
+	if _scale_tween != null and _scale_tween.is_valid():
+		_scale_tween.kill()
+	_scale_tween = TweenKit.scale_tween(self)
+	_scale_tween.tween_property(self, "scale", Vector2.ONE * TweenKit.CARD_SCALE_IDLE,
+		TweenKit.CARD_SCALE_TIME)
+
+
+## Consumida por el altar: se hunde girando en el cuenco y desaparece.
+func animate_devoured(bowl: Vector2, delay: float) -> void:
+	_hide_litany()
+	_scripted = true
+	selectable = false
+	var tw := TweenKit.move_tween(self)
+	tw.tween_interval(delay)
+	tw.set_parallel(true)
+	tw.tween_property(self, "position", bowl - CARD_SIZE / 2.0, 0.34) \
+		.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(self, "rotation", rotation + PI * 1.5, 0.34)
+	tw.tween_property(self, "scale", Vector2.ONE * 0.05, 0.34).set_ease(Tween.EASE_IN)
+	tw.tween_property(self, "modulate", SymTheme.ENERGY_YELLOW, 0.2)
 	tw.chain().tween_callback(queue_free)
 
 
@@ -360,6 +456,14 @@ func _build() -> void:
 	_cost_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cost_disc.add_child(_cost_label)
+
+	# Sellos: cicatrices bajando por el margen izquierdo, bajo el coste. Una carta
+	# sin sellos no monta ni un nodo por esto.
+	if not card.seals.is_empty():
+		_seals = SealMarks.new().setup(card.seals)
+		_seals.position = Vector2(
+			COST_CENTER.x * CARD_SIZE.x - SealMarks.DISC / 2.0, SEALS_TOP)
+		add_child(_seals)
 
 	set_selected(false)
 

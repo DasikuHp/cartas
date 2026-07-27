@@ -34,6 +34,13 @@ const PLAY_CENTER := Vector2(960.0, 560.0)
 ## Por encima de esta línea, soltar una carta la juega. Por debajo, la devuelve.
 const PLAY_LINE_Y := 820.0
 const AIM_ANCHOR := Vector2(960.0 - CardView.CARD_SIZE.x / 2.0, 660.0)
+## El altar vive en el hueco izquierdo de la arena: el enemigo ocupa el centro
+## (x 780..1140), el chrome del jugador empieza en y 900 y la carta más a la
+## izquierda del abanico cae en x≈501. Nada se pisa.
+const ALTAR_POS := Vector2(60.0, 428.0)
+## Zona de suelta. Cubre también las ofrendas ya puestas: soltar la segunda carta
+## "sobre la primera" cuenta como echarla al cuenco.
+const ALTAR_DROP := Rect2(46.0, 392.0, 348.0, 396.0)
 
 var engine: CombatEngine
 
@@ -56,6 +63,12 @@ var _log_lines: Array = []
 var _hand_cursor: HandCursor
 var _dragging: CardView = null
 var _busy: bool = false          # hay una animación en curso: no aceptar input
+var _altar: AltarView
+var _offered: Array = []         # CardViews cedidas al altar (máx 2)
+var _fork: ForkPanel = null
+## Uids de lo que nace a mitad de turno. Van en NEGATIVO: los de la run empiezan
+## en 1 y suben, y el combate no se serializa, así que jamás pueden chocar.
+var _born_uid: int = 0
 
 
 func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: Array) -> void:
@@ -103,6 +116,12 @@ func _build(background: String) -> void:
 	# Esporas flotando por delante del fondo: lo que hace que la arena parezca
 	# un sitio vivo y no un collage de PNGs quietos.
 	Vfx.ambient_spores(_arena, Vector2(1920.0, 1080.0), 90)
+
+	# El altar entra en la arena (lo sacude el shake con todo lo demás) pero
+	# ANTES de la capa de FX, para que los números flotantes le pasen por delante.
+	_altar = AltarView.new().setup(CombatEngine.SACRIFICE_COST)
+	_altar.position = ALTAR_POS
+	_arena.add_child(_altar)
 
 	_fx = Control.new()
 	_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -288,6 +307,17 @@ func hand_cursor() -> HandCursor:
 	return _hand_cursor
 
 
+## Ofrenda dirigida, SOLO para los harness de captura: echa al altar las `n`
+## primeras cartas de la mano sin pasar por el ratón. Mismo motivo que
+## `hand_cursor().override_target` — un script de SceneTree no tiene foco de
+## ventana y no puede arrastrar nada, así que el altar cebado no se podría ver.
+func harness_offer(n: int) -> void:
+	for cv in _hand.views():
+		if _offered.size() >= n:
+			return
+		_offer(cv)
+
+
 func _needs_target(cv: CardView) -> bool:
 	for eff in cv.card.effective_effects(_db):
 		if eff.get("target", "") == "enemy":
@@ -306,6 +336,9 @@ func _on_card_clicked(cv: CardView) -> void:
 func _process(_delta: float) -> void:
 	if _dragging == null or not is_instance_valid(_dragging):
 		return
+	# El altar se enciende en cuanto arrastras algo que puede tragar. Ese tirón es
+	# lo que hace que el sacrificio se descubra solo.
+	_altar.set_hungry(_offer_block(_dragging) == "")
 	var aiming := _needs_target(_dragging) and get_global_mouse_position().y < PLAY_LINE_Y
 	if aiming:
 		_dragging.aim_anchor = AIM_ANCHOR
@@ -338,6 +371,7 @@ func _input(event: InputEvent) -> void:
 func _cancel_drag() -> void:
 	_arrow.hide_arrow()
 	_set_targetable(false)
+	_altar.set_hungry(false)
 	if _dragging != null and is_instance_valid(_dragging):
 		_dragging.end_drag()
 	_dragging = null
@@ -350,6 +384,16 @@ func _cancel_drag() -> void:
 func _resolve_drop() -> void:
 	var cv := _dragging
 	var mouse := get_global_mouse_position()
+	# El altar se pregunta ANTES que la línea de juego: está por encima de ella,
+	# y soltar ahí es ofrendar, no jugar.
+	if ALTAR_DROP.has_point(mouse):
+		var block := _offer_block(cv)
+		_cancel_drag()
+		if block == "":
+			_offer(cv)
+		else:
+			_altar.refuse(block)
+		return
 	var aiming := _needs_target(cv) and mouse.y < PLAY_LINE_Y
 	if aiming:
 		var enemy = _enemy_under(mouse)
@@ -403,12 +447,153 @@ func _play(cv: CardView, target) -> void:
 	_refresh()
 
 
+# --- Altar: sacrificio en combate --------------------------------------------
+
+## Por qué el altar NO puede aceptar esta carta ahora, o "" si puede. Con el
+## cuenco vacío solo se comprueba lo barato; la legalidad del PAR se pregunta al
+## motor cuando ya hay dos, porque hasta entonces no hay par que preguntar.
+func _offer_block(cv: CardView) -> String:
+	if _busy or _fork != null or _offered.size() >= 2:
+		return "fuera_de_turno"
+	if engine.phase != CombatEngine.Phase.PLAYER_MAIN:
+		return "fuera_de_turno"
+	if engine.player.energy < CombatEngine.SACRIFICE_COST:
+		return "sin_energia"
+	if cv.card.is_hybrid():
+		return "hibrida_no_refusiona"
+	if not cv.card.is_implemented(_db):
+		return "carta_spec"
+	return ""
+
+
+## La carta cae al cuenco. Sigue en la mano del MOTOR —`can_sacrifice` lo exige—,
+## solo deja de vivir en el abanico.
+func _offer(cv: CardView) -> void:
+	var idx := _offered.size()
+	var lent := _hand.lend(cv.card.uid)
+	if lent == null:
+		return
+	_offered.append(lent)
+	lent.animate_to_slot(ALTAR_POS + _altar.slot_center(idx),
+		_altar.slot_tilt(idx), AltarView.SLOT_SCALE)
+	Sfx.play("card_play", 0.84)
+	Vfx.trail(_fx, ALTAR_POS + _altar.bowl_center(), SymTheme.ENERGY_YELLOW)
+	_altar.set_fed(_offered.size())
+	_hand.sync(engine.cards.hand)
+	_hand.refresh_playable(engine.player.energy)
+	if _offered.size() == 2:
+		_open_sacrifice_fork()
+
+
+## Con las dos dentro se abre el tenedor. A+B y B+A dan cartas distintas, y la
+## legalidad TAMBIÉN es direccional: una receta autorada existe en un sentido, la
+## compatibilidad de familias en los dos. Solo se ofrecen los sentidos legales.
+func _open_sacrifice_fork() -> void:
+	var a: CardInstance = _offered[0].card
+	var b: CardInstance = _offered[1].card
+	var paths: Array = []
+	var orders: Array = []
+	var tints := [SymTheme.CHITIN_AMBER, SymTheme.BLOCK_BLUE]
+	for pair in [[a, b], [b, a]]:
+		if not engine.can_sacrifice(pair[0], pair[1])["ok"]:
+			continue
+		var born := Fusion.fuse(pair[0], pair[1], _db, 0)
+		paths.append({
+			"title": born.display_name(_db),
+			"flavour": "%s manda · %s se disuelve dentro" % [
+				pair[0].display_name(_db), pair[1].display_name(_db)],
+			"card": born,
+			# Las reglas ya están escritas en la carta: repetirlas debajo solo
+			# hace ruido. Aquí abajo va lo que la carta NO puede decir.
+			"note": "",
+			"warn": "Nace efímera: se consume al jugarla.",
+			"color": tints[orders.size() % tints.size()],
+		})
+		orders.append(pair)
+	if orders.is_empty():
+		_altar.refuse(engine.can_sacrifice(a, b)["reason"])
+		_return_offered()
+		return
+	_busy = true
+	_hand_cursor.set_pose("point")
+	_fork = ForkPanel.new().setup(_db, "EL TENEDOR",
+		"El primero manda: su identidad es la que sobrevive. Cuesta %d de energía."
+			% CombatEngine.SACRIFICE_COST,
+		paths, "RETIRAR LA OFRENDA")
+	_fork.chosen.connect(_on_sacrifice_chosen.bind(orders))
+	_fork.cancelled.connect(_on_fork_cancelled)
+	add_child(_fork)
+
+
+func _on_sacrifice_chosen(index: int, orders: Array) -> void:
+	_close_fork()
+	var pair: Array = orders[index]
+	_born_uid -= 1
+	var born := engine.sacrifice(pair[0], pair[1], _born_uid)
+	if born == null:
+		# No debería pasar: se validó al abrir el tenedor. Si pasa, se devuelve
+		# todo y se dice, en vez de tragarse el fallo.
+		_altar.refuse(engine.can_sacrifice(pair[0], pair[1])["reason"])
+		_return_offered()
+		_busy = false
+		return
+	# Las dos ofrendas se hunden en el cuenco y arde.
+	for i in _offered.size():
+		var cv: CardView = _offered[i]
+		_hand.ignored.erase(cv.card.uid)
+		cv.animate_devoured(ALTAR_POS + _altar.bowl_center(), float(i) * 0.06)
+	_offered.clear()
+	_altar.set_fed(0)
+	await TweenKit.wait(self, 0.3)
+	_altar.flare()
+	Vfx.milestone(_fx, ALTAR_POS + _altar.bowl_center(), SymTheme.ENERGY_YELLOW)
+	_shake.add_trauma(0.45)
+	Sfx.play("symbiosis")
+	_hand_cursor.beat(1.0)
+	await TweenKit.wait(self, 0.22)
+	# Lo nacido sale DEL ALTAR, no del mazo: es hijo del fuego, no del robo.
+	var deck_home := _hand.deck_point
+	_hand.deck_point = ALTAR_POS + _altar.bowl_center()
+	_hand.sync(engine.cards.hand)
+	_hand.deck_point = deck_home
+	_hand.refresh_playable(engine.player.energy)
+	_set_energy(engine.player.energy)
+	_busy = false
+
+
+func _on_fork_cancelled() -> void:
+	_close_fork()
+	_return_offered()
+	_busy = false
+
+
+func _close_fork() -> void:
+	if _fork != null and is_instance_valid(_fork):
+		_fork.queue_free()
+	_fork = null
+
+
+## Devuelve las ofrendas al abanico. Retirar siempre es legal y siempre es gratis:
+## el altar no cobra hasta que arde.
+func _return_offered() -> void:
+	if _offered.is_empty():
+		return
+	for cv in _offered:
+		_hand.reattach(cv)
+	_offered.clear()
+	_altar.set_fed(0)
+	_hand.sync(engine.cards.hand)
+	_hand.refresh_playable(engine.player.energy)
+
+
 func _on_end_turn() -> void:
 	if _busy or engine.phase != CombatEngine.Phase.PLAYER_MAIN:
 		return
 	_busy = true
 	Sfx.play("turn_end")
 	_cancel_drag()
+	# Lo que quede en el altar vuelve a la mano antes de que la mano se descarte.
+	_return_offered()
 	_director.run(func(): engine.end_turn())
 	await _director.playback()
 	_busy = false

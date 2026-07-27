@@ -19,6 +19,10 @@ const GAP_MIN := 112.0          # con la mano llena se aprietan
 
 var deck_point: Vector2 = Vector2.ZERO      # de dónde salen las cartas robadas
 var discard_point: Vector2 = Vector2.ZERO   # a dónde se van
+## Cartas que SIGUEN en la mano del motor pero ya no viven en el abanico: las
+## ofrendas puestas en el altar. `CombatEngine.can_sacrifice()` exige que estén en
+## la mano, así que no se pueden sacar del motor; solo se las salta el abanico.
+var ignored: Dictionary = {}                # uid -> true
 
 var _views: Dictionary = {}     # uid -> CardView
 var _order: Array = []          # uids en orden de mano
@@ -53,6 +57,8 @@ func sync(hand: Array, first: bool = false) -> void:
 	var fresh: Array = []
 	_order.clear()
 	for ci in hand:
+		if ignored.has(ci.uid):
+			continue
 		_order.append(ci.uid)
 		seen[ci.uid] = true
 		if not _views.has(ci.uid):
@@ -122,6 +128,25 @@ func detach(uid) -> CardView:
 		_views.erase(uid)
 		_order.erase(uid)
 	return cv
+
+
+## Cede una carta al altar: sale del abanico pero sigue viva y sigue en la mano
+## del motor. `sync` la ignorará hasta que se la devuelvan.
+func lend(uid) -> CardView:
+	var cv := detach(uid)
+	if cv != null:
+		ignored[uid] = true
+	return cv
+
+
+## Devuelve al abanico una carta cedida. No vuela desde el mazo porque no se ha
+## robado: ha vuelto. Quien llama debe hacer `sync` después para recolocar el arco.
+func reattach(cv: CardView) -> void:
+	if cv == null or not is_instance_valid(cv):
+		return
+	ignored.erase(cv.card.uid)
+	_views[cv.card.uid] = cv
+	cv.release_from_slot()
 
 
 func clear_selection() -> void:

@@ -51,11 +51,39 @@ func _run() -> void:
 	# 5. Título (la escena main completa, tal y como arranca el juego).
 	var main_scene: Control = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	await _shot(main_scene, "title")
+
+	# 6. Altar cebado con el tenedor abierto. Va al final y con una run NUEVA para
+	# no mover los streams de RNG de las capturas anteriores.
+	var run2 := RunState.start_new(db, 20260726)
+	var sac := CombatScreen.new()
+	sac.setup(db, run2.make_combat(), "res://assets/ai/bg_cienaga.png", run2.creature_parts)
+	sac.hand_cursor().override_target = Vector2(560.0, 700.0)
+	await _shot(sac, "sacrificio", 46, func(): sac.harness_offer(2))
+
+	# 7. El tenedor de la AMALGAMA, que es el que tiene brazo maldito. Se monta el
+	# panel solo: llegar aquí jugando exige dos clics que este script no puede dar,
+	# y lo que hay que verificar es su composición.
+	var low := CardInstance.create("card_zarpazo", 900)
+	var high := CardInstance.create("card_bastion_quitinoso", 901)
+	var paths: Array = []
+	for mode in [Amalgam.MODE_ABERRACION, Amalgam.MODE_VESTIGIO]:
+		paths.append(FusionScreen.mode_path(db, mode, Amalgam.make(low, high, db, 0, mode)))
+	var fork := ForkPanel.new().setup(db, "AMALGAMA",
+		"Dentellada manda · Bastión quitinoso se disuelve dentro. Cuesta 1 de plasma.",
+		paths, "NO TOCAR NADA")
+	await _shot(fork, "tenedor", 34)
 	quit(0)
 
 
-func _shot(screen: Control, shot_name: String, settle: int = 20) -> void:
+func _shot(screen: Control, shot_name: String, settle: int = 20,
+		after: Callable = Callable()) -> void:
 	root.add_child(screen)
+	# Algunas capturas necesitan tocar la pantalla YA montada (el altar no se puede
+	# cebar antes de entrar al árbol: los tweens necesitan estar dentro).
+	if after.is_valid():
+		for i in 4:
+			await process_frame
+		after.call()
 	# Con la UI animada hacen falta más frames: la mano se reparte, las barras
 	# se llenan y los actores respiran. 6 frames pillaban la escena a medio montar.
 	for i in settle:

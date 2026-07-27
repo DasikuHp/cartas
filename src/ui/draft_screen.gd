@@ -44,7 +44,7 @@ func _build() -> void:
 	buttons.add_child(skip)
 	if _run.plasma > 0:
 		var fuse_btn := Button.new()
-		fuse_btn.text = "Fusionar (%d plasma)" % _run.plasma
+		fuse_btn.text = "Amalgamar (%d plasma)" % _run.plasma
 		fuse_btn.pressed.connect(func(): fusion_requested.emit())
 		buttons.add_child(fuse_btn)
 
