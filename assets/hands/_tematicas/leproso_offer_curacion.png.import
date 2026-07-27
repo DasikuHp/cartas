@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://e34xgsb6poae"
-path="res://.godot/imported/leproso_beckon.png-a369f768fa9616224f8830063f13d417.ctex"
+uid="uid://btc3uw3vdlefq"
+path="res://.godot/imported/leproso_offer_curacion.png-82ae7c80cbe8981f750a36f3285506ea.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hands/leproso_beckon.png"
-dest_files=["res://.godot/imported/leproso_beckon.png-a369f768fa9616224f8830063f13d417.ctex"]
+source_file="res://assets/hands/_tematicas/leproso_offer_curacion.png"
+dest_files=["res://.godot/imported/leproso_offer_curacion.png-82ae7c80cbe8981f750a36f3285506ea.ctex"]
 
 [params]
 

@@ -30,7 +30,6 @@ const POSES := {
 	# mano distinta, con la carne agrietada y verde.
 	"drip": Vector2(0.46, 0.03),     # goteo verde — veneno
 	"offer": Vector2(0.46, 0.06),    # cuenco hacia arriba — curación
-	"beckon": Vector2(0.42, 0.03),   # llamada con los dedos — robo
 	"fist": Vector2(0.46, 0.03),     # puño — energía
 	"graft": Vector2(0.46, 0.02),    # dedos anudados — fusión
 }
@@ -42,10 +41,14 @@ const POSES := {
 ## que el jugador ya sabe leer. Tener además una garra para pegar y una palma para
 ## bloquear era decir lo mismo dos veces con dos dibujos distintos; aquí abajo solo
 ## queda lo que la actitud no puede decir.
+##
+## El ROBO tampoco está: su llamada con los dedos era otra garra más, y robar no
+## necesita una mano propia. Esta tabla no va a crecer por operación; va a crecer
+## por TEMA —veneno, espinas, y lo que se genere después—, que es lo que el mazo
+## usa para encadenar combos.
 const EFFECT_POSE := [
 	["venom", "drip"],
 	["heal", "offer"],
-	["draw", "beckon"],
 	["energy", "fist"],
 ]
 const CROSSFADE := 0.09
@@ -76,6 +79,15 @@ var _squash: float = 0.0
 var _next_pose: String = ""
 var _jab: float = 0.0              # impulso del último golpe encajado
 var _jab_dir: float = 1.0
+## Inclinación por velocidad, GUARDADA APARTE de la rotación del pivote.
+##
+## Antes el jab se sumaba directamente a `_pivot.rotation`, y esa misma rotación
+## era el punto de partida del amortiguado del frame siguiente: el tirón se
+## realimentaba a sí mismo. En equilibrio la mano se quedaba en
+## `JAB_ROT / (CARD_ROT_SPEED * delta)` radianes — 57° a 60 fps y 138° a 144, o
+## sea la vuelta entera cuanto mejor fuera tu máquina. Teniendo el tilt en su
+## propia variable, la rotación es siempre tilt + jab y no puede acumularse.
+var _tilt: float = 0.0
 
 
 func setup(p_character: String = "leproso") -> HandCursor:
@@ -202,15 +214,26 @@ func set_pose(name: String, hold: bool = false, then: String = "") -> void:
 ##
 ## El veneno se mira por el PODER, no por la operación: `apply_power` también pone
 ## fuerza o espinas, y la mano verde solo tiene sentido cuando lo que sale de ella
-## es veneno.
+## es veneno. Y se mira TODA la carta, simbiosis incluida: una carta que solo echa
+## veneno cuando encadena sigue siendo una carta de veneno, y la mano tiene que
+## decirlo igual — si no, el gesto miente justo en el turno que importa.
 func react_to_card(db: Db, card: CardInstance) -> void:
 	var ops := {}
-	for eff in card.effective_effects(db):
+	var effs: Array = card.effective_effects(db).duplicate()
+	for block in card.effective_symbiosis(db):
+		effs.append_array(block.get("effects", []) as Array)
+	for eff in effs:
 		var op := String(eff.get("op", ""))
 		ops[op] = true
 		if op == "apply_power" and String(eff.get("power", "")) == "venom":
 			ops["venom"] = true
-	var attitude := "flip" if ops.has("damage") else "ok"
+	# La ACTITUD la marca lo que la carta hace DE VERDAD al jugarla, no lo que
+	# haría si encadenase: el daño condicional no saca la peineta.
+	ops["damage"] = false
+	for eff in card.effective_effects(db):
+		if String(eff.get("op", "")) == "damage":
+			ops["damage"] = true
+	var attitude := "flip" if ops["damage"] else "ok"
 	# Lo nacido de una fusión saca el injerto, que es lo único que solo pasa ahí.
 	if card.is_hybrid() and _sprites.has("graft"):
 		set_pose("graft", true, attitude)
@@ -259,10 +282,15 @@ func _process(delta: float) -> void:
 	# Inclinación derivada de la VELOCIDAD, igual que las cartas: la mano ondea
 	# al moverla rápido y se endereza sola al parar.
 	var max_rot := deg_to_rad(TweenKit.CARD_ROT_MAX_DEG * 0.7)
-	var desired := clampf(
-		(position.x - _last_x) * TweenKit.CARD_ROT_FACTOR * -0.05,
-		-max_rot, max_rot)
-	_pivot.rotation = TweenKit.damp(_pivot.rotation, desired, TweenKit.CARD_ROT_SPEED, delta)
+	var desired := 0.0
+	# Con el ratón fuera de la ventana el sistema deja de dar posiciones buenas, y
+	# el salto al volver a entrar se lee como un latigazo. Fuera, la mano se
+	# endereza; no adivina.
+	if override_target != null or get_viewport_rect().has_point(_target):
+		desired = clampf(
+			(position.x - _last_x) * TweenKit.CARD_ROT_FACTOR * -0.05,
+			-max_rot, max_rot)
+	_tilt = TweenKit.damp(_tilt, desired, TweenKit.CARD_ROT_SPEED, delta)
 	_last_x = position.x
 
 	# Las poses reactivas (peineta, OK) se sostienen un momento y se deshacen
@@ -285,12 +313,13 @@ func _process(delta: float) -> void:
 	var s := 1.0 + _squash * 0.16
 	_pivot.scale = Vector2(b * s, (2.0 - b) * s)
 
-	# Encaje del golpe: se va de lado y gira, y vuelve solo.
+	# Encaje del golpe: se va de lado y gira, y vuelve solo. La rotación se COMPONE
+	# —tilt más jab—, nunca se acumula sobre la del frame anterior.
 	_jab = maxf(_jab - delta * JAB_DECAY, 0.0)
 	var kick := Vector2.ZERO
 	if _jab > 0.0:
 		kick = Vector2(_jab_dir * JAB_PX * _jab, -JAB_PX * 0.4 * _jab)
-		_pivot.rotation += _jab_dir * JAB_ROT * _jab
+	_pivot.rotation = _tilt + _jab_dir * JAB_ROT * _jab
 	if _pivot.position != kick:
 		_pivot.position = kick
 
