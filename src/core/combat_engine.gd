@@ -147,8 +147,9 @@ func can_sacrifice(a: CardInstance, b: CardInstance) -> Dictionary:
 		return {"ok": false, "reason": "misma_instancia"}
 	if not cards.hand.has(a) or not cards.hand.has(b):
 		return {"ok": false, "reason": "no_en_mano"}
-	if a.is_hybrid() or b.is_hybrid():
-		return {"ok": false, "reason": "hibrida_no_refusiona"}
+	# Una híbrida SÍ vuelve al cuenco: es la misma regla que la amalgama, y volver a
+	# fundir es como se sube de peldaño. Lo que nace del altar sigue siendo efímero,
+	# así que aquí no engorda nada.
 	if not a.is_implemented(db) or not b.is_implemented(db):
 		return {"ok": false, "reason": "carta_spec"}
 	if Fusion.recipe_for(a, b, db) == "" \

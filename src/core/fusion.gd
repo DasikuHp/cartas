@@ -30,22 +30,36 @@ static func has_recipe_either_way(a: CardInstance, b: CardInstance, db: Db) -> b
 	return recipe_for(a, b, db) != "" or recipe_for(b, a, db) != ""
 
 
-static func can_fuse(a: CardInstance, b: CardInstance, deck: Array, plasma: int, db: Db) -> Dictionary:
+## TODO FUSIONA CON TODO. Quedan tres puertas, y ninguna es de contenido:
+##
+##   sin_plasma       el grifo. Es el ÚNICO limitador de cuántas veces subes.
+##   misma_instancia  una carta no se funde consigo misma; hacen falta dos objetos.
+##   carta_spec       una plantilla sin efectos daría una fusión vacía.
+##
+## Se cayeron dos que sí lo eran:
+##
+## **`hibrida_no_refusiona`** era el tope D7 contra la degeneración de `_merge`, la
+## fusión genérica que concatenaba efectos. Con la escalera el resultado ya no es
+## una concatenación sino una carta AUTORADA de su peldaño, y volver a fusionar es
+## justamente cómo se sube: sin quitarlo, la escalera no podía pasar del peldaño 2 y
+## los peldaños 2+2 eran inalcanzables. Lo que impide la degeneración ahora es el
+## contrato aritmético de `test_fusion_floor.gd`, que mira cada peldaño escrito.
+##
+## **`huesped_de_simbionte`** impedía consumir una carta que otra nombraba por id.
+## Era anti-feel-bad y solo disparaba en un par de toda la baraja; a cambio cerraba
+## una puerta, y aquí mandan las opciones. Si te comes al huésped, la simbiosis
+## simplemente no se cumple — que es lo mismo que pasa si no lo tienes en la mano.
+static func can_fuse(a: CardInstance, b: CardInstance, _deck: Array, plasma: int, db: Db) -> Dictionary:
 	if plasma < 1:
 		return _no("sin_plasma")
 	if a == b:
 		return _no("misma_instancia")
-	if a.is_hybrid() or b.is_hybrid():
-		return _no("hibrida_no_refusiona")
 	if not a.is_implemented(db) or not b.is_implemented(db):
 		return _no("carta_spec")
 	# Una receta es una excepción autorada: manda sobre la regla de familias.
 	if recipe_for(a, b, db) == "" \
 			and not compatible(db.card(a.template_id).family, db.card(b.template_id).family, db.fusion_blocked):
 		return _no("familias_incompatibles")
-	var hosts := _surviving_symbiont_hosts(deck, a, b, db)
-	if hosts.has(a.template_id) or hosts.has(b.template_id):
-		return _no("huesped_de_simbionte")
 	return {"ok": true, "reason": ""}
 
 

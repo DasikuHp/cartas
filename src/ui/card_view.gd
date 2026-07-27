@@ -370,17 +370,24 @@ func animate_reject() -> void:
 
 # --- Construcción ------------------------------------------------------------
 
-## Qué ilustración le toca. Una híbrida no tiene plantilla propia, así que hereda
-## la del PRINCIPAL — que es de quien hereda también la identidad.
+## Qué ilustración le toca, probando de la más propia a la más heredada y
+## quedándose con la PRIMERA QUE EXISTE DE VERDAD.
+##
+## Antes devolvía la más propia a secas, así que una carta con `fusion_art` apuntando
+## a un arte todavía no dibujado se caía hasta el icono de familia, cuando tenía a
+## mano la ilustración de su principal. Los peldaños nuevos entran así: nacen sin
+## arte propio y llevan la cara de quien mandó en la fusión hasta que se dibujen.
 func _art_id() -> String:
-	# Lo nacido de un arquetipo tiene ilustración PROPIA. Solo cuando no la tiene
-	# —una fusión genérica caída en la red de `_merge`— hereda la del principal,
-	# que es de quien hereda también la identidad.
+	var candidatos: Array = []
 	if card.fusion_art != "":
-		return card.fusion_art
+		candidatos.append(card.fusion_art)
 	if card.is_hybrid() and not card.fusion_lineage.is_empty():
-		return String(card.fusion_lineage[0])
-	return card.template_id
+		candidatos.append(String(card.fusion_lineage[0]))
+	candidatos.append(card.template_id)
+	for c in candidatos:
+		if ResourceLoader.exists(ART % c):
+			return String(c)
+	return ""
 
 
 func _rarity_key() -> String:
@@ -434,16 +441,12 @@ func _build() -> void:
 		pic.position = art.position
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(pic)
-	else:
-		# Sin ilustración todavía: el icono de familia hace de marcador de sitio.
-		for fam in card.effective_families(_db):
-			var d := art.size.y * 0.72
-			var icon := SymTheme.glow_icon(SymTheme.family_icon(fam), d,
-				SymTheme.FAMILY_COLOR.get(fam, SymTheme.TEXT_LIGHT))
-			icon.size = Vector2.ONE * d
-			icon.position = art.position + (art.size - icon.size) / 2.0
-			add_child(icon)
-			break
+	# Y si NO existe no se pone nada. Aquí antes caía el icono SVG de game-icons, y
+	# esos iconos son para ESTADOS —pudredumbre, espinas, fuerza—, donde un pictograma
+	# plano es exactamente lo que hace falta. Metidos en la ventana de ilustración
+	# quedan cutres y rompen el estilo de la baraja, que es tinta y aguada. Antes de
+	# llegar aquí ya se ha probado el arte del principal, así que la ventana vacía
+	# solo pasa con una carta huérfana de verdad.
 
 	# Nombre sobre la barra divisoria del marco, en hueso: el marco ahí es
 	# oscuro, así que en negro no se leía nada.

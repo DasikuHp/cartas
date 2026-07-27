@@ -51,11 +51,17 @@ func test_can_fuse_rejects_every_illegal_branch() -> void:
 	var mismo := _ci("card_mordisco_doble")   # fauces, contra fauces
 	assert_true(Fusion.can_fuse(a, mismo, [a, mismo], 1, db)["ok"],
 		"una familia fusiona consigo misma")
+	# Y una híbrida SÍ vuelve a fusionar: es como se sube de peldaño. El tope viejo
+	# existía contra la degeneración de `_merge`; hoy lo que sale es una carta
+	# autorada de su peldaño y quien vigila es el contrato de test_fusion_floor.
 	var h := Fusion.fuse(a, b, db, 999)
-	var muda := _ci("card_muda")    # caparazon: fauces+caparazon sí sería compatible
-	assert_eq(Fusion.can_fuse(h, muda, [h, muda], 1, db)["reason"], "hibrida_no_refusiona",
-		"cap duro: una carta solo se fusiona 1 vez")
+	var muda := _ci("card_muda")
+	assert_true(Fusion.can_fuse(h, muda, [h, muda], 1, db)["ok"],
+		"una híbrida vuelve a fusionar: sin esto la escalera no pasa del peldaño 2")
 	assert_true(Fusion.can_fuse(a, b, deck, 1, db)["ok"], "el caso legal fusiona")
+	# La única plantilla que se niega es la que no tiene efectos que heredar.
+	assert_eq(Fusion.can_fuse(a, _ci("card_celula_madre"), deck, 1, db)["reason"],
+		"carta_spec", "una carta sin implementar daría una fusión vacía")
 
 
 ## Con la lista de excepciones vacía, la rama `familias_incompatibles` no la alcanza
@@ -68,26 +74,23 @@ func test_compatible_solo_bloquea_lo_que_diga_el_json() -> void:
 		"la excepción sigue sin ser direccional: bloquea en los dos sentidos")
 
 
-func test_can_fuse_blocks_symbiont_host_by_id_not_family() -> void:
+## Ser huésped de un simbionte YA NO BLOQUEA. Era un gate anti-feel-bad que disparaba
+## en un par de toda la baraja, y a cambio cerraba una puerta: aquí mandan las
+## opciones. Comerte al huésped no rompe nada — la condición de simbiosis
+## simplemente no se cumple, igual que si no lo tuvieras en la mano.
+func test_el_huesped_de_un_simbionte_ya_no_bloquea_la_fusion() -> void:
 	var db := Db.load_all()
-	# Néctar simbiótico referencia a card_secrecion POR ID → Secreción no se consume.
+	# Néctar simbiótico referencia a card_secrecion POR ID.
 	var nectar := _ci("card_nectar_simbiotico")
 	var secrecion := _ci("card_secrecion")
 	var muda := _ci("card_muda")
 	var deck: Array = [nectar, secrecion, muda]
-	assert_eq(Fusion.can_fuse(muda, secrecion, deck, 1, db)["reason"], "huesped_de_simbionte",
-		"caparazon+membranas es compatible pero la Secreción es huésped")
-	# …pero si el PROPIO simbionte entra en la fusión, libera a su huésped:
+	assert_true(Fusion.can_fuse(muda, secrecion, deck, 1, db)["ok"],
+		"el huésped se puede fundir: todo fusiona con todo")
 	var zarpazo := _ci("card_zarpazo")
 	deck = [nectar, secrecion, zarpazo]
 	assert_true(Fusion.can_fuse(nectar, zarpazo, deck, 1, db)["ok"],
-		"fusionar al simbionte no bloquea nada")
-	# Un host "family:X" NO bloquea la fusión de cartas de esa familia:
-	var ala := _ci("card_ala_portadora")   # host = family:glandulas
-	var esporas := _ci("card_esporas")     # glandulas
-	deck = [ala, esporas, zarpazo]
-	assert_true(Fusion.can_fuse(zarpazo, esporas, deck, 1, db)["ok"],
-		"host por familia no bloquea (una familia no se agota)")
+		"y fundir al propio simbionte tampoco fue nunca un problema")
 
 
 func test_run_fuse_cards_consumes_plasma_and_cards() -> void:

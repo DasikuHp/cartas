@@ -124,6 +124,54 @@ func test_no_reachable_rung_kills_boss_turn_one() -> void:
 	assert_true(checked > 0, "hay peldaños que comprobar")
 
 
+## DOS PELDAÑOS EN LA MISMA MANO. Desde que una híbrida vuelve a fusionarse, el
+## plasma de un acto da para varias cartas de escalera, y el contrato de "una sola
+## carta forjada + relleno" se quedó corto: mide un mundo que ya no existe.
+##
+## El plasma llega por la ruta AMALGAMA de cada victoria más el drop de la élite, así
+## que antes del jefe caben holgadamente dos forjas. Se cogen las dos peores del
+## catálogo —no hace falta que sean alcanzables juntas: es una cota superior— y se
+## comprueba que ni así se resuelve el jefe en el turno 1.
+func test_dos_peldanos_en_la_misma_mano_no_matan_al_jefe() -> void:
+	var db := Db.load_all()
+	var boss_hp := _boss_hp(db)
+	var dmg_bonus := _max_reachable_stat(db, "damage_bonus")
+	var pudre_bonus := _max_reachable_stat(db, "pudredumbre_bonus")
+	var filler := _best_filler_damage(db, dmg_bonus, pudre_bonus)
+	# Cada carta como {dano, coste, energia}: se ordenan por lo que aportan y se
+	# juntan las dos de arriba.
+	var cartas: Array = []
+	for key in db.rungs:
+		if not (db.rungs[key] is Dictionary):
+			continue
+		var arch: Dictionary = db.rungs[key]
+		var effects: Array = arch.get("effects", [])
+		cartas.append({
+			"nombre": arch.get("name", key),
+			"dano": _card_damage(effects, dmg_bonus, pudre_bonus),
+			"neto": int(arch.get("cost", 0)) - _card_energy(effects),
+		})
+	# TODAS las parejas, no solo las dos de más daño: la pareja peligrosa suele ser
+	# una cara y bestia con otra que se paga sola, no las dos más bestias —esas
+	# normalmente ni caben en el turno. Coger solo el top 2 hacía que el test se
+	# saliera por la puerta de atrás sin comprobar nada y pasara en verde.
+	var checked := 0
+	for i in cartas.size():
+		for j in range(i + 1, cartas.size()):
+			var a: Dictionary = cartas[i]
+			var b: Dictionary = cartas[j]
+			var budget: int = CombatEngine.BASE_ENERGY - int(a["neto"]) - int(b["neto"])
+			if budget < 0:
+				continue   # no caben las dos en el turno 1
+			checked += 1
+			var total: int = int(a["dano"]) + int(b["dano"]) \
+				+ filler[mini(budget, filler.size() - 1)]
+			assert_true(total < boss_hp,
+				"%s + %s: %d de daño turno 1 >= %d HP del jefe (dos forjas resuelven el acto)" % [
+					a["nombre"], b["nombre"], total, boss_hp])
+	assert_true(checked > 0, "ninguna pareja de peldaños cabe en un turno: el test no mira nada")
+
+
 ## Energía NETA que la carta devuelve al jugarla.
 func _card_energy(effects: Array) -> int:
 	var total := 0
