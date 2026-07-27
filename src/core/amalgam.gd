@@ -6,20 +6,28 @@ extends RefCounted
 ## qué sale. El tier de cada carta (`tier` en cards.json, 1 por defecto) mide su
 ## rango; los tiers negativos son cartas corruptas.
 ##
-##   principal >= secundaria  →  ASCENSO, la vía limpia. Sube un tier, sin factura.
-##   principal <  secundaria  →  no puedes contener lo que absorbes, y eliges:
-##       ABERRACIÓN  te da más de lo que cabe, y te lo cobra con una maldición
-##                   tanto peor cuanto más te pasaste de rango. Tier negativo.
-##       VESTIGIO    lo que queda: un rastro del principal, y ninguna deuda.
+##   principal >= secundaria  →  ASCENSO
+##       El principal absorbe. Sus efectos se DUPLICAN y hereda los del otro.
+##       Sube un tier. Es la vía limpia.
 ##
-## **Nada de escalado.** Cada brazo devuelve una CARTA AUTORADA de
+##   principal <  secundaria  →  el principal no puede contener lo que absorbe,
+##       y el jugador elige entre dos salidas:
+##
+##       ABERRACIÓN  el poder escala con la DIFERENCIA de tiers, y con ella la
+##                   maldición. Inversamente proporcional: cuanto más te pasas,
+##                   más te da y más te cobra. Tier negativo.
+##       VESTIGIO    poco pero limpio: un efecto menor, sin maldición.
+##
+## **Nada de escalado en la vía normal.** Cada brazo devuelve una CARTA AUTORADA de
 ## `data/fusion_archetypes.json`, indexada por el par ORDENADO de familias. Antes
 ## esto sumaba importes y aplicaba un x1.25 de sinergia, y daba variedad aparente:
 ## todas las fusiones se sentían igual porque eran la misma operación con otros
 ## números. Ahora cada combinación tiene nombre y mecánica propias, y A+B y B+A son
 ## entradas distintas del JSON — la dirección no multiplica, cambia de carta.
 ##
-## Un par CONCRETO con receta en `fusion_rules.json` manda sobre el arquetipo.
+## Un par CONCRETO con receta en `fusion_rules.json` manda sobre el arquetipo, y si
+## algún día apareciera un par de familias SIN arquetipo escrito, `_merge` sigue ahí
+## como red: peor carta, pero carta. Prioridad: receta > arquetipo > merge.
 ##
 ## Las maldiciones son pasivas de MAZO, no efectos de carta: pesan mientras esa
 ## carta esté en el mazo, aunque no la juegues nunca. Ese es el coste real.
@@ -134,8 +142,20 @@ static func _ascenso(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 	# PRINCIPAL, así que A+B y B+A son entradas distintas del JSON y por tanto
 	# cartas distintas: la dirección no es un multiplicador, es otra carta.
 	var arch := db.archetype("ascenso", family_key(a, b, db))
-	assert(not arch.is_empty(), "sin arquetipo de ascenso para " + family_key(a, b, db))
-	_apply_archetype(h, arch, int(pv["tier"]))
+	if not arch.is_empty():
+		_apply_archetype(h, arch, int(pv["tier"]))
+		return h
+	# Sin arquetipo escrito se cae a la fusión de importes. El principal llega
+	# ENTERO; lo absorbido llega mermado. Donde coinciden, se suman y encima
+	# sinergian. Por eso A+B y B+A siguen siendo cartas distintas incluso aquí: la
+	# identidad y el efecto dominante los pone el primero.
+	h.fusion_effects = _merge(a.effective_effects(db), b.effective_effects(db),
+		1.0, 0.6, 1.25)
+	h.fusion_name = "%s injertado con %s" % [a.display_name(db), b.display_name(db)]
+	h.fusion_text = _describe(h.fusion_effects, db)
+	h.fusion_type = a.effective_type(db)          # la identidad es del principal
+	h.fusion_cost = maxi(a.effective_cost(db), b.effective_cost(db))
+	h.tier_override = int(pv["tier"])
 	return h
 
 
@@ -145,8 +165,19 @@ static func _aberracion(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 	# Absorbes por encima de tu rango: la carta autorada del brazo negro te da más
 	# de lo que puedes contener, y la factura la pone la DIFERENCIA de rangos.
 	var arch := db.archetype("aberracion", family_key(a, b, db))
-	assert(not arch.is_empty(), "sin arquetipo de aberracion para " + family_key(a, b, db))
-	_apply_archetype(h, arch, int(pv["tier"]))
+	if not arch.is_empty():
+		_apply_archetype(h, arch, int(pv["tier"]))
+	else:
+		# Red: lo que entra viene AMPLIFICADO por lo que te has pasado, y esa misma
+		# diferencia es la que te cobra la maldición.
+		var gap := int(pv["gap"])
+		h.fusion_effects = _merge(a.effective_effects(db), b.effective_effects(db),
+			1.0, 1.0 + float(gap), 1.35)
+		h.fusion_name = "Aberración: " + a.display_name(db)
+		h.fusion_type = a.effective_type(db)
+		h.fusion_cost = maxi(1, a.effective_cost(db))
+		h.fusion_text = _describe(h.fusion_effects, db)
+		h.tier_override = int(pv["tier"])
 	h.curses = (pv["curses"] as Array).duplicate()
 	var costes: Array = []
 	for c in h.curses:
@@ -161,6 +192,105 @@ static func _vestigio(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 	# Lo que queda cuando no puedes contener nada: un rastro del PRINCIPAL y ya.
 	# Por eso el vestigio va por familia suelta — no recuerda al otro.
 	var arch := db.archetype("vestigio", _family_of(a, db))
-	assert(not arch.is_empty(), "sin arquetipo de vestigio para " + _family_of(a, db))
-	_apply_archetype(h, arch, 1)
+	if not arch.is_empty():
+		_apply_archetype(h, arch, 1)
+		return h
+	# Red: limpio pero pobre, de lo que absorbes solo queda un rastro.
+	h.fusion_effects = _merge(a.effective_effects(db), b.effective_effects(db),
+		1.0, 0.34, 1.0)
+	h.fusion_name = "Vestigio: " + a.display_name(db)
+	h.fusion_type = a.effective_type(db)
+	h.fusion_cost = maxi(1, a.effective_cost(db))
+	h.tier_override = 1
+	h.fusion_text = _describe(h.fusion_effects, db) + "
+Sin maldición."
 	return h
+
+
+## Clave de emparejamiento: dos efectos "son lo mismo" si comparten operación,
+## poder y objetivo.
+static func _key(e: Dictionary) -> String:
+	return "%s|%s|%s" % [e.get("op", ""), e.get("power", ""), e.get("target", "")]
+
+
+static func _amount_key(e: Dictionary) -> String:
+	if e.get("op", "") == "apply_power":
+		return "stacks"
+	return "amount"
+
+
+static func _scale_one(e: Dictionary, k: float) -> Dictionary:
+	var c: Dictionary = e.duplicate(true)
+	var op: String = c.get("op", "")
+	# `draw` y `energy` NO se escalan: multiplicar robo o energía rompe el
+	# balance mucho antes que multiplicar daño.
+	if op in ["draw", "energy", "exhaust_self"]:
+		return c
+	var ak := _amount_key(c)
+	if c.has(ak):
+		c[ak] = maxi(1, int(round(float(c[ak]) * k)))
+	return c
+
+
+## FUNDE dos listas de efectos en UNA carta nueva.
+##
+## No concatena: empareja cada efecto del principal con el primer efecto AÚN
+## LIBRE del secundario que sea "lo mismo", y los suma con un bonus de sinergia.
+## Lo que no encuentra pareja pasa con su propia escala. El emparejamiento es
+## entre listas y nunca dentro de una, así que un multigolpe (dos `damage` de 3)
+## sigue siendo multigolpe y no colapsa en un solo `damage` de 6 — que sería
+## otra carta distinta frente a Espinas.
+static func _merge(primary: Array, secondary: Array, kp: float, ks: float,
+		synergy: float) -> Array:
+	var used := {}
+	var out: Array = []
+	for pe in primary:
+		var p: Dictionary = pe as Dictionary
+		var pair := -1
+		for i in secondary.size():
+			if used.has(i):
+				continue
+			if _key(secondary[i] as Dictionary) == _key(p):
+				pair = i
+				break
+		if pair < 0:
+			out.append(_scale_one(p, kp))
+			continue
+		used[pair] = true
+		var s: Dictionary = secondary[pair] as Dictionary
+		var ak := _amount_key(p)
+		var merged := _scale_one(p, kp)
+		if merged.has(ak) and s.has(ak):
+			var total := float(p[ak]) * kp + float(s[ak]) * ks
+			merged[ak] = maxi(1, int(round(total * synergy)))
+		out.append(merged)
+	# Lo del secundario que no encontró pareja entra mermado.
+	for i in secondary.size():
+		if not used.has(i):
+			out.append(_scale_one(secondary[i] as Dictionary, ks))
+	return out
+
+
+## Texto de reglas generado del resultado real: una carta creada no puede
+## heredar los textos de sus padres, porque los números ya no son los suyos.
+static func _describe(effects: Array, _db: Db) -> String:
+	var partes: Array = []
+	for e in effects:
+		var d: Dictionary = e as Dictionary
+		match d.get("op", ""):
+			"damage":
+				partes.append("Inflige %d de daño." % int(d.get("amount", 0)))
+			"block":
+				partes.append("Gana %d de bloqueo." % int(d.get("amount", 0)))
+			"heal":
+				partes.append("Cura %d." % int(d.get("amount", 0)))
+			"draw":
+				partes.append("Roba %d." % int(d.get("amount", 0)))
+			"energy":
+				partes.append("Gana %d de energía." % int(d.get("amount", 0)))
+			"apply_power":
+				partes.append("Aplica %d de %s." % [int(d.get("stacks", 0)),
+					Powers.label_of(String(d.get("power", "")))])
+			"exhaust_self":
+				partes.append("Consumir.")
+	return " ".join(partes)

@@ -21,6 +21,13 @@ var cards := CardGroup.new()
 var harvest_part_ids: Array = []
 var plasma_dropped: int = 0
 var played_template_ids: Array = []   # historial para symbiosis "played_this_combat" (§4.2)
+## RITMO. El TEMBLOR es la deuda de haber fallado: estrecha la ventana y muerde al
+## acabar el turno. La CADENA es lo contrario, y se rompe al desincronizar y al
+## acabar el turno — tensión DENTRO del turno, no una bola de nieve entre turnos.
+var tremble: int = 0
+var chain: int = 0
+var last_grade: String = Rhythm.GRADE_NONE
+var last_multiplier: float = 1.0
 
 
 class EnemyUnit:
@@ -68,7 +75,12 @@ func current_intents() -> Array:
 	return out
 
 
-func play_card(ci: CardInstance, target = null) -> bool:
+## RITMO (ver `rhythm.gd`). `grade` es la nota del latido: con el valor por
+## defecto el multiplicador es 1.0 y no se toca ni Temblor ni cadena, así que el
+## motor se comporta exactamente igual que antes de existir la mecánica — que es
+## lo que permite que los tests que no la prueban no la mencionen.
+func play_card(ci: CardInstance, target = null,
+		grade: String = Rhythm.GRADE_NONE) -> bool:
 	if phase != Phase.PLAYER_MAIN:
 		return false
 	if not ci.is_implemented(db):
@@ -77,6 +89,7 @@ func play_card(ci: CardInstance, target = null) -> bool:
 		return false
 	if active_curses.has("sin_ataque") and ci.effective_type(db) == "attack":
 		return false
+	var mult := _register_grade(grade)
 	var cost := Seals.cost_of(ci, ci.effective_cost(db))
 	if free_next_card:
 		cost = 0
@@ -104,10 +117,10 @@ func play_card(ci: CardInstance, target = null) -> bool:
 		if eff.get("op", "") == "exhaust_self":
 			exhausts = true
 		else:
-			_enqueue_effect(eff, ctype, target)
+			_enqueue_effect(eff, ctype, target, mult)
 	for eff in extra:
 		if eff.get("op", "") != "exhaust_self":
-			_enqueue_effect(eff, ctype, target)
+			_enqueue_effect(eff, ctype, target, mult)
 	if Seals.has(ci, "coro"):
 		free_next_card = true
 	_register_played(ci)
@@ -175,6 +188,12 @@ func end_turn() -> void:
 	if phase != Phase.PLAYER_MAIN:
 		return
 	phase = Phase.PLAYER_TURN_END
+	# A tres, la mano tiembla tanto que te cuesta sangre. Y la cadena no cruza el
+	# turno: lo que encadenaste, encadenado se queda.
+	if tremble >= Rhythm.TREMBLE_MAX:
+		queue.enqueue(Actions.lose_hp(null, player, Rhythm.TREMBLE_BITE))
+		bus.emit_event("tremble_bit", {"amount": Rhythm.TREMBLE_BITE})
+	chain = 0
 	bus.emit_event("turn_ended", {"who": player})
 	queue.resolve_all(self)
 	cards.discard_hand()
@@ -246,6 +265,31 @@ func _begin_player_turn() -> void:
 	phase = Phase.PLAYER_MAIN
 
 
+## Apunta la nota del latido y devuelve el multiplicador que le toca a la carta.
+## `GRADE_NONE` no toca nada: es el juego sin ritmo.
+func _register_grade(grade: String) -> float:
+	last_grade = grade
+	if grade == Rhythm.GRADE_NONE:
+		last_multiplier = 1.0
+		return 1.0
+	var mult := Rhythm.multiplier(grade, chain)
+	match grade:
+		Rhythm.GRADE_PERFECT:
+			# Acertar hace que acertar sea más fácil: un perfecto paga una deuda.
+			tremble = maxi(0, tremble - 1)
+			chain += 1
+		Rhythm.GRADE_SYNC:
+			chain += 1
+		Rhythm.GRADE_MISS:
+			# Y fallar hace que fallar lo sea: el Temblor estrecha la ventana.
+			tremble = mini(Rhythm.TREMBLE_MAX, tremble + 1)
+			chain = 0
+	last_multiplier = mult
+	bus.emit_event("beat_judged", {
+		"grade": grade, "multiplier": mult, "chain": chain, "tremble": tremble})
+	return mult
+
+
 func _effects_need_enemy_target(effs: Array) -> bool:
 	for eff in effs:
 		if eff.get("target", "") == "enemy":
@@ -294,23 +338,27 @@ func _register_played(ci: CardInstance) -> void:
 			played_template_ids.append(tid)
 
 
-func _enqueue_effect(eff: Dictionary, card_type: String, target) -> void:
+## `mult` es la nota del latido. Este es el ÚNICO sitio donde se leen los importes
+## de una carta, así que es el único sitio donde el ritmo tiene que tocar nada.
+func _enqueue_effect(eff: Dictionary, card_type: String, target,
+		mult: float = 1.0) -> void:
 	var op: String = eff.get("op", "")
 	match op:
 		"damage":
-			var amount: int = int(eff["amount"]) + player.power_stacks("strength") + _player_stat("damage_bonus")
+			var amount: int = Rhythm.scale(int(eff["amount"]), mult) 				+ player.power_stacks("strength") + _player_stat("damage_bonus")
 			for tgt in _resolve_targets(eff.get("target", "enemy"), target):
 				queue.enqueue(Actions.damage(player, tgt, amount, card_type == "attack"))
 		"block":
-			queue.enqueue(Actions.block(player, int(eff["amount"]) + _player_stat("block_bonus")))
+			queue.enqueue(Actions.block(player,
+				Rhythm.scale(int(eff["amount"]), mult) + _player_stat("block_bonus")))
 		"draw":
 			queue.enqueue(Actions.draw(int(eff["amount"])))
 		"energy":
 			queue.enqueue(Actions.gain_energy(int(eff["amount"])))
 		"heal":
-			queue.enqueue(Actions.heal(player, int(eff["amount"])))
+			queue.enqueue(Actions.heal(player, Rhythm.scale(int(eff["amount"]), mult)))
 		"apply_power":
-			var stacks: int = int(eff["stacks"])
+			var stacks: int = Rhythm.scale(int(eff["stacks"]), mult)
 			if eff.get("power", "") == "venom":
 				stacks += _player_stat("venom_bonus")
 			for tgt in _resolve_targets(eff.get("target", "self"), target):

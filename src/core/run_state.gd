@@ -7,9 +7,27 @@ extends RefCounted
 
 const BASE_HP: int = 60
 const REST_HEAL: int = 20
+## MAZO 1 — el mazo con el que arranca el leproso.
+##
+## Diez cartas, y las CUATRO familias representadas desde el primer turno. No es
+## un detalle de sabor: el altar y la cámara autoran por par ordenado de familias
+## (`data/fusion_archetypes.json`), así que un mazo de dos familias dejaría fuera
+## la mayor parte del sistema hasta bien entrado el acto. Con estas diez, todas
+## las combinaciones son alcanzables ya en el primer combate.
+##
+## Los ids NO se renombran: los tienen escritos `test_combat.gd` y los tests de
+## fusión.
+##
+##   4x Dentellada  (fauces)      el golpe seco, la columna del mazo
+##   3x Vendas      (caparazón)   el bloqueo, y el otro lado de todo tenedor
+##   1x Muñones     (fauces)      multigolpe: enseña que dos golpes != un golpe
+##   1x Tañido      (membranas)   robo: la campana del leproso
+##   1x Miasma      (glándulas)   veneno: la cuarta familia, y el arranque de la
+##                                vía podrida
 const STARTER: Array = [
 	"card_zarpazo", "card_zarpazo", "card_zarpazo", "card_zarpazo",
-	"card_caparazon", "card_caparazon", "card_caparazon", "card_secrecion",
+	"card_caparazon", "card_caparazon", "card_caparazon",
+	"card_mordisco_doble", "card_secrecion", "card_esporas",
 ]
 const STARTING_PARTS: Array = ["part_fauces_basicas", "part_placa_basica"]
 

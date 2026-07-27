@@ -220,6 +220,19 @@ func _hide_litany() -> void:
 	_litany_tween.tween_callback(func(): _litany.visible = false)
 
 
+## EL BORDE QUEMÁNDOSE. `k` va de 0 (lejos del latido) a 1 (justo encima): el
+## marco de la carta se pone al rojo cuando toca soltarla. Es el anillo de timing,
+## pero sin anillo — el aviso es el objeto, no un widget encima del objeto.
+func set_beat_heat(k: float) -> void:
+	if _frame == null:
+		return
+	var t := clampf(k, 0.0, 1.0)
+	# Curva agresiva: solo los últimos milisegundos calientan de verdad, así que el
+	# borde no está encendido a media asta todo el rato.
+	var q := pow(t, 3.0)
+	_frame.modulate = Color.WHITE.lerp(SymTheme.ENERGY_YELLOW.lightened(0.35), q) 		* (0.76 + 0.4 * q)
+
+
 func set_playable(playable: bool) -> void:
 	selectable = playable
 	modulate = Color.WHITE if playable else Color(0.46, 0.44, 0.42)

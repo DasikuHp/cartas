@@ -68,6 +68,7 @@ var _offered: Array = []         # CardViews cedidas al altar (máx 2)
 var _fork: ForkPanel = null
 var _run: RunState = null        # para anotar en el grimorio; null en los harness
 var _grimoire: GrimoireView = null
+var _pulse: Pulse
 ## Uids de lo que nace a mitad de turno. Van en NEGATIVO: los de la run empiezan
 ## en 1 y suben, y el combate no se serializa, así que jamás pueden chocar.
 var _born_uid: int = 0
@@ -86,6 +87,10 @@ func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: A
 	_sync_enemies(true)
 	_director = AnimDirector.new().setup(engine.bus, _shake, _fx, _actor_for, _arena)
 	add_child(_director)
+	# El pulso arranca con el combate y no para: el cuerpo late aunque no juegues.
+	_pulse = Pulse.new()
+	_pulse.beat.connect(_on_beat)
+	add_child(_pulse)
 	_subscribe_log()
 	_refresh(true)
 
@@ -352,6 +357,8 @@ func _process(_delta: float) -> void:
 	# El altar se enciende en cuanto arrastras algo que puede tragar. Ese tirón es
 	# lo que hace que el sacrificio se descubra solo.
 	_altar.set_hungry(_offer_block(_dragging) == "")
+	# El borde de la carta que arrastras se calienta según se acerca el latido.
+	_dragging.set_beat_heat(_pulse.heat())
 	var aiming := _needs_target(_dragging) and get_global_mouse_position().y < PLAY_LINE_Y
 	if aiming:
 		_dragging.aim_anchor = AIM_ANCHOR
@@ -381,11 +388,18 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _on_beat(_index: int) -> void:
+	# El latido se siente en la mano y se oye grave. Nada en pantalla lo anuncia.
+	_hand_cursor.beat(0.5)
+	Sfx.play("energy", 0.42, -16.0)
+
+
 func _cancel_drag() -> void:
 	_arrow.hide_arrow()
 	_set_targetable(false)
 	_altar.set_hungry(false)
 	if _dragging != null and is_instance_valid(_dragging):
+		_dragging.set_beat_heat(0.0)
 		_dragging.end_drag()
 	_dragging = null
 	# Sin carta en la mano, vuelve a señalar. `set_pose` respeta la pose reactiva
@@ -438,12 +452,17 @@ func _play(cv: CardView, target) -> void:
 	if _busy or engine.phase != CombatEngine.Phase.PLAYER_MAIN:
 		return
 	var uid = cv.card.uid
-	var played: bool = _director.run(func(): return engine.play_card(cv.card, target))
+	# La nota del latido se juzga en el instante del soltar, no al resolver.
+	var offset := _pulse.offset_ms()
+	var grade := Rhythm.judge(offset, engine.tremble)
+	var chain_before := engine.chain
+	var played: bool = _director.run(func(): return engine.play_card(cv.card, target, grade))
 	if not played:
 		cv.animate_reject()
 		return
 	_busy = true
 	Sfx.play("card_play")
+	_show_beat(grade, offset, chain_before)
 	# El gesto lo elige la carta: atacar saca la peineta, defender el OK.
 	_hand_cursor.react_to_card(_db, cv.card)
 	# La carta sale de la mano YA: la mano se recoloca mientras vuela.
@@ -624,6 +643,7 @@ func _on_end_turn() -> void:
 	_return_offered()
 	_director.run(func(): engine.end_turn())
 	await _director.playback()
+	_hand_cursor.set_tremble(engine.tremble)
 	_busy = false
 	_refresh()
 
