@@ -26,7 +26,7 @@
     "name": "Glándula ácida",
     "family": "glandulas",
     "per_level": {
-      "venom_bonus": 1
+      "pudredumbre_bonus": 1
     },
     "keyword_level_3": "digestion",
     "keyword_level_5": "digestion_por_nivel",
@@ -71,7 +71,7 @@
     "name": "Esporangio",
     "family": "glandulas",
     "per_level": {
-      "venom_bonus": 1
+      "pudredumbre_bonus": 1
     },
     "keyword_level_3": "digestion",
     "keyword_level_5": "digestion_por_nivel",

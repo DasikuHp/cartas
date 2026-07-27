@@ -41,8 +41,10 @@ func test_t40_direccion_importa_el_principal_manda() -> void:
 		"T40: invertir el par da otra CARTA, no los mismos numeros al reves")
 	assert_eq(ab.effective_type(db), "attack", "T40: la identidad la pone el principal")
 	assert_eq(ba.effective_type(db), "skill", "T40: al invertir, cambia la identidad")
-	assert_eq(ab.display_name(db), db.archetype("ascenso", "fauces>caparazon")["name"])
-	assert_eq(ba.display_name(db), db.archetype("ascenso", "caparazon>fauces")["name"])
+	# Y quien contesta ya no es la tabla de familias sino LA ESCALERA: los dos son
+	# tier 1, asi que el peldaño es 1+1 y la familia del principal elige cual sale.
+	assert_eq(ab.display_name(db), db.rung("ascenso", 1.0, 1.0, "fauces")["name"])
+	assert_eq(ba.display_name(db), db.rung("ascenso", 1.0, 1.0, "caparazon")["name"])
 
 
 func test_t41_toda_la_baraja_tiene_carta_autorada() -> void:
@@ -73,18 +75,23 @@ func test_t42_ninguna_salida_se_repite() -> void:
 			vistos[n] = true
 
 
-func test_t43_bajar_de_rango_abre_el_otro_brazo() -> void:
+func test_t43_los_tres_brazos_estan_siempre() -> void:
 	var db := Db.load_all()
-	# Zarpazo (tier 1) como principal absorbiendo una rara (tier 2).
+	# Antes el tenedor solo se abria si te pasabas de rango, asi que fusionar dentro
+	# de tu rango era un boton con una sola salida — y un boton no es una decision.
+	# Ahora subir limpio, subir corrupto o quedarse con las sobras se elige SIEMPRE.
 	var pv := Amalgam.preview(_c("card_zarpazo"), _c("card_bastion_quitinoso"), db)
 	assert_true(pv["ok"])
-	assert_eq(int(pv["gap"]), 1)
-	assert_true((pv["modes"] as Array).has(Amalgam.MODE_ABERRACION))
-	assert_true((pv["modes"] as Array).has(Amalgam.MODE_VESTIGIO),
-		"T43: por debajo de rango el jugador ELIGE entre las dos salidas")
-	# Y al reves es un ascenso limpio, sin eleccion.
+	var modos: Array = pv["modes"]
+	for m in [Amalgam.MODE_ASCENSO, Amalgam.MODE_ABERRACION, Amalgam.MODE_VESTIGIO]:
+		assert_true(modos.has(m), "T43: falta el brazo " + m)
+	# Y al invertir siguen estando los tres: lo que cambia es a que ALTURA cae cada
+	# uno y que carta sale, no cuantas salidas hay.
 	var inv := Amalgam.preview(_c("card_bastion_quitinoso"), _c("card_zarpazo"), db)
-	assert_eq((inv["modes"] as Array), [Amalgam.MODE_ASCENSO])
+	assert_eq((inv["modes"] as Array).size(), 3, "T43: invertir no cierra ningun brazo")
+	# Zarpazo es tier 1 y bastion tier 2: mezclar rangos deja un SUBTIER.
+	assert_eq(float(pv["tier"]), 2.5, "T43: 1 y 2 mezclados dan medio peldaño por encima")
+	assert_true(Rung.is_subtier(float(pv["tier"])), "T43: y es un subtier, no un entero")
 
 
 func test_t44_la_aberracion_cobra_maldicion_y_nace_corrupta() -> void:
@@ -194,14 +201,17 @@ func test_t51_sin_plasma_no_hay_amalgama() -> void:
 
 
 func test_t52_un_modo_no_ofrecido_no_cuesta_nada() -> void:
-	# Ascenso (el principal manda en rango): la aberracion NO se ofrece.
+	# Los tres brazos de verdad estan siempre, asi que lo que hay que blindar ya no
+	# es "el brazo que hoy no toca", es que la puerta siga cerrada a cualquier cosa
+	# que no sea uno de los tres: si un modo inventado colase, se cobraria el plasma
+	# y se comerian las dos cartas para devolver null.
 	var run := _run_with("card_bastion_quitinoso", "card_zarpazo", 1)
 	var chk := run.can_amalgamate(run.deck[0].uid, run.deck[1].uid)
 	assert_true(chk["ok"])
-	assert_eq(((chk["preview"] as Dictionary)["modes"] as Array), [Amalgam.MODE_ASCENSO],
-		"T52: por encima de rango solo hay un brazo")
-	var r := run.amalgamate(run.deck[0].uid, run.deck[1].uid, Amalgam.MODE_ABERRACION)
-	assert_true(not r["ok"], "T52: forzar el brazo que no existe se rechaza")
+	assert_eq(((chk["preview"] as Dictionary)["modes"] as Array).size(), 3,
+		"T52: los tres brazos se ofrecen siempre")
+	var r := run.amalgamate(run.deck[0].uid, run.deck[1].uid, "brazo_que_no_existe")
+	assert_true(not r["ok"], "T52: forzar un brazo inventado se rechaza")
 	assert_eq(r["reason"], "modo_no_ofrecido")
 	assert_eq(run.plasma, 1, "T52: y no cuesta plasma")
 	assert_eq(run.deck.size(), 2, "T52: ni toca el mazo")

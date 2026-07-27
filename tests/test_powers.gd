@@ -9,25 +9,25 @@ class StubEngine:
 	var queue := ActionQueue.new()
 
 
-func test_venom_ticks_and_decays() -> void:
+func test_pudredumbre_ticks_and_decays() -> void:
 	var e := StubEngine.new()
 	var c := Combatant.create("victima", 20)
-	c.add_power(e, "venom", 3)
+	c.add_power(e, "pudredumbre", 3)
 	for i in 3:
 		e.bus.emit_event("turn_ended", {"who": c})
 		e.queue.resolve_all(e)
 	assert_eq(c.hp, 20 - 3 - 2 - 1, "veneno hace 3,2,1")
-	assert_eq(c.get_power("venom"), null, "el veneno agotado se retira")
+	assert_eq(c.get_power("pudredumbre"), null, "el veneno agotado se retira")
 	e.bus.emit_event("turn_ended", {"who": c})
 	e.queue.resolve_all(e)
 	assert_eq(c.hp, 14, "sin veneno ya no hay tick")
 
 
-func test_venom_ignores_block() -> void:
+func test_pudredumbre_ignores_block() -> void:
 	var e := StubEngine.new()
 	var c := Combatant.create("victima", 20)
 	c.gain_block(10)
-	c.add_power(e, "venom", 4)
+	c.add_power(e, "pudredumbre", 4)
 	e.bus.emit_event("turn_ended", {"who": c})
 	e.queue.resolve_all(e)
 	assert_eq(c.hp, 16, "el veneno ignora el block")
@@ -85,18 +85,18 @@ func test_power_order_is_acquisition_order() -> void:
 	var e := StubEngine.new()
 	var c := Combatant.create("bicho", 20)
 	c.add_power(e, "strength", 1)
-	c.add_power(e, "venom", 1)
+	c.add_power(e, "pudredumbre", 1)
 	c.add_power(e, "thorns", 1)
 	var ids: Array = []
 	for p in c.powers:
 		ids.append(p.id)
-	assert_eq(ids, ["strength", "venom", "thorns"], "R4: orden de adquisición estable")
+	assert_eq(ids, ["strength", "pudredumbre", "thorns"], "R4: orden de adquisición estable")
 
 
 func test_clear_powers_detaches_listeners() -> void:
 	var e := StubEngine.new()
 	var c := Combatant.create("bicho", 20)
-	c.add_power(e, "venom", 5)
+	c.add_power(e, "pudredumbre", 5)
 	c.clear_powers()
 	assert_eq(c.powers, [])
 	e.bus.emit_event("turn_ended", {"who": c})

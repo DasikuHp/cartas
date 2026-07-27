@@ -43,7 +43,7 @@ const DATA := {
 	},
 	"grieta": {
 		"name": "Sello de la Grieta",
-		"text": "Aplica Veneno igual al daño que inflige.",
+		"text": "Aplica Pudredumbre igual al daño que inflige.",
 	},
 }
 
@@ -118,7 +118,7 @@ static func transform(ci: CardInstance, effects: Array, player) -> Array:
 		# el veneno use el importe ya transformado por los demás sellos.
 		if op == "damage" and has(ci, "grieta"):
 			out.append({
-				"op": "apply_power", "power": "venom",
+				"op": "apply_power", "power": "pudredumbre",
 				"stacks": maxi(1, int(c.get("amount", 0))),
 				"target": c.get("target", "enemy"),
 			})

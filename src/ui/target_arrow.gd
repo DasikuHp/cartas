@@ -22,7 +22,7 @@ func setup() -> TargetArrow:
 	_line = Line2D.new()
 	_line.width = TweenKit.ARC_WIDTH
 	_line.width_curve = _width_curve()
-	_line.default_color = SymTheme.VENOM_GREEN
+	_line.default_color = SymTheme.PUDRE_GREEN
 	_line.joint_mode = Line2D.LINE_JOINT_ROUND
 	_line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	_line.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -32,7 +32,7 @@ func setup() -> TargetArrow:
 		Vector2(0, -HEAD_SIZE), Vector2(HEAD_SIZE * 0.82, HEAD_SIZE * 0.6),
 		Vector2(0, HEAD_SIZE * 0.25), Vector2(-HEAD_SIZE * 0.82, HEAD_SIZE * 0.6),
 	])
-	_head.color = SymTheme.VENOM_GREEN
+	_head.color = SymTheme.PUDRE_GREEN
 	add_child(_head)
 	return self
 
@@ -65,8 +65,8 @@ func _process(delta: float) -> void:
 	var pulse := 1.0 + sin(_t * 8.0) * 0.12
 	_head.scale = Vector2.ONE * pulse
 	var glow := 0.85 + sin(_t * 6.0) * 0.15
-	_line.default_color = SymTheme.VENOM_GREEN * glow
-	_head.color = SymTheme.VENOM_GREEN * glow
+	_line.default_color = SymTheme.PUDRE_GREEN * glow
+	_head.color = SymTheme.PUDRE_GREEN * glow
 
 
 func _width_curve() -> Curve:

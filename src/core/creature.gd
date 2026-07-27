@@ -72,10 +72,10 @@ func stat_bonus(stat: String) -> int:
 				if stat == "damage_bonus":
 					total += int(k["level"])
 			"digestion":
-				if stat == "venom_bonus":
+				if stat == "pudredumbre_bonus":
 					total += 1
 			"digestion_por_nivel":
-				if stat == "venom_bonus":
+				if stat == "pudredumbre_bonus":
 					total += int(k["level"])
 	return total
 

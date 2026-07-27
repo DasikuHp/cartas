@@ -314,8 +314,8 @@ func _enqueue_effect(eff: Dictionary, card_type: String, target) -> void:
 			queue.enqueue(Actions.heal(player, int(eff["amount"])))
 		"apply_power":
 			var stacks: int = int(eff["stacks"])
-			if eff.get("power", "") == "venom":
-				stacks += _player_stat("venom_bonus")
+			if eff.get("power", "") == "pudredumbre":
+				stacks += _player_stat("pudredumbre_bonus")
 			for tgt in _resolve_targets(eff.get("target", "self"), target):
 				queue.enqueue(Actions.apply_power(player, tgt, eff["power"], stacks))
 		_:

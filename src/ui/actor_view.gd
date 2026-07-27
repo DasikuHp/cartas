@@ -257,7 +257,7 @@ func _refresh_tint() -> void:
 		return
 	# Objetivo válido → contorno bioluminiscente. Objetivo bajo el cursor → más.
 	if _targetable and _hovered:
-		_visual.modulate = Color.WHITE.lerp(SymTheme.VENOM_GREEN, 0.45) * 1.25
+		_visual.modulate = Color.WHITE.lerp(SymTheme.PUDRE_GREEN, 0.45) * 1.25
 	elif _targetable:
 		_visual.modulate = Color(1.12, 1.14, 1.12)
 	else:

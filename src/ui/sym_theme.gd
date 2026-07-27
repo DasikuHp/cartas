@@ -17,7 +17,7 @@ const BILE_GREEN := Color("5f7a63")     # verdín
 const CHITIN_AMBER := Color("9a7b45")   # quitina
 const DMG_RED := Color("c04a38")        # herida
 const BLOCK_BLUE := Color("7d93a3")     # acero frío
-const VENOM_GREEN := Color("8aa856")    # infección
+const PUDRE_GREEN := Color("8aa856")    # infección
 const ENERGY_YELLOW := Color("d9a24a")  # llama de vela
 const TEXT_LIGHT := Color("d9cfbc")     # hueso
 
@@ -61,14 +61,14 @@ const INTENT_ICON := {
 ## interno; ahora cada uno tiene icono, color y nombre legible.
 const POWER_ICON := {
 	"strength": "res://assets/game-icons/lorc/lightning-arc.svg",
-	"venom": "res://assets/game-icons/lorc/poison-gas.svg",
+	"pudredumbre": "res://assets/game-icons/lorc/poison-gas.svg",
 	"thorns": "res://assets/game-icons/lorc/spiked-shell.svg",
 	"regen": "res://assets/game-icons/sbed/regeneration.svg",
 }
 
 const POWER_COLOR := {
 	"strength": Color("e2c84c"),
-	"venom": Color("7ee24c"),
+	"pudredumbre": Color("7ee24c"),
 	"thorns": Color("8f7a4b"),
 	"regen": Color("4c9be2"),
 }
@@ -96,7 +96,7 @@ const SEAL_COLOR := {
 	"coro": ENERGY_YELLOW,
 	"mortaja": BLOCK_BLUE,
 	"hambre": Color("9c5a60"),
-	"grieta": VENOM_GREEN,
+	"grieta": PUDRE_GREEN,
 }
 
 # Las fuentes se cargaban con load() en CADA creación de Label. Se cachean.

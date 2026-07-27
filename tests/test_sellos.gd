@@ -46,7 +46,7 @@ func test_t51_grieta_envenena_por_el_dano_hecho() -> void:
 	var e := _engine(deck)
 	var atk := _first(e, "card_zarpazo")
 	assert_true(e.play_card(atk, e.enemies[0]))
-	assert_eq(e.enemies[0].power_stacks("venom"), 6,
+	assert_eq(e.enemies[0].power_stacks("pudredumbre"), 6,
 		"T51: el veneno iguala al daño infligido, no un porcentaje")
 
 

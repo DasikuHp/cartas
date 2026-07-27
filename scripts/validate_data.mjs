@@ -15,16 +15,18 @@ const parts = read("parts.json");
 const enemies = read("enemies.json");
 const encounters = read("encounters.json");
 const fusionRules = read("fusion_rules.json");
+const rungs = read("rungs.json");
 
 const errors = [];
 const err = (msg) => errors.push(msg);
 
 const OPS = new Set(["damage", "block", "draw", "energy", "apply_power", "heal", "exhaust_self"]);
 const TARGETS = new Set(["enemy", "self", "all_enemies"]);
-const POWERS = new Set(["strength", "venom", "thorns", "regen"]);
+// La escalera de la carne (pudredumbre → gangrena → lepra) más los dos de siempre.
+const POWERS = new Set(["strength", "pudredumbre", "gangrena", "lepra", "thorns", "regen"]);
 const RARITIES = new Set(["starter", "common", "rare", "legendary"]);
 const FAMILIES = new Set(["fauces", "caparazon", "glandulas", "membranas", "ninguna"]);
-const STATS = new Set(["damage_bonus", "block_bonus", "venom_bonus", "block_on_turn_start", "heal_on_turn_start", "max_hp_bonus"]);
+const STATS = new Set(["damage_bonus", "block_bonus", "pudredumbre_bonus", "block_on_turn_start", "heal_on_turn_start", "max_hp_bonus"]);
 const KEYWORDS = new Set(["colmillos", "colmillos_por_nivel", "espinas_1", "espinas_por_nivel", "digestion", "digestion_por_nivel", "planeo", "planeo_por_nivel"]);
 const MOVES = new Set(["attack", "block", "apply_power", "heal"]);
 
@@ -82,7 +84,7 @@ for (const c of cards) {
   if (c.rarity === "common" && c.type === "attack") {
     const dmg =
       c.effects.filter((e) => e.op === "damage").reduce((s, e) => s + e.amount, 0) +
-      c.effects.filter((e) => e.op === "apply_power" && e.power === "venom").reduce((s, e) => s + e.stacks, 0);
+      c.effects.filter((e) => e.op === "apply_power" && e.power === "pudredumbre").reduce((s, e) => s + e.stacks, 0);
     const perEnergy = dmg / Math.max(1, c.cost);
     if (perEnergy < 5 || perEnergy > 7) err(`${ctx}: ${perEnergy} daño/energía fuera de banda 5-7`);
   }
@@ -155,10 +157,37 @@ for (const p of fusionRules.incompatible ?? []) {
   seenPairs.add(key);
 }
 
+// ---- la escalera (data/rungs.json) ----
+// La clave es <brazo>/<rango>+<rango>/<familia> y se construye en src/core/rung.gd.
+// Un typo aquí no rompe nada en rojo: simplemente esa carta no sale nunca y la
+// fusión cae al respaldo, que es el fallo más difícil de ver de todos.
+const ARMS = new Set(["ascenso", "aberracion", "vestigio"]);
+const RUNG_NUM = /^-?\d+(\.\d+)?$/;
+let rungCount = 0;
+for (const [key, card] of Object.entries(rungs)) {
+  if (key === "_doc") continue;
+  const ctx = `rungs ${key}`;
+  rungCount++;
+  const parts = key.split("/");
+  if (parts.length !== 3) { err(`${ctx}: la clave necesita <brazo>/<rango>+<rango>/<familia>`); continue; }
+  const [arm, pair, fam] = parts;
+  if (!ARMS.has(arm)) err(`${ctx}: brazo "${arm}"`);
+  const tiers = pair.split("+");
+  if (tiers.length !== 2 || !tiers.every((t) => RUNG_NUM.test(t)))
+    err(`${ctx}: par de rangos "${pair}" (se espera algo como 1+2 o 2+2.5)`);
+  if (!FAMILIES.has(fam) || fam === "ninguna") err(`${ctx}: familia "${fam}"`);
+  if (typeof card.name !== "string" || !card.name) err(`${ctx}: sin nombre`);
+  if (!["attack", "skill"].includes(card.type)) err(`${ctx}: type "${card.type}"`);
+  if (typeof card.cost !== "number" || card.cost < 0 || card.cost > 3)
+    err(`${ctx}: coste ${card.cost} fuera de banda 0-3`);
+  if (!Array.isArray(card.effects) || card.effects.length === 0) err(`${ctx}: sin efectos`);
+  else checkEffects(card.effects, ctx);
+}
+
 // ---- resumen ----
 if (errors.length) {
   console.error(`ROJO: ${errors.length} errores de datos:`);
   for (const e of errors) console.error("  - " + e);
   process.exit(1);
 }
-console.log(`VERDE: ${cards.length} cartas, ${parts.length} partes, ${enemies.length} enemigos, ${Object.values(encounters).flat().length} nodos — datos válidos y en banda.`);
+console.log(`VERDE: ${cards.length} cartas, ${rungCount} peldaños, ${parts.length} partes, ${enemies.length} enemigos, ${Object.values(encounters).flat().length} nodos — datos válidos y en banda.`);

@@ -117,7 +117,7 @@ func _damage(p: Dictionary, is_hit: bool) -> void:
 		return
 	# "Peso" del golpe 0..1: manda en partículas, sonido, shake y destello.
 	var weight := clampf(float(amount) / 18.0, 0.15, 1.0)
-	var color := SymTheme.DMG_RED if is_hit else SymTheme.VENOM_GREEN
+	var color := SymTheme.DMG_RED if is_hit else SymTheme.PUDRE_GREEN
 	if view != null:
 		var at := view.hit_point()
 		view.react_hit()
@@ -129,7 +129,7 @@ func _damage(p: Dictionary, is_hit: bool) -> void:
 	# inequívoca de a quién le ha pasado.
 	var on_player := view != null and view.kind == "player"
 	if not is_hit:
-		Sfx.play("venom")
+		Sfx.play("pudredumbre")
 	elif weight > 0.85:
 		Sfx.play("crit")
 		Vfx.screen_flash(_layer, color, 0.22, 0.25)
@@ -165,7 +165,7 @@ func _heal(p: Dictionary) -> void:
 	var view := _actor(p.get("target"))
 	var amount := int(p.get("amount", 0))
 	if view != null and amount > 0:
-		Vfx.ring(_layer, view.hit_point(), SymTheme.VENOM_GREEN, 140.0, 0.45)
+		Vfx.ring(_layer, view.hit_point(), SymTheme.PUDRE_GREEN, 140.0, 0.45)
 		DamageNumber.spawn(_layer, view.hit_point(), amount, "heal")
 	Sfx.play("heal")
 
@@ -177,7 +177,7 @@ func _power(p: Dictionary) -> void:
 		var at := view.hit_point() - Vector2(0.0, 40.0)
 		Vfx.impact(_layer, at, SymTheme.power_color(id), 0.3)
 		DamageNumber.spawn(_layer, at, int(p.get("stacks", 0)), "power")
-	Sfx.play("venom")
+	Sfx.play("pudredumbre")
 
 
 func _died(p: Dictionary) -> void:
@@ -197,7 +197,7 @@ func _symbiosis() -> void:
 	_chain += 1
 	Sfx.play("symbiosis", pow(TweenKit.SEMITONE, float(_chain)), 2.0)
 	var center := _layer.size / 2.0
-	Vfx.milestone(_layer, center, SymTheme.VENOM_GREEN)
+	Vfx.milestone(_layer, center, SymTheme.PUDRE_GREEN)
 	if _shake != null:
 		_shake.add_trauma(0.25 + 0.06 * float(_chain))
 

@@ -68,15 +68,15 @@ func test_espinas_keyword_gives_thorns_at_setup() -> void:
 	assert_eq(e.enemies[0].hp, hp_larva - 1, "el atacante recibe el contraataque")
 
 
-func test_venom_bonus_from_digestion() -> void:
+func test_pudredumbre_bonus_from_digestion() -> void:
 	var db := Db.load_all()
 	var c := Creature.create_creature(db, "criatura", 60)
 	c.add_part(PartInstance.create("part_glandula_acida", 5))  # digestion_por_nivel
-	assert_eq(c.stat_bonus("venom_bonus"), 5 + 5, "5 pasivo + 5 exponencial")
+	assert_eq(c.stat_bonus("pudredumbre_bonus"), 5 + 5, "5 pasivo + 5 exponencial")
 	var e := CombatEngine.new()
 	var deck: Array = []
 	for i in 8:
 		deck.append(CardInstance.create("card_esporas", i + 1))
 	e.start(db, RngService.create(3), c, deck, ["enemy_colmena_alfa"])
 	e.play_card(e.cards.hand[0], e.enemies[0])
-	assert_eq(e.enemies[0].power_stacks("venom"), 3 + 10, "esporas 3 + digestión 10")
+	assert_eq(e.enemies[0].power_stacks("pudredumbre"), 3 + 10, "esporas 3 + digestión 10")

@@ -49,16 +49,21 @@ const CURSE_TEXT := {
 }
 
 
-static func tier_of(ci: CardInstance, db: Db) -> int:
-	if ci.tier_override != 0:
+static func tier_of(ci: CardInstance, db: Db) -> float:
+	if not is_zero_approx(ci.tier_override):
 		return ci.tier_override
 	if ci.is_hybrid():
-		return 2
-	return db.card(ci.template_id).tier
+		return 2.0
+	return float(db.card(ci.template_id).tier)
 
 
 ## Qué saldría de amalgamar `principal` con `secundaria`, SIN crearlo. La UI
 ## pinta esto antes de que el jugador confirme.
+##
+## LOS TRES BRAZOS ESTÁN SIEMPRE. Antes el tenedor solo se abría si te pasabas de
+## rango: fusionar dentro de tu rango era un botón con una sola salida, y eso no es
+## una decisión. Ahora subir limpio, subir corrupto o quedarse con las sobras se
+## elige SIEMPRE, y a qué altura cae cada brazo lo dice la escalera (`rung.gd`).
 static func preview(principal: CardInstance, secundaria: CardInstance, db: Db) -> Dictionary:
 	if principal == secundaria:
 		return {"ok": false, "reason": "misma_instancia", "modes": []}
@@ -66,28 +71,29 @@ static func preview(principal: CardInstance, secundaria: CardInstance, db: Db) -
 		return {"ok": false, "reason": "carta_spec", "modes": []}
 	var tp := tier_of(principal, db)
 	var ts := tier_of(secundaria, db)
-	var gap := ts - tp
-	if gap <= 0:
-		return {
-			"ok": true, "reason": "", "gap": gap, "tier": tp + 1,
-			"modes": [MODE_ASCENSO],
-			"recipe": Fusion.recipe_for(principal, secundaria, db),
-		}
-	# El principal es de rango inferior: se abre el otro brazo del tenedor.
+	var rungs := {
+		MODE_ASCENSO: Rung.ascenso(tp, ts),
+		MODE_ABERRACION: Rung.aberracion(tp, ts),
+		MODE_VESTIGIO: Rung.vestigio(tp, ts),
+	}
 	return {
-		"ok": true, "reason": "", "gap": gap,
-		"tier": -gap,                      # la aberración nace corrupta
-		"modes": [MODE_ABERRACION, MODE_VESTIGIO],
-		"curses": _curses_for(gap),
-		"recipe": "",
+		"ok": true, "reason": "",
+		"tiers": [tp, ts],                 # los rangos que ENTRAN: la clave los usa ordenados
+		"gap": ts - tp,
+		"tier": rungs[MODE_ASCENSO],       # el peldaño del brazo limpio
+		"rungs": rungs,
+		"modes": [MODE_ASCENSO, MODE_ABERRACION, MODE_VESTIGIO],
+		"curses": _curses_for(rungs[MODE_ABERRACION]),
+		"recipe": Fusion.recipe_for(principal, secundaria, db),
 	}
 
 
-## Cuantas más veces te pasas de rango, más cara la factura.
-static func _curses_for(gap: int) -> Array:
-	var n := clampi(gap, 1, CURSES.size())
+## La factura del brazo negro, y la marca la ALTURA del peldaño al que caes, no la
+## distancia entre los padres: bajar a −4 cuesta lo mismo hayas llegado como hayas
+## llegado.
+static func _curses_for(rung: float) -> Array:
 	var out: Array = []
-	for i in n:
+	for i in Rung.curse_count(rung):
 		out.append(CURSES[i])
 	return out
 
@@ -120,20 +126,53 @@ static func art_key(arm: String, key: String) -> String:
 	return "fusion/%s_%s" % [arm, key.replace(">", "_")]
 
 
+## Lo mismo para un peldaño: la clave ya trae el brazo dentro, y hay que limpiarle
+## la barra, el más y el punto decimal para que sea un nombre de fichero.
+static func rung_art_key(key: String) -> String:
+	return "fusion/" + key.replace("/", "_").replace("+", "_").replace(".", "-")
+
+
+## LA CADENA DE MANDO de qué carta sale. De más específico a más genérico:
+##
+##   1. PELDAÑO con familia   `ascenso/1+2/fauces`      lo que se escribe a mano
+##   2. PELDAÑO a secas       `ascenso/1+2`             ese peldaño, sin sabor
+##   3. PAR DE FAMILIAS       `fauces>glandulas`        la tabla vieja, como red
+##   4. `{}`                  → el llamador cae a `_merge`
+##
+## Nunca se salta un escalón: si el peldaño existe manda el peldaño, y la tabla de
+## familias solo contesta donde la escalera todavía no está escrita.
+static func _pick(db: Db, arm: String, pv: Dictionary, a: CardInstance,
+		b: CardInstance) -> Dictionary:
+	var tiers: Array = pv.get("tiers", [1.0, 1.0])
+	var fam := _family_of(a, db)
+	var por_peldano := db.rung(arm, tiers[0], tiers[1], fam)
+	if not por_peldano.is_empty():
+		var k := Rung.key(arm, tiers[0], tiers[1], fam)
+		if db.rungs.get(k, {}).is_empty():
+			k = Rung.rung_key(arm, tiers[0], tiers[1])
+		por_peldano["_art"] = rung_art_key(k)
+		return por_peldano
+	var fkey := family_key(a, b, db) if arm != MODE_VESTIGIO else fam
+	var arch := db.archetype(arm, fkey)
+	if not arch.is_empty():
+		arch["_art"] = art_key(arm, fkey)
+	return arch
+
+
 static func _family_of(ci: CardInstance, db: Db) -> String:
 	var fams := ci.effective_families(db)
 	return String(fams[0]) if not fams.is_empty() else "ninguna"
 
 
 ## Vuelca una carta autorada del JSON sobre la instancia nacida.
-static func _apply_archetype(h: CardInstance, arch: Dictionary, tier: int,
+static func _apply_archetype(h: CardInstance, arch: Dictionary, tier: float,
 		art_key: String = "") -> void:
 	h.fusion_name = String(arch["name"])
 	h.fusion_type = String(arch["type"])
 	h.fusion_cost = int(arch["cost"])
 	h.fusion_effects = (arch["effects"] as Array).duplicate(true)
 	h.fusion_text = String(arch["text"])
-	h.fusion_art = art_key
+	h.fusion_art = String(arch.get("_art", art_key))
 	h.tier_override = tier
 
 
@@ -146,13 +185,12 @@ static func _ascenso(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 		named.seals = Seals.inherit(a, b)
 		return named
 	var h := Fusion.fuse(a, b, db, p_uid)
-	# Y si no, manda el arquetipo del par de familias. La identidad la pone el
-	# PRINCIPAL, así que A+B y B+A son entradas distintas del JSON y por tanto
-	# cartas distintas: la dirección no es un multiplicador, es otra carta.
-	var key := family_key(a, b, db)
-	var arch := db.archetype("ascenso", key)
+	# Y si no, manda la escalera. La identidad la pone el PRINCIPAL, así que 1+2 y
+	# 2+1 son entradas distintas de la tabla y por tanto cartas distintas: la
+	# dirección no es un multiplicador, es otra carta.
+	var arch := _pick(db, MODE_ASCENSO, pv, a, b)
 	if not arch.is_empty():
-		_apply_archetype(h, arch, int(pv["tier"]), art_key("ascenso", key))
+		_apply_archetype(h, arch, float(pv["tier"]))
 		return h
 	# Sin arquetipo escrito se cae a la fusión de importes. El principal llega
 	# ENTERO; lo absorbido llega mermado. Donde coinciden, se suman y encima
@@ -164,30 +202,29 @@ static func _ascenso(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 	h.fusion_text = _describe(h.fusion_effects, db)
 	h.fusion_type = a.effective_type(db)          # la identidad es del principal
 	h.fusion_cost = maxi(a.effective_cost(db), b.effective_cost(db))
-	h.tier_override = int(pv["tier"])
+	h.tier_override = float(pv["tier"])
 	return h
 
 
 static func _aberracion(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 		pv: Dictionary) -> CardInstance:
 	var h := Fusion.fuse(a, b, db, p_uid)
-	# Absorbes por encima de tu rango: la carta autorada del brazo negro te da más
-	# de lo que puedes contener, y la factura la pone la DIFERENCIA de rangos.
-	var key := family_key(a, b, db)
-	var arch := db.archetype("aberracion", key)
+	# El brazo negro te da más de lo que puedes contener, y la factura la pone la
+	# ALTURA del peldaño al que caes.
+	var rung: float = (pv["rungs"] as Dictionary)[MODE_ABERRACION]
+	var arch := _pick(db, MODE_ABERRACION, pv, a, b)
 	if not arch.is_empty():
-		_apply_archetype(h, arch, int(pv["tier"]), art_key("aberracion", key))
+		_apply_archetype(h, arch, rung)
 	else:
-		# Red: lo que entra viene AMPLIFICADO por lo que te has pasado, y esa misma
-		# diferencia es la que te cobra la maldición.
-		var gap := int(pv["gap"])
+		# Red: lo que entra viene AMPLIFICADO por lo hondo que hayas bajado, y esa
+		# misma hondura es la que te cobra la maldición.
 		h.fusion_effects = _merge(a.effective_effects(db), b.effective_effects(db),
-			1.0, 1.0 + float(gap), 1.35)
+			1.0, absf(rung) - 1.0, 1.35)
 		h.fusion_name = "Aberración: " + a.display_name(db)
 		h.fusion_type = a.effective_type(db)
 		h.fusion_cost = maxi(1, a.effective_cost(db))
 		h.fusion_text = _describe(h.fusion_effects, db)
-		h.tier_override = int(pv["tier"])
+		h.tier_override = rung
 	h.curses = (pv["curses"] as Array).duplicate()
 	var costes: Array = []
 	for c in h.curses:
@@ -201,10 +238,9 @@ static func _vestigio(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 	var h := Fusion.fuse(a, b, db, p_uid)
 	# Lo que queda cuando no puedes contener nada: un rastro del PRINCIPAL y ya.
 	# Por eso el vestigio va por familia suelta — no recuerda al otro.
-	var fam := _family_of(a, db)
-	var arch := db.archetype("vestigio", fam)
+	var arch := _pick(db, MODE_VESTIGIO, _pv, a, b)
 	if not arch.is_empty():
-		_apply_archetype(h, arch, 1, art_key("vestigio", fam))
+		_apply_archetype(h, arch, Rung.VESTIGIO_RUNG)
 		return h
 	# Red: limpio pero pobre, de lo que absorbes solo queda un rastro.
 	h.fusion_effects = _merge(a.effective_effects(db), b.effective_effects(db),
@@ -212,7 +248,7 @@ static func _vestigio(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
 	h.fusion_name = "Vestigio: " + a.display_name(db)
 	h.fusion_type = a.effective_type(db)
 	h.fusion_cost = maxi(1, a.effective_cost(db))
-	h.tier_override = 1
+	h.tier_override = Rung.VESTIGIO_RUNG
 	h.fusion_text = _describe(h.fusion_effects, db) + "
 Sin maldición."
 	return h

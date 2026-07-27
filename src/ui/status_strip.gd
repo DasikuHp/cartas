@@ -1,7 +1,7 @@
 class_name StatusStrip
 extends HBoxContainer
 ## Tira de estados: un icono con contador por poder activo. Sustituye a la
-## concatenación de texto crudo ("venom 2  strength 1  ") que se leía como una
+## concatenación de texto crudo ("pudredumbre 2  strength 1  ") que se leía como una
 ## variable de depuración.
 ##
 ## Reconciliación por id: los iconos que siguen activos no se destruyen, sólo

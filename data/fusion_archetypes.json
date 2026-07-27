@@ -58,7 +58,7 @@
       "name": "Colmillo Séptico",
       "type": "attack",
       "cost": 2,
-      "text": "Inflige 10 de daño y aplica 5 de Veneno.",
+      "text": "Inflige 10 de daño y aplica 5 de Pudredumbre.",
       "effects": [
         {
           "op": "damage",
@@ -67,7 +67,7 @@
         },
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 5,
           "target": "enemy"
         }
@@ -171,11 +171,11 @@
       "name": "Óleo Negro",
       "type": "attack",
       "cost": 2,
-      "text": "Aplica 6 de Veneno e inflige 6 de daño.",
+      "text": "Aplica 6 de Pudredumbre e inflige 6 de daño.",
       "effects": [
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 6,
           "target": "enemy"
         },
@@ -206,17 +206,17 @@
       "name": "Miasma Espesa",
       "type": "attack",
       "cost": 2,
-      "text": "Aplica 5 de Veneno dos veces y cura 4.",
+      "text": "Aplica 5 de Pudredumbre dos veces y cura 4.",
       "effects": [
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 5,
           "target": "enemy"
         },
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 5,
           "target": "enemy"
         },
@@ -285,7 +285,7 @@
       "name": "Diezmo Podrido",
       "type": "skill",
       "cost": 1,
-      "text": "Roba 2 cartas, aplica 4 de Veneno y cura 3.",
+      "text": "Roba 2 cartas, aplica 4 de Pudredumbre y cura 3.",
       "effects": [
         {
           "op": "draw",
@@ -293,7 +293,7 @@
         },
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 4,
           "target": "enemy"
         },
@@ -379,7 +379,7 @@
       "name": "Gangrena",
       "type": "attack",
       "cost": 2,
-      "text": "Inflige 14 de daño a TODOS y aplica 9 de Veneno.",
+      "text": "Inflige 14 de daño a TODOS y aplica 9 de Pudredumbre.",
       "effects": [
         {
           "op": "damage",
@@ -388,7 +388,7 @@
         },
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 9,
           "target": "enemy"
         }
@@ -504,11 +504,11 @@
       "name": "Lepra Abierta",
       "type": "attack",
       "cost": 2,
-      "text": "Aplica 12 de Veneno, inflige 11 de daño y cura 6.",
+      "text": "Aplica 12 de Pudredumbre, inflige 11 de daño y cura 6.",
       "effects": [
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 12,
           "target": "enemy"
         },
@@ -549,17 +549,17 @@
       "name": "Peste Mayor",
       "type": "attack",
       "cost": 2,
-      "text": "Aplica 8 de Veneno a TODOS dos veces y cura 8.",
+      "text": "Aplica 8 de Pudredumbre a TODOS dos veces y cura 8.",
       "effects": [
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 8,
           "target": "all_enemies"
         },
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 8,
           "target": "all_enemies"
         },
@@ -638,7 +638,7 @@
       "name": "Procesión Sin Fin",
       "type": "skill",
       "cost": 1,
-      "text": "Roba 3 cartas, aplica 8 de Veneno, cura 6 y gana 1 de energía.",
+      "text": "Roba 3 cartas, aplica 8 de Pudredumbre, cura 6 y gana 1 de energía.",
       "effects": [
         {
           "op": "draw",
@@ -646,7 +646,7 @@
         },
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 8,
           "target": "enemy"
         },
@@ -710,11 +710,11 @@
       "name": "Gota",
       "type": "skill",
       "cost": 1,
-      "text": "Aplica 2 de Veneno y cura 2. Sin maldición.",
+      "text": "Aplica 2 de Pudredumbre y cura 2. Sin maldición.",
       "effects": [
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 2,
           "target": "enemy"
         },

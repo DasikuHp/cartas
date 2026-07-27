@@ -455,7 +455,7 @@ func _play(cv: CardView, target) -> void:
 	var detached := _hand.detach(uid)
 	if detached != null:
 		detached.animate_play(PLAY_CENTER, DISCARD_POINT)
-		Vfx.trail(_fx, PLAY_CENTER, SymTheme.VENOM_GREEN)
+		Vfx.trail(_fx, PLAY_CENTER, SymTheme.PUDRE_GREEN)
 	_hand.sync(engine.cards.hand)
 	_hand.refresh_playable(engine.player.energy)
 	_set_energy(engine.player.energy)

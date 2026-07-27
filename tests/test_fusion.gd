@@ -145,7 +145,7 @@ func test_hybrid_survives_save_roundtrip_and_plays() -> void:
 	var enemy_hp: int = e.enemies[0].hp
 	assert_true(e.play_card(e.cards.hand[0], e.enemies[0]), "la híbrida cargada se juega")
 	assert_eq(e.enemies[0].hp, enemy_hp - 9, "6 del zarpazo + 3 de esporas")
-	assert_eq(e.enemies[0].power_stacks("venom"), 3, "y aplica el veneno heredado")
+	assert_eq(e.enemies[0].power_stacks("pudredumbre"), 3, "y aplica el veneno heredado")
 
 
 func _win_against(db: Db, enemy_id: String) -> Dictionary:

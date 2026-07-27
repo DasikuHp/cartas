@@ -38,7 +38,7 @@ const ROUTE_FLAVOUR := {
 }
 
 const ROUTE_COLOR := {
-	RunState.ROUTE_STATS: SymTheme.VENOM_GREEN,
+	RunState.ROUTE_STATS: SymTheme.PUDRE_GREEN,
 	RunState.ROUTE_CARDS: SymTheme.ENERGY_YELLOW,
 	RunState.ROUTE_AMALGAM: SymTheme.FLESH_VIOLET,
 }

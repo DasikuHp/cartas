@@ -236,7 +236,7 @@ static func ambient_spores(parent: Node, area: Vector2, z: int = 90) -> GPUParti
 	mat.scale_max = 0.16
 	# Aparecen y se van suavemente: sin rampa de alfa parpadean al nacer.
 	var g := Gradient.new()
-	var v := SymTheme.VENOM_GREEN
+	var v := SymTheme.PUDRE_GREEN
 	var b := SymTheme.BILE_GREEN
 	g.set_color(0, Color(v.r, v.g, v.b, 0.0))
 	g.add_point(0.28, Color(v.r, v.g, v.b, 0.34))

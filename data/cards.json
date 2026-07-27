@@ -238,7 +238,7 @@
     "family": "glandulas",
     "cost": 1,
     "rarity": "common",
-    "text": "Inflige 3 de daño y aplica 3 de Veneno.",
+    "text": "Inflige 3 de daño y aplica 3 de Pudredumbre.",
     "effects": [
       {
         "op": "damage",
@@ -247,7 +247,7 @@
       },
       {
         "op": "apply_power",
-        "power": "venom",
+        "power": "pudredumbre",
         "stacks": 3,
         "target": "enemy"
       }
@@ -256,7 +256,7 @@
       "veneno"
     ],
     "upgrade": {
-      "text": "Inflige 4 de daño y aplica 4 de Veneno.",
+      "text": "Inflige 4 de daño y aplica 4 de Pudredumbre.",
       "effects": [
         {
           "op": "damage",
@@ -265,7 +265,7 @@
         },
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 4,
           "target": "enemy"
         }
@@ -280,11 +280,11 @@
     "family": "glandulas",
     "cost": 1,
     "rarity": "common",
-    "text": "Aplica 4 de Veneno a TODOS los enemigos.",
+    "text": "Aplica 4 de Pudredumbre a TODOS los enemigos.",
     "effects": [
       {
         "op": "apply_power",
-        "power": "venom",
+        "power": "pudredumbre",
         "stacks": 4,
         "target": "all_enemies"
       }
@@ -294,11 +294,11 @@
       "area"
     ],
     "upgrade": {
-      "text": "Aplica 6 de Veneno a TODOS los enemigos.",
+      "text": "Aplica 6 de Pudredumbre a TODOS los enemigos.",
       "effects": [
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 6,
           "target": "all_enemies"
         }
@@ -590,7 +590,7 @@
     "family": "glandulas",
     "cost": 1,
     "rarity": "common",
-    "text": "Inflige 3 de daño y aplica 2 de Veneno. Simbiosis — si tienes Socorro en la mano: roba 1 carta.",
+    "text": "Inflige 3 de daño y aplica 2 de Pudredumbre. Simbiosis — si tienes Socorro en la mano: roba 1 carta.",
     "effects": [
       {
         "op": "damage",
@@ -599,7 +599,7 @@
       },
       {
         "op": "apply_power",
-        "power": "venom",
+        "power": "pudredumbre",
         "stacks": 2,
         "target": "enemy"
       }
@@ -619,7 +619,7 @@
       "simbiosis"
     ],
     "upgrade": {
-      "text": "Inflige 4 de daño y aplica 3 de Veneno. Simbiosis — si tienes Secreción en la mano: roba 1 carta.",
+      "text": "Inflige 4 de daño y aplica 3 de Pudredumbre. Simbiosis — si tienes Secreción en la mano: roba 1 carta.",
       "effects": [
         {
           "op": "damage",
@@ -628,7 +628,7 @@
         },
         {
           "op": "apply_power",
-          "power": "venom",
+          "power": "pudredumbre",
           "stacks": 3,
           "target": "enemy"
         }
@@ -731,11 +731,11 @@
     "family": "glandulas",
     "cost": 2,
     "rarity": "legendary",
-    "text": "Aplica 6 de Veneno a TODOS los enemigos y roba 3 cartas. Consumir.",
+    "text": "Aplica 6 de Pudredumbre a TODOS los enemigos y roba 3 cartas. Consumir.",
     "effects": [
       {
         "op": "apply_power",
-        "power": "venom",
+        "power": "pudredumbre",
         "stacks": 6,
         "target": "all_enemies"
       },
@@ -792,7 +792,7 @@
     "family": "glandulas",
     "cost": 1,
     "rarity": "legendary",
-    "text": "Gana 5 de Regeneración y aplica 5 de Veneno. Consumir.",
+    "text": "Gana 5 de Regeneración y aplica 5 de Pudredumbre. Consumir.",
     "effects": [
       {
         "op": "apply_power",
@@ -802,7 +802,7 @@
       },
       {
         "op": "apply_power",
-        "power": "venom",
+        "power": "pudredumbre",
         "stacks": 5,
         "target": "enemy"
       },
@@ -856,11 +856,11 @@
     "cost": 1,
     "rarity": "legendary",
     "tier": 3,
-    "text": "Aplica 9 de Veneno a un enemigo y roba 1 carta. Consumir.",
+    "text": "Aplica 9 de Pudredumbre a un enemigo y roba 1 carta. Consumir.",
     "effects": [
       {
         "op": "apply_power",
-        "power": "venom",
+        "power": "pudredumbre",
         "stacks": 9,
         "target": "enemy"
       },
@@ -917,7 +917,7 @@
     "cost": 1,
     "rarity": "legendary",
     "tier": 3,
-    "text": "Inflige 8 de dano, aplica 4 de Veneno y gana 4 de Regeneracion. Consumir.",
+    "text": "Inflige 8 de dano, aplica 4 de Pudredumbre y gana 4 de Regeneracion. Consumir.",
     "effects": [
       {
         "op": "damage",
@@ -926,7 +926,7 @@
       },
       {
         "op": "apply_power",
-        "power": "venom",
+        "power": "pudredumbre",
         "stacks": 4,
         "target": "enemy"
       },

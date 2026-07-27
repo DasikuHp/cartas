@@ -52,7 +52,7 @@ func test_in_hand_by_card_id() -> void:
 	var e := _engine(_deck(["card_nectar_simbiotico", "card_secrecion", "card_zarpazo", "card_zarpazo", "card_caparazon"]))
 	e.play_card(_find(e, "card_nectar_simbiotico"), e.enemies[0])
 	assert_eq(e.cards.hand.size(), 5, "4 restantes + 1 robada por simbiosis")
-	assert_eq(e.enemies[0].power_stacks("venom"), 2, "el efecto base también resuelve")
+	assert_eq(e.enemies[0].power_stacks("pudredumbre"), 2, "el efecto base también resuelve")
 	# Sin Secreción en mano: no roba.
 	var e2 := _engine(_deck(["card_nectar_simbiotico", "card_zarpazo", "card_zarpazo", "card_caparazon", "card_caparazon"]))
 	e2.play_card(_find(e2, "card_nectar_simbiotico"), e2.enemies[0])

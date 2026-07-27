@@ -5,8 +5,8 @@ extends Label
 const KIND_COLOR := {
 	"damage": SymTheme.DMG_RED,
 	"block": SymTheme.BLOCK_BLUE,
-	"heal": SymTheme.VENOM_GREEN,
-	"poison": SymTheme.VENOM_GREEN,
+	"heal": SymTheme.PUDRE_GREEN,
+	"poison": SymTheme.PUDRE_GREEN,
 	"power": SymTheme.ENERGY_YELLOW,
 }
 

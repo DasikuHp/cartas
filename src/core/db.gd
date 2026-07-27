@@ -12,6 +12,11 @@ var fusion_recipes: Array = []  # pares concretos -> carta con id propio (tenedo
 ## Cartas autoradas por PAR ORDENADO DE FAMILIAS y brazo del tenedor. Es lo que
 ## cubre la baraja entera sin una sola fórmula de escalado (ver el _doc del JSON).
 var fusion_archetypes: Dictionary = {}
+## LA ESCALERA. Cartas autoradas por PELDAÑO, con clave plana `Rung.key()`:
+## `<brazo>/<rango_principal>+<rango_secundaria>/<familia_del_principal>`.
+## Manda sobre `fusion_archetypes`, que se queda como red para los peldaños que
+## todavía no tienen carta escrita. Ver `src/core/rung.gd`.
+var rungs: Dictionary = {}
 var _encounters: Array = []
 
 
@@ -35,8 +40,20 @@ static func load_all(base_path: String = "res://data") -> Db:
 	db.fusion_blocked = (fr.get("incompatible", []) as Array).duplicate(true)
 	db.fusion_recipes = (fr.get("recipes", []) as Array).duplicate(true)
 	db.fusion_archetypes = _read_json_dict(base_path + "/fusion_archetypes.json")
+	db.rungs = _read_json_dict(base_path + "/rungs.json")
 	db._check_refs()
 	return db
+
+
+## Carta autorada de un PELDAÑO. Se pregunta dos veces: primero por la familia
+## concreta del principal, y si ese peldaño existe pero aún no tiene carta para esa
+## familia, por el peldaño a secas. Devuelve {} si no hay ninguna de las dos — el
+## llamador cae entonces a `archetype()` y, en último término, a `_merge`.
+func rung(arm: String, tier_a: float, tier_b: float, family: String) -> Dictionary:
+	var exacta: Dictionary = rungs.get(Rung.key(arm, tier_a, tier_b, family), {})
+	if not exacta.is_empty():
+		return exacta.duplicate(true)
+	return (rungs.get(Rung.rung_key(arm, tier_a, tier_b), {}) as Dictionary).duplicate(true)
 
 
 ## Carta autorada para un brazo del tenedor. `key` es el par ORDENADO de familias

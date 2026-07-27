@@ -52,7 +52,7 @@ const POSES := {
 ## por TEMA —veneno, espinas, y lo que se genere después—, que es lo que el mazo
 ## usa para encadenar combos.
 const EFFECT_POSE := [
-	["venom", "drip"],
+	["pudredumbre", "drip"],
 	["heal", "offer"],
 	["energy", "fist"],
 ]
@@ -230,8 +230,8 @@ func react_to_card(db: Db, card: CardInstance) -> void:
 	for eff in effs:
 		var op := String(eff.get("op", ""))
 		ops[op] = true
-		if op == "apply_power" and String(eff.get("power", "")) == "venom":
-			ops["venom"] = true
+		if op == "apply_power" and String(eff.get("power", "")) == "pudredumbre":
+			ops["pudredumbre"] = true
 	# La ACTITUD la marca lo que la carta hace DE VERDAD al jugarla, no lo que
 	# haría si encadenase: el daño condicional no saca la peineta.
 	ops["damage"] = false

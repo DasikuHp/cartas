@@ -1,0 +1,279 @@
+{
+  "_doc": [
+    "LA ESCALERA. Cartas autoradas por PELDAÑO, con clave plana:",
+    "    <brazo>/<rango_principal>+<rango_secundaria>/<familia_del_principal>",
+    "",
+    "El PELDAÑO manda: decide qué carta sale. La familia solo elige CUÁL de las de",
+    "ese peldaño, o sea el sabor. Por eso son ~4 cartas por peldaño y no 16 pares de",
+    "familias: es lo único que escala cuando entren más mazos.",
+    "",
+    "LA DIRECCIÓN CAMBIA LA CARTA, y no por un multiplicador. 2+1 es el veterano",
+    "comiéndose al novato: sale limpio, barato y enfocado. 1+2 es el novato",
+    "tragándose algo que le viene grande: sale caro y deforme, con más efecto del que",
+    "le corresponde. Misma altura de peldaño, dos cartas que se juegan distinto.",
+    "",
+    "LA ESCALERA DE LA CARNE, que es el tema de este mazo y se lee sola:",
+    "    PUDREDUMBRE  la carne se pudre     te muerde cada turno, y va a menos",
+    "    GANGRENA     la carne muerta no vuelve   la Pudredumbre deja de menguar",
+    "    LEPRA        la lepra contagia     la Pudredumbre CRECE y salta a los demás",
+    "",
+    "Subir de peldaño NUNCA es el mismo efecto con más número: es el efecto de abajo",
+    "más una regla nueva que lo cambia. Ver src/core/rung.gd y src/core/powers.gd."
+  ],
+
+  "ascenso/1+1/fauces": {
+    "name": "Boca Podrida",
+    "type": "attack",
+    "cost": 1,
+    "text": "Inflige 9 de daño y aplica 3 de Pudredumbre.",
+    "effects": [
+      { "op": "damage", "amount": 9, "target": "enemy" },
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 3, "target": "enemy" }
+    ]
+  },
+  "ascenso/1+1/caparazon": {
+    "name": "Costra Viva",
+    "type": "skill",
+    "cost": 1,
+    "text": "Gana 9 de bloqueo y 2 de Espinas.",
+    "effects": [
+      { "op": "block", "amount": 9, "target": "self" },
+      { "op": "apply_power", "power": "thorns", "stacks": 2, "target": "self" }
+    ]
+  },
+  "ascenso/1+1/glandulas": {
+    "name": "Absceso",
+    "type": "skill",
+    "cost": 1,
+    "text": "Aplica 7 de Pudredumbre.",
+    "effects": [
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 7, "target": "enemy" }
+    ]
+  },
+  "ascenso/1+1/membranas": {
+    "name": "Doble Sudario",
+    "type": "skill",
+    "cost": 1,
+    "text": "Roba 2 cartas y gana 5 de bloqueo.",
+    "effects": [
+      { "op": "draw", "amount": 2 },
+      { "op": "block", "amount": 5, "target": "self" }
+    ]
+  },
+
+  "ascenso/2+1/fauces": {
+    "name": "Mandíbula Séptica",
+    "type": "attack",
+    "cost": 1,
+    "text": "Inflige 12 de daño y aplica 4 de Pudredumbre.",
+    "effects": [
+      { "op": "damage", "amount": 12, "target": "enemy" },
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 4, "target": "enemy" }
+    ]
+  },
+  "ascenso/2+1/caparazon": {
+    "name": "Placa Endurecida",
+    "type": "skill",
+    "cost": 1,
+    "text": "Gana 13 de bloqueo y 3 de Espinas.",
+    "effects": [
+      { "op": "block", "amount": 13, "target": "self" },
+      { "op": "apply_power", "power": "thorns", "stacks": 3, "target": "self" }
+    ]
+  },
+  "ascenso/2+1/glandulas": {
+    "name": "Fístula",
+    "type": "skill",
+    "cost": 1,
+    "text": "Aplica 5 de Pudredumbre y 1 de Gangrena: la Pudredumbre deja de menguar.",
+    "effects": [
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 5, "target": "enemy" },
+      { "op": "apply_power", "power": "gangrena", "stacks": 1, "target": "enemy" }
+    ]
+  },
+  "ascenso/2+1/membranas": {
+    "name": "Fiebre Doble",
+    "type": "skill",
+    "cost": 1,
+    "text": "Roba 3 cartas y gana 1 de energía.",
+    "effects": [
+      { "op": "draw", "amount": 3 },
+      { "op": "energy", "amount": 1 }
+    ]
+  },
+
+  "ascenso/1+2/fauces": {
+    "name": "Bocado Que No Cabe",
+    "type": "attack",
+    "cost": 2,
+    "text": "Inflige 8 de daño dos veces y aplica 5 de Pudredumbre.",
+    "effects": [
+      { "op": "damage", "amount": 8, "target": "enemy" },
+      { "op": "damage", "amount": 8, "target": "enemy" },
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 5, "target": "enemy" }
+    ]
+  },
+  "ascenso/1+2/caparazon": {
+    "name": "Coraza Mal Puesta",
+    "type": "skill",
+    "cost": 2,
+    "text": "Gana 18 de bloqueo y 4 de Espinas.",
+    "effects": [
+      { "op": "block", "amount": 18, "target": "self" },
+      { "op": "apply_power", "power": "thorns", "stacks": 4, "target": "self" }
+    ]
+  },
+  "ascenso/1+2/glandulas": {
+    "name": "Glándula Reventada",
+    "type": "skill",
+    "cost": 2,
+    "text": "Aplica 6 de Pudredumbre a TODOS los enemigos y 1 de Gangrena.",
+    "effects": [
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 6, "target": "all_enemies" },
+      { "op": "apply_power", "power": "gangrena", "stacks": 1, "target": "enemy" }
+    ]
+  },
+  "ascenso/1+2/membranas": {
+    "name": "Ahogo",
+    "type": "skill",
+    "cost": 2,
+    "text": "Roba 4 cartas y gana 8 de bloqueo.",
+    "effects": [
+      { "op": "draw", "amount": 4 },
+      { "op": "block", "amount": 8, "target": "self" }
+    ]
+  },
+
+  "ascenso/2+2/fauces": {
+    "name": "El Hambre",
+    "type": "attack",
+    "cost": 2,
+    "text": "Inflige 11 de daño dos veces, aplica 4 de Pudredumbre y 1 de Gangrena.",
+    "effects": [
+      { "op": "damage", "amount": 11, "target": "enemy" },
+      { "op": "damage", "amount": 11, "target": "enemy" },
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 4, "target": "enemy" },
+      { "op": "apply_power", "power": "gangrena", "stacks": 1, "target": "enemy" }
+    ]
+  },
+  "ascenso/2+2/caparazon": {
+    "name": "Sepulcro",
+    "type": "skill",
+    "cost": 2,
+    "text": "Gana 22 de bloqueo y 6 de Espinas.",
+    "effects": [
+      { "op": "block", "amount": 22, "target": "self" },
+      { "op": "apply_power", "power": "thorns", "stacks": 6, "target": "self" }
+    ]
+  },
+  "ascenso/2+2/glandulas": {
+    "name": "LA LEPRA",
+    "type": "skill",
+    "cost": 2,
+    "text": "Aplica 5 de Pudredumbre a TODOS y 1 de Lepra: la Pudredumbre crece cada turno y salta a todo lo que siga vivo, tú incluido. Consumir.",
+    "effects": [
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 5, "target": "all_enemies" },
+      { "op": "apply_power", "power": "lepra", "stacks": 1, "target": "enemy" },
+      { "op": "exhaust_self" }
+    ]
+  },
+  "ascenso/2+2/membranas": {
+    "name": "Estertor",
+    "type": "skill",
+    "cost": 1,
+    "text": "Roba 4 cartas y gana 1 de energía.",
+    "effects": [
+      { "op": "draw", "amount": 4 },
+      { "op": "energy", "amount": 1 }
+    ]
+  },
+
+  "aberracion/1+1/fauces": {
+    "name": "Boca Sin Labios",
+    "type": "attack",
+    "cost": 1,
+    "text": "Inflige 15 de daño y aplica 5 de Pudredumbre.",
+    "effects": [
+      { "op": "damage", "amount": 15, "target": "enemy" },
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 5, "target": "enemy" }
+    ]
+  },
+  "aberracion/1+1/caparazon": {
+    "name": "Costra Que Muerde",
+    "type": "skill",
+    "cost": 1,
+    "text": "Gana 14 de bloqueo y 5 de Espinas.",
+    "effects": [
+      { "op": "block", "amount": 14, "target": "self" },
+      { "op": "apply_power", "power": "thorns", "stacks": 5, "target": "self" }
+    ]
+  },
+  "aberracion/1+1/glandulas": {
+    "name": "Supuración",
+    "type": "skill",
+    "cost": 1,
+    "text": "Aplica 8 de Pudredumbre y 1 de Gangrena: ya no menguará.",
+    "effects": [
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 8, "target": "enemy" },
+      { "op": "apply_power", "power": "gangrena", "stacks": 1, "target": "enemy" }
+    ]
+  },
+  "aberracion/1+1/membranas": {
+    "name": "Boqueada",
+    "type": "skill",
+    "cost": 0,
+    "text": "Roba 3 cartas y gana 1 de energía. Consumir.",
+    "effects": [
+      { "op": "draw", "amount": 3 },
+      { "op": "energy", "amount": 1 },
+      { "op": "exhaust_self" }
+    ]
+  },
+
+  "aberracion/2+2/fauces": {
+    "name": "Las Fauces Abiertas",
+    "type": "attack",
+    "cost": 2,
+    "text": "Inflige 13 de daño dos veces, aplica 6 de Pudredumbre y 1 de Lepra. Consumir.",
+    "effects": [
+      { "op": "damage", "amount": 13, "target": "enemy" },
+      { "op": "damage", "amount": 13, "target": "enemy" },
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 6, "target": "enemy" },
+      { "op": "apply_power", "power": "lepra", "stacks": 1, "target": "enemy" },
+      { "op": "exhaust_self" }
+    ]
+  },
+  "aberracion/2+2/caparazon": {
+    "name": "El Osario",
+    "type": "skill",
+    "cost": 2,
+    "text": "Gana 26 de bloqueo y 8 de Espinas. Consumir.",
+    "effects": [
+      { "op": "block", "amount": 26, "target": "self" },
+      { "op": "apply_power", "power": "thorns", "stacks": 8, "target": "self" },
+      { "op": "exhaust_self" }
+    ]
+  },
+  "aberracion/2+2/glandulas": {
+    "name": "EL LAZARETO",
+    "type": "skill",
+    "cost": 2,
+    "text": "Aplica 7 de Pudredumbre a TODOS y 1 de Lepra a TODOS. Nadie sale de aquí limpio. Consumir.",
+    "effects": [
+      { "op": "apply_power", "power": "pudredumbre", "stacks": 7, "target": "all_enemies" },
+      { "op": "apply_power", "power": "lepra", "stacks": 1, "target": "all_enemies" },
+      { "op": "exhaust_self" }
+    ]
+  },
+  "aberracion/2+2/membranas": {
+    "name": "El Último Aliento",
+    "type": "skill",
+    "cost": 1,
+    "text": "Roba 5 cartas y gana 2 de energía. Consumir.",
+    "effects": [
+      { "op": "draw", "amount": 5 },
+      { "op": "energy", "amount": 2 },
+      { "op": "exhaust_self" }
+    ]
+  }
+}

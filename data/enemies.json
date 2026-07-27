@@ -18,7 +18,7 @@
       },
       {
         "move": "apply_power",
-        "power": "venom",
+        "power": "pudredumbre",
         "stacks": 2,
         "target": "player",
         "icon": "poison"
@@ -106,7 +106,7 @@
     "intents": [
       {
         "move": "apply_power",
-        "power": "venom",
+        "power": "pudredumbre",
         "stacks": 3,
         "target": "player",
         "icon": "poison"

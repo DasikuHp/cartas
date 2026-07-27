@@ -19,7 +19,7 @@ func _run() -> void:
 	await process_frame
 
 	Vfx.impact(host, Vector2(480, 300), SymTheme.DMG_RED, 1.0)
-	Vfx.splatter(host, Vector2(480, 300), SymTheme.VENOM_GREEN, 1.0)
+	Vfx.splatter(host, Vector2(480, 300), SymTheme.PUDRE_GREEN, 1.0)
 	var kids := 0
 	for c in host.get_children():
 		if c is GPUParticles2D:

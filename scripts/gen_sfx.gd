@@ -29,7 +29,7 @@ func _run() -> void:
 	# Defensa: quitina. Ruido de banda media, cortísimo, con cuerpo.
 	_save("block", _block())
 	# Orgánicos.
-	_save("venom", _bubbles(5, 620.0, 0.42))
+	_save("pudredumbre", _bubbles(5, 620.0, 0.42))
 	_save("heal", _chord([392.0, 523.25, 659.25], 0.7, 0.06))
 	_save("death", _death())
 	# Interfaz y cartas.
@@ -183,7 +183,7 @@ func _block() -> PackedFloat32Array:
 	return _normalize(_mix([[shell, 1.0], [thud, 0.5]]), 0.8)
 
 
-## Veneno: burbujas descendentes.
+## Pudredumbre: burbujas descendentes.
 func _bubbles(count: int, top: float, dur: float) -> PackedFloat32Array:
 	var out := _buf(dur)
 	for k in count:

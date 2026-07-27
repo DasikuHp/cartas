@@ -23,10 +23,10 @@ func test_no_reachable_hybrid_kills_boss_turn_one() -> void:
 	var db := Db.load_all()
 	var boss_hp := _boss_hp(db)
 	var dmg_bonus := _max_reachable_stat(db, "damage_bonus")
-	var venom_bonus := _max_reachable_stat(db, "venom_bonus")
+	var pudredumbre_bonus := _max_reachable_stat(db, "pudredumbre_bonus")
 	# Mejor daño de relleno por energía sobrante (knapsack sin límite de copias —
 	# cota superior a cualquier mano real):
-	var filler := _best_filler_damage(db, dmg_bonus, venom_bonus)
+	var filler := _best_filler_damage(db, dmg_bonus, pudredumbre_bonus)
 	var implemented: Array = []
 	for t in db.all_cards():
 		if t.implemented:
@@ -46,7 +46,7 @@ func test_no_reachable_hybrid_kills_boss_turn_one() -> void:
 			var cost: int = h.effective_cost(db)
 			if cost > 3:
 				continue  # injugable en el turno 1: el suelo se cumple trivialmente
-			var total: int = _card_damage(h.effective_effects(db), dmg_bonus, venom_bonus) + filler[3 - cost]
+			var total: int = _card_damage(h.effective_effects(db), dmg_bonus, pudredumbre_bonus) + filler[3 - cost]
 			assert_true(total < boss_hp,
 				"%s: %d de daño máximo turno 1 >= %d HP del jefe (fusión degenerada)" % [h.fusion_name, total, boss_hp])
 	assert_true(checked > 0, "hay pares fusionables que comprobar")
@@ -69,8 +69,8 @@ func test_no_reachable_archetype_kills_boss_turn_one() -> void:
 	var db := Db.load_all()
 	var boss_hp := _boss_hp(db)
 	var dmg_bonus := _max_reachable_stat(db, "damage_bonus")
-	var venom_bonus := _max_reachable_stat(db, "venom_bonus")
-	var filler := _best_filler_damage(db, dmg_bonus, venom_bonus)
+	var pudredumbre_bonus := _max_reachable_stat(db, "pudredumbre_bonus")
+	var filler := _best_filler_damage(db, dmg_bonus, pudredumbre_bonus)
 	var checked := 0
 	for arm in db.fusion_archetypes:
 		# El JSON trae también un `_doc` que es un array de texto: no es un brazo.
@@ -86,12 +86,42 @@ func test_no_reachable_archetype_kills_boss_turn_one() -> void:
 			if budget < 0:
 				continue  # injugable en el turno 1
 			checked += 1
-			var total: int = _card_damage(effects, dmg_bonus, venom_bonus) \
+			var total: int = _card_damage(effects, dmg_bonus, pudredumbre_bonus) \
 				+ filler[mini(budget, filler.size() - 1)]
 			assert_true(total < boss_hp,
 				"%s (%s %s): %d de daño máximo turno 1 >= %d HP del jefe" % [
 					arch.get("name", key), arm, key, total, boss_hp])
 	assert_true(checked > 0, "hay arquetipos que comprobar")
+
+
+## Y el mismo contrato para LA ESCALERA. Es el mismo error de antes, un piso más
+## arriba: `data/rungs.json` manda sobre `fusion_archetypes.json`, así que una carta
+## de peldaño degenerada pasaría por delante de todo lo que ya vigilábamos. Cada
+## peldaño nuevo que se escriba entra aquí solo, sin tocar el test.
+func test_no_reachable_rung_kills_boss_turn_one() -> void:
+	var db := Db.load_all()
+	var boss_hp := _boss_hp(db)
+	var dmg_bonus := _max_reachable_stat(db, "damage_bonus")
+	var pudre_bonus := _max_reachable_stat(db, "pudredumbre_bonus")
+	var filler := _best_filler_damage(db, dmg_bonus, pudre_bonus)
+	var checked := 0
+	for key in db.rungs:
+		# El JSON trae un `_doc` que es un array de texto: no es una carta.
+		if not (db.rungs[key] is Dictionary):
+			continue
+		var arch: Dictionary = db.rungs[key]
+		var effects: Array = arch.get("effects", [])
+		var cost: int = int(arch.get("cost", 0))
+		var budget: int = CombatEngine.BASE_ENERGY - cost + _card_energy(effects)
+		if budget < 0:
+			continue
+		checked += 1
+		var total: int = _card_damage(effects, dmg_bonus, pudre_bonus) \
+			+ filler[mini(budget, filler.size() - 1)]
+		assert_true(total < boss_hp,
+			"%s (%s): %d de daño máximo turno 1 >= %d HP del jefe" % [
+				arch.get("name", key), key, total, boss_hp])
+	assert_true(checked > 0, "hay peldaños que comprobar")
 
 
 ## Energía NETA que la carta devuelve al jugarla.
@@ -121,15 +151,15 @@ func _max_reachable_stat(db: Db, stat: String) -> int:
 
 
 ## Daño potencial turno-1 de una carta: golpes con bonus + veneno contado 1:1.
-func _card_damage(effects: Array, dmg_bonus: int, venom_bonus: int) -> int:
+func _card_damage(effects: Array, dmg_bonus: int, pudredumbre_bonus: int) -> int:
 	var total := 0
 	for eff in effects:
 		match eff.get("op", ""):
 			"damage":
 				total += int(eff["amount"]) + dmg_bonus
 			"apply_power":
-				if eff.get("power", "") == "venom":
-					total += int(eff["stacks"]) + venom_bonus
+				if eff.get("power", "") == "pudredumbre":
+					total += int(eff["stacks"]) + pudredumbre_bonus
 	return total
 
 
@@ -140,10 +170,10 @@ const ENERGY_CEIL := 8
 
 ## dp[e] = mejor daño con e de energía usando cartas implementadas sin límite de
 ## copias (unbounded knapsack — cota superior a cualquier mano real).
-func _best_filler_damage(db: Db, dmg_bonus: int, venom_bonus: int) -> Array:
+func _best_filler_damage(db: Db, dmg_bonus: int, pudredumbre_bonus: int) -> Array:
 	for t in db.all_cards():
 		# Una carta gratis con daño haría infinita la cota (infinitas copias):
-		if t.implemented and t.cost <= 0 and _card_damage(t.effects, dmg_bonus, venom_bonus) > 0:
+		if t.implemented and t.cost <= 0 and _card_damage(t.effects, dmg_bonus, pudredumbre_bonus) > 0:
 			fail_test("carta de coste 0 con daño: %s (rompe la cota del suelo)" % t.id)
 	var dp: Array = []
 	dp.resize(ENERGY_CEIL + 1)
@@ -152,6 +182,6 @@ func _best_filler_damage(db: Db, dmg_bonus: int, venom_bonus: int) -> Array:
 		for t in db.all_cards():
 			if not t.implemented or t.cost <= 0 or t.cost > e:
 				continue
-			var dmg := _card_damage(t.effects, dmg_bonus, venom_bonus)
+			var dmg := _card_damage(t.effects, dmg_bonus, pudredumbre_bonus)
 			dp[e] = maxi(dp[e], dp[e - t.cost] + dmg)
 	return dp
