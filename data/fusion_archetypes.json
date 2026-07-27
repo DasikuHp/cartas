@@ -160,7 +160,7 @@
       ]
     },
     "membranas>membranas": {
-      "name": "Tañido Doble",
+      "name": "Socorro Doble",
       "type": "skill", "cost": 1,
       "text": "Roba 3 cartas y gana 2 de energía.",
       "effects": [

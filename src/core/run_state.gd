@@ -21,7 +21,7 @@ const REST_HEAL: int = 20
 ##   4x Dentellada  (fauces)      el golpe seco, la columna del mazo
 ##   3x Vendas      (caparazón)   el bloqueo, y el otro lado de todo tenedor
 ##   1x Muñones     (fauces)      multigolpe: enseña que dos golpes != un golpe
-##   1x Tañido      (membranas)   robo: la campana del leproso
+##   1x Socorro     (membranas)   robo: la mano que pide ayuda
 ##   1x Miasma      (glándulas)   veneno: la cuarta familia, y el arranque de la
 ##                                vía podrida
 const STARTER: Array = [

@@ -61,7 +61,7 @@
   },
   {
     "id": "card_secrecion",
-    "name": "Tañido",
+    "name": "Socorro",
     "type": "skill",
     "family": "membranas",
     "cost": 1,
@@ -590,7 +590,7 @@
     "family": "glandulas",
     "cost": 1,
     "rarity": "common",
-    "text": "Inflige 3 de daño y aplica 2 de Veneno. Simbiosis — si tienes Tañido en la mano: roba 1 carta.",
+    "text": "Inflige 3 de daño y aplica 2 de Veneno. Simbiosis — si tienes Socorro en la mano: roba 1 carta.",
     "effects": [
       {
         "op": "damage",
