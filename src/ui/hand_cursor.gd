@@ -23,33 +23,33 @@ const DIR := "res://assets/hands/%s_%s.png"
 const POSES := {
 	"point": Vector2(0.36, 0.015),   # yema del índice — estado por defecto
 	"pinch": Vector2(0.42, 0.02),    # pulgar e índice juntos — agarrando carta
-	"flip": Vector2(0.50, 0.015),    # yema del corazón — tras atacar
-	"ok": Vector2(0.35, 0.015),      # dedo más alto — tras defender
-	# Gestos POR EFECTO. La mano deja de decir solo "ataco / defiendo" y pasa a
-	# decir QUÉ acaba de hacer: el gesto es la primera lectura del efecto, antes
-	# que el número flotante.
-	"claw": Vector2(0.44, 0.02),     # garra — daño
-	"drip": Vector2(0.46, 0.03),     # goteo — veneno
-	"palm": Vector2(0.48, 0.02),     # palma por delante — bloqueo
+	"flip": Vector2(0.50, 0.015),    # yema del corazón — DAÑO
+	"ok": Vector2(0.35, 0.015),      # dedo más alto — DEFENSA
+	# Gestos POR EFECTO, solo para lo que la actitud no sabe decir. Cada uno trae
+	# su estado DENTRO del dibujo: el veneno no es un tinte por código, es una
+	# mano distinta, con la carne agrietada y verde.
+	"drip": Vector2(0.46, 0.03),     # goteo verde — veneno
 	"offer": Vector2(0.46, 0.06),    # cuenco hacia arriba — curación
 	"beckon": Vector2(0.42, 0.03),   # llamada con los dedos — robo
-	"fist": Vector2(0.46, 0.03),     # puño — energía y fuerza
+	"fist": Vector2(0.46, 0.03),     # puño — energía
 	"graft": Vector2(0.46, 0.02),    # dedos anudados — fusión
 }
 
 ## Qué gesto le toca a cada operación de carta. El orden importa: una carta que
 ## hace varias cosas se lee por la PRIMERA que aparece aquí, que es la que manda.
+##
+## DAÑO y BLOQUEO no están: los dice la ACTITUD —la peineta y el OK—, que es lo
+## que el jugador ya sabe leer. Tener además una garra para pegar y una palma para
+## bloquear era decir lo mismo dos veces con dos dibujos distintos; aquí abajo solo
+## queda lo que la actitud no puede decir.
 const EFFECT_POSE := [
-	["damage", "claw"],
-	["apply_power", "drip"],
-	["block", "palm"],
+	["venom", "drip"],
 	["heal", "offer"],
 	["draw", "beckon"],
 	["energy", "fist"],
 ]
 const CROSSFADE := 0.09
 const POSE_HOLD := 0.55            # cuánto se queda una pose reactiva antes de volver
-const TREMBLE_PX := 3.0            # jitter por acumulación de Temblor
 ## Encaje de golpe: cuánto se va la mano y cuánto gira en cada impacto. El primer
 ## golpe de una carta ya lo cuenta el gesto; estos son los SIGUIENTES.
 const JAB_PX := 26.0
@@ -68,7 +68,6 @@ var _pivot: Control                # contenedor que escala/rota; la mano vive de
 var _target: Vector2 = Vector2.ZERO
 var _last_x: float = 0.0
 var _breath: float = 0.0
-var _tremble: int = 0
 var _hold: float = 0.0
 var _squash: float = 0.0
 ## A qué pose cae esta cuando se le acabe el aguante. Es lo que encadena el gesto
@@ -199,11 +198,18 @@ func set_pose(name: String, hold: bool = false, then: String = "") -> void:
 ## Pose reactiva según la carta jugada. Van los DOS juegos de gestos, encadenados:
 ## primero el gesto del EFECTO —qué acaba de hacer la mano— y al soltarlo cae en la
 ## ACTITUD de siempre —qué opina de haberlo hecho—, la peineta tras pegar y el OK
-## tras protegerse. Las cuatro poses originales no se jubilan: se ganan el final.
+## tras protegerse. Esa pareja es la lectura básica y no la sustituye nadie.
+##
+## El veneno se mira por el PODER, no por la operación: `apply_power` también pone
+## fuerza o espinas, y la mano verde solo tiene sentido cuando lo que sale de ella
+## es veneno.
 func react_to_card(db: Db, card: CardInstance) -> void:
 	var ops := {}
 	for eff in card.effective_effects(db):
-		ops[String(eff.get("op", ""))] = true
+		var op := String(eff.get("op", ""))
+		ops[op] = true
+		if op == "apply_power" and String(eff.get("power", "")) == "venom":
+			ops["venom"] = true
 	var attitude := "flip" if ops.has("damage") else "ok"
 	# Lo nacido de una fusión saca el injerto, que es lo único que solo pasa ahí.
 	if card.is_hybrid() and _sprites.has("graft"):
@@ -231,12 +237,9 @@ func jab(index: int = 0) -> void:
 		_hold = POSE_HOLD
 
 
-func set_tremble(stacks: int) -> void:
-	_tremble = maxi(stacks, 0)
-
-
-## Latido: un pinchazo de escala sincronizado con el pulso del combate.
-func beat(strength: float = 0.5) -> void:
+## Un pinchazo de escala. Lo dispara lo que pasa en la mesa —el altar al arder—,
+## no un reloj: la mano acusa los golpes, no los cuenta.
+func punch(strength: float = 0.5) -> void:
 	_squash = maxf(_squash, clampf(strength, 0.0, 1.0) * 0.6)
 
 
@@ -288,14 +291,7 @@ func _process(delta: float) -> void:
 	if _jab > 0.0:
 		kick = Vector2(_jab_dir * JAB_PX * _jab, -JAB_PX * 0.4 * _jab)
 		_pivot.rotation += _jab_dir * JAB_ROT * _jab
-
-	# Temblor: el castigo por desincronizar se VE en la mano antes de leerse en
-	# ningún contador.
-	if _tremble > 0:
-		var mag := TREMBLE_PX * float(_tremble)
-		_pivot.position = kick + Vector2(
-			randf_range(-mag, mag), randf_range(-mag, mag))
-	elif _pivot.position != kick:
+	if _pivot.position != kick:
 		_pivot.position = kick
 
 

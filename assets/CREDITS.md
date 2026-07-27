@@ -96,8 +96,15 @@ drenado, ceniza con un fantasma de la familia.
 (garra, goteo, palma, cuenco, llamada, puño, injerto), estos últimos referenciando
 la mano maestra para que sea la MISMA mano que las cuatro poses originales.
 
+**Retirados:** `leproso_claw.png` (garra, daño) y `leproso_palm.png` (palma,
+bloqueo). Repetían lo que ya dicen la peineta y el OK, y un gesto que dice lo
+mismo que otro no está integrado, está de más. Daño y defensa vuelven a leerse
+solo por la actitud.
+
 ### Manos temáticas (`hands/_tematicas/`)
 El estado de la carta va DENTRO del dibujo, no en un VFX por código: se referencia
-el job de la pose ya existente y se pide que cambie solo la carne. Muestra
-aprobada: `leproso_drip_veneno.png` — la misma mano en goteo, con las grietas
-verdes brillando por dentro. Faltan las variantes del resto de gestos.
+el job de la pose ya existente y se pide que cambie solo la carne.
+`leproso_drip_veneno.png` —la misma mano en goteo, con las grietas verdes
+brillando por dentro— **ya no es una muestra: es la pose `drip`**, y solo sale
+cuando la carta echa veneno de verdad. Faltan las variantes de cuenco, llamada,
+puño e injerto.

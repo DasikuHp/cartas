@@ -41,9 +41,6 @@ const ALTAR_POS := Vector2(60.0, 428.0)
 ## Zona de suelta. Cubre también las ofrendas ya puestas: soltar la segunda carta
 ## "sobre la primera" cuenta como echarla al cuenco.
 const ALTAR_DROP := Rect2(46.0, 392.0, 348.0, 396.0)
-## La campana cuelga arriba a la derecha: el enemigo manda el centro y el log la
-## esquina izquierda, y ahi arriba no se pisa nada.
-const BELL_POS := Vector2(1660.0, 40.0)
 
 var engine: CombatEngine
 
@@ -71,8 +68,6 @@ var _offered: Array = []         # CardViews cedidas al altar (máx 2)
 var _fork: ForkPanel = null
 var _run: RunState = null        # para anotar en el grimorio; null en los harness
 var _grimoire: GrimoireView = null
-var _pulse: Pulse
-var _bell: BellView
 ## Uids de lo que nace a mitad de turno. Van en NEGATIVO: los de la run empiezan
 ## en 1 y suben, y el combate no se serializa, así que jamás pueden chocar.
 var _born_uid: int = 0
@@ -96,10 +91,6 @@ func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: A
 	# igual que un golpe.
 	_director.on_player_hit = func(i: int): _hand_cursor.jab(i)
 	add_child(_director)
-	# El pulso arranca con el combate y no para: el cuerpo late aunque no juegues.
-	_pulse = Pulse.new()
-	_pulse.beat.connect(_on_beat)
-	add_child(_pulse)
 	_subscribe_log()
 	_refresh(true)
 
@@ -165,12 +156,6 @@ func _build(background: String) -> void:
 		_grimoire = GrimoireView.new().setup(_run)
 		_grimoire.position = Vector2(24.0, 1080.0 - GrimoireView.TAB.y - 14.0)
 		add_child(_grimoire)
-
-	# La campana del leproso: el pulso hecho objeto. Va en la arena para que el
-	# shake la mueva con todo lo demás.
-	_bell = BellView.new().setup()
-	_bell.position = BELL_POS
-	_arena.add_child(_bell)
 
 	# La mano va ÚLTIMA: es el cursor, tiene que dibujarse encima de todo.
 	_hand_cursor = HandCursor.new().setup("leproso")
@@ -367,17 +352,11 @@ func _on_card_clicked(cv: CardView) -> void:
 
 
 func _process(_delta: float) -> void:
-	# La campana se arma con el compás aunque no estés tocando nada: el ritmo
-	# existe antes de que decidas jugar.
-	if _bell != null:
-		_bell.set_phase(_pulse.phase())
 	if _dragging == null or not is_instance_valid(_dragging):
 		return
 	# El altar se enciende en cuanto arrastras algo que puede tragar. Ese tirón es
 	# lo que hace que el sacrificio se descubra solo.
 	_altar.set_hungry(_offer_block(_dragging) == "")
-	# El borde de la carta que arrastras se calienta según se acerca el latido.
-	_dragging.set_beat_heat(_pulse.heat())
 	var aiming := _needs_target(_dragging) and get_global_mouse_position().y < PLAY_LINE_Y
 	if aiming:
 		_dragging.aim_anchor = AIM_ANCHOR
@@ -407,18 +386,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _on_beat(_index: int) -> void:
-	# El latido lo da la CAMPANA. La mano acusa el golpe, no lo anuncia.
-	_bell.toll()
-	_hand_cursor.beat(0.5)
-
-
 func _cancel_drag() -> void:
 	_arrow.hide_arrow()
 	_set_targetable(false)
 	_altar.set_hungry(false)
 	if _dragging != null and is_instance_valid(_dragging):
-		_dragging.set_beat_heat(0.0)
 		_dragging.end_drag()
 	_dragging = null
 	# Sin carta en la mano, vuelve a señalar. `set_pose` respeta la pose reactiva
@@ -471,17 +443,12 @@ func _play(cv: CardView, target) -> void:
 	if _busy or engine.phase != CombatEngine.Phase.PLAYER_MAIN:
 		return
 	var uid = cv.card.uid
-	# La nota del latido se juzga en el instante del soltar, no al resolver.
-	var offset := _pulse.offset_ms()
-	var grade := Rhythm.judge(offset, engine.tremble)
-	var chain_before := engine.chain
-	var played: bool = _director.run(func(): return engine.play_card(cv.card, target, grade))
+	var played: bool = _director.run(func(): return engine.play_card(cv.card, target))
 	if not played:
 		cv.animate_reject()
 		return
 	_busy = true
 	Sfx.play("card_play")
-	_show_beat(grade, offset, chain_before)
 	# El gesto lo elige la carta: atacar saca la peineta, defender el OK.
 	_hand_cursor.react_to_card(_db, cv.card)
 	# La carta sale de la mano YA: la mano se recoloca mientras vuela.
@@ -496,40 +463,6 @@ func _play(cv: CardView, target) -> void:
 	await _director.playback()
 	_busy = false
 	_refresh()
-
-
-## NEAR-MISS HONESTO: se dice lo que pasó de verdad, con sus milisegundos. Nunca
-## se amaña nada para fabricar un "casi" — el casi ya ocurrió, esto solo lo saca a
-## la superficie. Y el Temblor no se lee en un contador: se ve en la mano.
-func _show_beat(grade: String, offset: float, chain_before: int) -> void:
-	_hand_cursor.set_tremble(engine.tremble)
-	_bell.set_tremble(engine.tremble)
-	var color := SymTheme.DMG_RED.lightened(0.3)
-	if grade == Rhythm.GRADE_MISS:
-		Sfx.play("card_reject", 0.8)
-		_shake.add_trauma(0.2)
-	elif grade == Rhythm.GRADE_PERFECT:
-		Sfx.play("crit", 1.0, -4.0)
-		Vfx.ring(_fx, PLAY_CENTER, SymTheme.ENERGY_YELLOW, 200.0, 0.34)
-		color = SymTheme.ENERGY_YELLOW.lightened(0.25)
-	elif grade == Rhythm.GRADE_SYNC:
-		color = SymTheme.TEXT_LIGHT
-	var txt := Rhythm.near_miss(grade, offset, chain_before)
-	if engine.chain >= 2:
-		txt += "   CADENA ×%d" % engine.chain
-	var l := SymTheme.title_label(txt, 30, color)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_constant_override("outline_size", 8)
-	l.add_theme_color_override("font_outline_color", SymTheme.OUTLINE)
-	l.size = Vector2(900.0, 40.0)
-	l.position = PLAY_CENTER - Vector2(450.0, 190.0)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fx.add_child(l)
-	var tw := TweenKit.move_tween(l)
-	tw.set_parallel(true)
-	tw.tween_property(l, "position:y", l.position.y - 46.0, 0.7)
-	tw.tween_property(l, "modulate:a", 0.0, 0.7).set_ease(Tween.EASE_IN)
-	tw.chain().tween_callback(l.queue_free)
 
 
 # --- Altar: sacrificio en combate --------------------------------------------
@@ -649,7 +582,7 @@ func _on_sacrifice_chosen(index: int, orders: Array) -> void:
 	Vfx.milestone(_fx, ALTAR_POS + _altar.bowl_center(), SymTheme.ENERGY_YELLOW)
 	_shake.add_trauma(0.45)
 	Sfx.play("symbiosis")
-	_hand_cursor.beat(1.0)
+	_hand_cursor.punch(1.0)
 	await TweenKit.wait(self, 0.22)
 	# Lo nacido sale DEL ALTAR, no del mazo: es hijo del fuego, no del robo.
 	var deck_home := _hand.deck_point
@@ -696,7 +629,5 @@ func _on_end_turn() -> void:
 	_return_offered()
 	_director.run(func(): engine.end_turn())
 	await _director.playback()
-	_hand_cursor.set_tremble(engine.tremble)
-	_bell.set_tremble(engine.tremble)
 	_busy = false
 	_refresh()
