@@ -19,7 +19,15 @@ const REFLOW_SPEED := 16.0
 const FRAME := "res://assets/cards/frame.png"
 ## Ilustración por carta. Si no está, la carta cae al icono de familia y se ve
 ## igual de bien montada: el arte entra soltando el PNG, sin tocar código.
-const ART := "res://assets/cards/art/%s.png"
+## MAZO al que pertenece el arte. Va a haber varios —la mecánica es armar el mazo
+## que pida la situación—, así que las ilustraciones viven separadas por mazo desde
+## ya: `assets/cards/art/<mazo>/`. Lo que no pertenece a ninguno está en
+## `assets/cards/art/_libres/`, que se comparte.
+##
+## Hoy es una constante porque solo hay un mazo. Cuando entre el segundo, esto pasa a
+## salir de la carta o de la run — y el único sitio que hay que tocar es este.
+const DECK := "leproso"
+const ART := "res://assets/cards/art/%s/%%s.png" % DECK
 
 ## Zonas del marco, en coordenadas normalizadas medidas sobre frame.png. El
 ## marco no es decoración pegada encima: define dónde va cada cosa.
