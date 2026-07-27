@@ -816,5 +816,134 @@
     ],
     "upgrade": {},
     "tier": 3
+  },
+  {
+    "id": "card_mano_vendada",
+    "name": "La Mano Vendada",
+    "type": "skill",
+    "family": "caparazon",
+    "cost": 2,
+    "rarity": "legendary",
+    "tier": 3,
+    "text": "Gana 16 de bloqueo y 3 de Fuerza. Consumir.",
+    "effects": [
+      {
+        "op": "block",
+        "amount": 16,
+        "target": "self"
+      },
+      {
+        "op": "apply_power",
+        "power": "strength",
+        "stacks": 3,
+        "target": "self"
+      },
+      {
+        "op": "exhaust_self"
+      }
+    ],
+    "tags": [
+      "legendaria",
+      "fusion"
+    ],
+    "upgrade": {}
+  },
+  {
+    "id": "card_vaho",
+    "name": "Vaho",
+    "type": "skill",
+    "family": "glandulas",
+    "cost": 1,
+    "rarity": "legendary",
+    "tier": 3,
+    "text": "Aplica 9 de Veneno a un enemigo y roba 1 carta. Consumir.",
+    "effects": [
+      {
+        "op": "apply_power",
+        "power": "venom",
+        "stacks": 9,
+        "target": "enemy"
+      },
+      {
+        "op": "draw",
+        "amount": 1
+      },
+      {
+        "op": "exhaust_self"
+      }
+    ],
+    "tags": [
+      "legendaria",
+      "fusion"
+    ],
+    "upgrade": {}
+  },
+  {
+    "id": "card_sudario_espinas",
+    "name": "Sudario de Espinas",
+    "type": "skill",
+    "family": "caparazon",
+    "cost": 2,
+    "rarity": "legendary",
+    "tier": 3,
+    "text": "Gana 14 de bloqueo y 7 de Espinas. Consumir.",
+    "effects": [
+      {
+        "op": "block",
+        "amount": 14,
+        "target": "self"
+      },
+      {
+        "op": "apply_power",
+        "power": "thorns",
+        "stacks": 7,
+        "target": "self"
+      },
+      {
+        "op": "exhaust_self"
+      }
+    ],
+    "tags": [
+      "legendaria",
+      "fusion"
+    ],
+    "upgrade": {}
+  },
+  {
+    "id": "card_carne_que_vuelve",
+    "name": "La Carne Que Vuelve",
+    "type": "attack",
+    "family": "glandulas",
+    "cost": 1,
+    "rarity": "legendary",
+    "tier": 3,
+    "text": "Inflige 8 de dano, aplica 4 de Veneno y gana 4 de Regeneracion. Consumir.",
+    "effects": [
+      {
+        "op": "damage",
+        "amount": 8,
+        "target": "enemy"
+      },
+      {
+        "op": "apply_power",
+        "power": "venom",
+        "stacks": 4,
+        "target": "enemy"
+      },
+      {
+        "op": "apply_power",
+        "power": "regen",
+        "stacks": 4,
+        "target": "self"
+      },
+      {
+        "op": "exhaust_self"
+      }
+    ],
+    "tags": [
+      "legendaria",
+      "fusion"
+    ],
+    "upgrade": {}
   }
 ]

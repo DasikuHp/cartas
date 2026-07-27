@@ -1,14 +1,59 @@
 {
   "compatible": [
-    ["fauces", "glandulas"],
-    ["caparazon", "membranas"],
-    ["fauces", "caparazon"]
+    [
+      "fauces",
+      "glandulas"
+    ],
+    [
+      "caparazon",
+      "membranas"
+    ],
+    [
+      "fauces",
+      "caparazon"
+    ]
   ],
   "recipes": [
-    { "a": "card_zarpazo", "b": "card_caparazon", "into": "card_santo_mutilado" },
-    { "a": "card_secrecion", "b": "card_nube_acida", "into": "card_procesion" },
-    { "a": "card_placas_reactivas", "b": "card_muda", "into": "card_relicario" },
-    { "a": "card_regeneracion", "b": "card_esporas", "into": "card_milagro_podrido" }
+    {
+      "a": "card_zarpazo",
+      "b": "card_caparazon",
+      "into": "card_santo_mutilado"
+    },
+    {
+      "a": "card_caparazon",
+      "b": "card_zarpazo",
+      "into": "card_mano_vendada"
+    },
+    {
+      "a": "card_secrecion",
+      "b": "card_nube_acida",
+      "into": "card_procesion"
+    },
+    {
+      "a": "card_nube_acida",
+      "b": "card_secrecion",
+      "into": "card_vaho"
+    },
+    {
+      "a": "card_placas_reactivas",
+      "b": "card_muda",
+      "into": "card_relicario"
+    },
+    {
+      "a": "card_muda",
+      "b": "card_placas_reactivas",
+      "into": "card_sudario_espinas"
+    },
+    {
+      "a": "card_regeneracion",
+      "b": "card_esporas",
+      "into": "card_milagro_podrido"
+    },
+    {
+      "a": "card_esporas",
+      "b": "card_regeneracion",
+      "into": "card_carne_que_vuelve"
+    }
   ],
-  "note": "compatible = whitelist generica (GDD 4.1), produce hibridas con tope de 1 fusion. recipes = las 4 puntas del tenedor: un par CONCRETO produce una carta REAL con su id, no una hibrida, asi que el tope no le aplica y la receta manda sobre la whitelist."
+  "note": "`a` es el PRINCIPAL: la receta es DIRECCIONAL. A+B y B+A producen cartas distintas, con mecanica propia cada una. Una receta produce una carta REAL con id, no una hibrida, asi que el tope de una-fusion-por-carta no le aplica."
 }

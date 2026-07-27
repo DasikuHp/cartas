@@ -137,3 +137,27 @@ func test_t47_fragil_y_ciego_muerden_al_empezar_el_turno() -> void:
 	e.start(db, RngService.create(11), Combatant.create("leproso", 60), deck, ["enemy_escarabajo"])
 	assert_eq(e.player.energy, CombatEngine.BASE_ENERGY - 1, "T47: `fragil` quita 1 de energia")
 	assert_eq(e.cards.hand.size(), CombatEngine.BASE_DRAW - 1, "T47: `ciego` quita 1 de robo")
+
+
+func test_t48_cada_direccion_su_carta_autorada() -> void:
+	var db := Db.load_all()
+	# El mismo par, invertido, produce cartas DISTINTAS y autoradas a mano.
+	var ab := Amalgam.make(_c("card_zarpazo"), _c("card_caparazon"), db, 950, Amalgam.MODE_ASCENSO)
+	var ba := Amalgam.make(_c("card_caparazon"), _c("card_zarpazo"), db, 951, Amalgam.MODE_ASCENSO)
+	assert_eq(ab.template_id, "card_santo_mutilado", "T48: A+B tiene su carta")
+	assert_eq(ba.template_id, "card_mano_vendada", "T48: B+A tiene OTRA carta")
+	assert_eq(db.card(ab.template_id).type, "attack", "T48: un ataque que ademas protege")
+	assert_eq(db.card(ba.template_id).type, "skill", "T48: una defensa que ademas golpea")
+
+
+func test_t49_las_ocho_recetas_son_direccionales_y_distintas() -> void:
+	var db := Db.load_all()
+	assert_eq(db.fusion_recipes.size(), 8, "T49: cuatro pares x dos sentidos")
+	var salidas := {}
+	for r in db.fusion_recipes:
+		var into: String = r["into"]
+		assert_true(not salidas.has(into), "T49: ninguna salida se repite: " + into)
+		salidas[into] = true
+		var t := db.card(into)
+		assert_ne(t, null, "T49: la receta apunta a una carta real")
+		assert_true(t.effects.size() >= 2, "T49: toda punta hace mas de una cosa")

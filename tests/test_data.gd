@@ -5,8 +5,8 @@ extends TestCase
 
 func test_db_loads_all_content() -> void:
 	var db := Db.load_all()
-	assert_eq(db.all_cards().size(), 23,
-		"23 plantillas (16 slice 1 + 3 simbiontes + 4 puntas del tenedor)")
+	assert_eq(db.all_cards().size(), 27,
+		"27 plantillas (16 slice 1 + 3 simbiontes + 8 puntas del tenedor: 4 pares x 2 sentidos)")
 	assert_eq(db.all_parts().size(), 10, "10 plantillas de parte")
 	assert_eq(db.enemies.size(), 8, "8 enemigos")
 	assert_eq(db.encounters().size(), 6, "6 nodos en acto 1")

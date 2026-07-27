@@ -40,7 +40,8 @@ func test_t30_receta_produce_carta_real_no_hibrida() -> void:
 
 func test_t31_las_cuatro_puntas_existen_y_son_legendarias() -> void:
 	var db := Db.load_all()
-	assert_eq(db.fusion_recipes.size(), 4, "T31: el tenedor tiene cuatro puntas")
+	assert_eq(db.fusion_recipes.size(), 8,
+		"T31: cuatro pares por dos sentidos — cada direccion tiene su carta")
 	for r in db.fusion_recipes:
 		var t := db.card(r["into"])
 		assert_ne(t, null, "T31: la receta apunta a una carta que existe: " + str(r["into"]))

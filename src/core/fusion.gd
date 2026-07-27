@@ -12,18 +12,22 @@ extends RefCounted
 ## una familia no se agota con una fusión (siempre se puede cosechar más).
 
 
-## Receta autorada: un par CONCRETO de plantillas produce una carta con id
-## propio. Devuelve "" si ese par no tiene punta de tenedor.
+## Receta autorada y DIRECCIONAL: `a` es el PRINCIPAL. A+B y B+A son entradas
+## distintas y producen cartas distintas — antes esto emparejaba en los dos
+## sentidos y la dirección no servía de nada.
 static func recipe_for(a: CardInstance, b: CardInstance, db: Db) -> String:
 	if a.is_hybrid() or b.is_hybrid():
 		return ""
 	for r in db.fusion_recipes:
-		var ra: String = r.get("a", "")
-		var rb: String = r.get("b", "")
-		if (ra == a.template_id and rb == b.template_id) \
-				or (ra == b.template_id and rb == a.template_id):
+		if r.get("a", "") == a.template_id and r.get("b", "") == b.template_id:
 			return r.get("into", "")
 	return ""
+
+
+## ¿Este par tiene receta en ALGÚN sentido? Es lo que decide si se PERMITE
+## fusionar; cuál sale lo decide `recipe_for` con el orden que elija el jugador.
+static func has_recipe_either_way(a: CardInstance, b: CardInstance, db: Db) -> bool:
+	return recipe_for(a, b, db) != "" or recipe_for(b, a, db) != ""
 
 
 static func can_fuse(a: CardInstance, b: CardInstance, deck: Array, plasma: int, db: Db) -> Dictionary:
