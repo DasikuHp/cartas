@@ -77,7 +77,9 @@ func play_card(ci: CardInstance, target = null) -> bool:
 		return false
 	if active_curses.has("sin_ataque") and ci.effective_type(db) == "attack":
 		return false
-	var cost := ci.effective_cost(db)
+	var cost := Seals.cost_of(ci, ci.effective_cost(db))
+	if free_next_card:
+		cost = 0
 	if cost > player.energy:
 		return false
 	var effs := ci.effective_effects(db)
@@ -87,11 +89,17 @@ func play_card(ci: CardInstance, target = null) -> bool:
 	if (_effects_need_enemy_target(effs) or _effects_need_enemy_target(extra)) and (target == null or not target.is_alive()):
 		return false
 	player.energy -= cost
+	free_next_card = false
 	ci.times_played += 1
 	var ctype := ci.effective_type(db)
 	# Una carta nacida de un sacrificio se consume siempre, diga lo que diga la
 	# plantilla: ese es el precio de haberla creado a mitad de turno.
-	var exhausts := ci.ephemeral
+	var exhausts := ci.ephemeral or Seals.forces_exhaust(ci)
+	# Los sellos reescriben los efectos ANTES de encolarlos, y el Enjambre hace
+	# que toda la carta se resuelva dos veces.
+	effs = Seals.transform(ci, effs, player)
+	for _rep in range(Seals.repeats(ci) - 1):
+		effs += Seals.transform(ci, ci.effective_effects(db), player)
 	for eff in effs:
 		if eff.get("op", "") == "exhaust_self":
 			exhausts = true
@@ -100,6 +108,8 @@ func play_card(ci: CardInstance, target = null) -> bool:
 	for eff in extra:
 		if eff.get("op", "") != "exhaust_self":
 			_enqueue_effect(eff, ctype, target)
+	if Seals.has(ci, "coro"):
+		free_next_card = true
 	_register_played(ci)
 	if not extra.is_empty():
 		bus.emit_event("symbiosis_triggered", {"card": ci})
@@ -117,6 +127,8 @@ func play_card(ci: CardInstance, target = null) -> bool:
 ## Una aberracion te pesa por EXISTIR en el mazo, la juegues o no. Ese es el
 ## precio real de haber absorbido por encima de tu rango.
 var active_curses: Dictionary = {}
+## Lo deja puesto el Sello del Coro: la SIGUIENTE carta cuesta 0.
+var free_next_card: bool = false
 
 
 const SACRIFICE_COST := 1

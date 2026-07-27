@@ -26,6 +26,9 @@ var ephemeral: bool = false
 var tier_override: int = 0
 ## Maldiciones de MAZO: pesan mientras la carta esté en el mazo, se juegue o no.
 var curses: Array = []
+## SELLOS pegados a esta carta. Cambian lo que HACE y sobreviven a cualquier
+## fusion: lo nacido hereda los de sus dos padres. Ver seals.gd.
+var seals: Array = []
 
 
 static func create(p_template_id: String, p_uid: int) -> CardInstance:
@@ -127,6 +130,7 @@ func to_dict() -> Dictionary:
 		"ephemeral": ephemeral,
 		"tier_override": tier_override,
 		"curses": curses.duplicate(),
+		"seals": seals.duplicate(),
 	}
 
 
@@ -147,4 +151,5 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	ci.ephemeral = d.get("ephemeral", false)
 	ci.tier_override = int(d.get("tier_override", 0))
 	ci.curses = (d.get("curses", []) as Array).duplicate()
+	ci.seals = (d.get("seals", []) as Array).duplicate()
 	return ci

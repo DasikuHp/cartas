@@ -55,6 +55,7 @@ static func fuse(a: CardInstance, b: CardInstance, db: Db, p_uid: int) -> CardIn
 	if into != "":
 		var named := CardInstance.create(into, p_uid)
 		named.times_played = maxi(a.times_played, b.times_played)
+		named.seals = Seals.inherit(a, b)
 		return named
 	var ta := db.card(a.template_id)
 	var tb := db.card(b.template_id)
@@ -68,6 +69,8 @@ static func fuse(a: CardInstance, b: CardInstance, db: Db, p_uid: int) -> CardIn
 	h.fusion_symbiosis = a.effective_symbiosis(db) + b.effective_symbiosis(db)
 	h.fusion_text = a.display_text(db) + " " + b.display_text(db)
 	h.times_played = maxi(a.times_played, b.times_played)
+	# Un sello es para siempre: lo nacido hereda los de ambos padres.
+	h.seals = Seals.inherit(a, b)
 	return h
 
 
