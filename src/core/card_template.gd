@@ -13,7 +13,10 @@ var effects: Array          # [{op, amount?, target?, power?, stacks?}]
 var tags: Array
 var upgrade: Dictionary     # {text, effects} — vacío si no tiene
 var symbiosis: Dictionary   # {host, zone, effects} — vacío si no es simbionte (GDD §4.2)
+var tier: int = 1
 var implemented: bool       # false = solo spec (p.ej. legendaria de fase 3)
+## Rango. Manda en el amalgamamiento: A+B no es B+A, y quien tiene mas tier
+## absorbe. Por defecto 1; las raras 2, las puntas del tenedor 3.
 
 
 static func from_dict(d: Dictionary) -> CardTemplate:
@@ -30,4 +33,5 @@ static func from_dict(d: Dictionary) -> CardTemplate:
 	t.upgrade = (d.get("upgrade", {}) as Dictionary).duplicate(true)
 	t.symbiosis = (d.get("symbiosis", {}) as Dictionary).duplicate(true)
 	t.implemented = d.get("implemented", true)
+	t.tier = int(d.get("tier", 1))
 	return t

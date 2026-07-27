@@ -10,6 +10,48 @@ extends RefCounted
 # Texturas compartidas: se generan una vez y las reutiliza todo el juego.
 static var _dot: ImageTexture = null
 static var _ring: ImageTexture = null
+static var _shard: ImageTexture = null
+static var _spike: ImageTexture = null
+
+
+## Esquirla: rombo afilado. El daño se lee GEOMÉTRICO y puntiagudo, no orgánico
+## — un punto redondo blando no comunica corte, comunica polvo.
+static func shard_texture() -> ImageTexture:
+	if _shard == null:
+		var s := 64
+		var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+		var c := (float(s) - 1.0) / 2.0
+		for y in s:
+			for x in s:
+				# Distancia de rombo (norma L1): bordes rectos y punta afilada.
+				var dx := absf(float(x) - c) / c
+				var dy := absf(float(y) - c) / c
+				var d := dx * 0.42 + dy   # estirado en vertical = esquirla
+				var a := clampf(1.0 - d, 0.0, 1.0)
+				img.set_pixel(x, y, Color(1, 1, 1, pow(a, 0.7)))
+		_shard = ImageTexture.create_from_image(img)
+	return _shard
+
+
+## Onda de PÚAS: el radio del anillo varía con el ángulo, así que en vez de un
+## círculo sale una estrella irregular que se expande.
+static func spike_ring_texture() -> ImageTexture:
+	if _spike == null:
+		var s := 256
+		var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+		var c := (float(s) - 1.0) / 2.0
+		for y in s:
+			for x in s:
+				var v := Vector2(float(x) - c, float(y) - c)
+				var d := v.length() / c
+				var th := v.angle()
+				# 7 púas: impar, para que no se lea simétrico ni ordenado.
+				var r := 0.80 + 0.14 * cos(th * 7.0) + 0.05 * cos(th * 3.0 + 1.1)
+				var k := (d - r) / 0.085
+				var a := exp(-k * k) if d <= 1.05 else 0.0
+				img.set_pixel(x, y, Color(1, 1, 1, a))
+		_spike = ImageTexture.create_from_image(img)
+	return _spike
 
 
 ## Punto blando: la partícula genérica (chispas, esporas, gotas).
@@ -101,11 +143,17 @@ static func impact(parent: Node, pos: Vector2, color: Color, power: float = 0.5)
 	mat.gravity = Vector3(0, 900, 0)
 	mat.damping_min = 120.0
 	mat.damping_max = 320.0
-	mat.scale_min = 0.25 * pw
-	mat.scale_max = 0.9 * pw
-	mat.color_ramp = _ramp(color.lightened(0.5), Color(color.r, color.g, color.b, 0.0))
-	_burst(parent, pos, int(18 + 40 * pw), 0.55, mat, dot_texture())
-	ring(parent, pos, color, 70.0 + 190.0 * pw, 0.34)
+	mat.scale_min = 0.3 * pw
+	mat.scale_max = 1.15 * pw
+	# Esquirlas giradas al azar: metralla, no polvo. Sin rotación se leerían
+	# todas iguales y el conjunto vuelve a parecer orgánico.
+	mat.angle_min = -180.0
+	mat.angle_max = 180.0
+	mat.angular_velocity_min = -420.0
+	mat.angular_velocity_max = 420.0
+	mat.color_ramp = _ramp(color.lightened(0.55), Color(color.r, color.g, color.b, 0.0))
+	_burst(parent, pos, int(22 + 46 * pw), 0.55, mat, shard_texture())
+	ring(parent, pos, color, 70.0 + 210.0 * pw, 0.32)
 
 
 ## Salpicadura orgánica: gotas gordas que caen y se quedan un instante.
@@ -124,13 +172,16 @@ static func splatter(parent: Node, pos: Vector2, color: Color, power: float = 0.
 	mat.angular_velocity_min = -220.0
 	mat.angular_velocity_max = 220.0
 	mat.color_ramp = _ramp(color.darkened(0.15), Color(color.r, color.g, color.b, 0.0))
-	_burst(parent, pos, int(8 + 18 * pw), 0.9, mat, dot_texture(), 140)
+	_burst(parent, pos, int(10 + 20 * pw), 0.9, mat, shard_texture(), 140)
 
 
 ## Onda expansiva: un anillo que crece y se desvanece.
 static func ring(parent: Node, pos: Vector2, color: Color, radius: float, time: float = 0.35) -> void:
 	var r := TextureRect.new()
-	r.texture = ring_texture()
+	r.texture = spike_ring_texture()
+	# Gira un poco cada vez: dos ondas seguidas no se superponen idénticas.
+	r.pivot_offset = Vector2(radius, radius)
+	r.rotation = randf_range(-PI, PI)
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_SCALE
 	r.size = Vector2(radius, radius) * 2.0
@@ -288,8 +339,12 @@ static func milestone(parent: Control, pos: Vector2, color: Color) -> void:
 	mat.damping_max = 260.0
 	mat.scale_min = 0.4
 	mat.scale_max = 1.5
+	mat.angle_min = -180.0
+	mat.angle_max = 180.0
+	mat.angular_velocity_min = -540.0
+	mat.angular_velocity_max = 540.0
 	mat.color_ramp = _ramp(Color(1, 1, 1, 1), Color(color.r, color.g, color.b, 0.0))
-	_burst(parent, pos, 90, 1.1, mat, dot_texture(), 220)
-	ring(parent, pos, color, 300.0, 0.5)
+	_burst(parent, pos, 96, 1.1, mat, shard_texture(), 220)
+	ring(parent, pos, color, 320.0, 0.5)
 	ring(parent, pos, Color.WHITE, 190.0, 0.34)
 	screen_flash(parent, color, 0.3, 0.3)

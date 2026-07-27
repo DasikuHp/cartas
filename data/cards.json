@@ -26,7 +26,8 @@
           "target": "enemy"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_caparazon",
@@ -55,7 +56,8 @@
           "target": "self"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_secrecion",
@@ -82,7 +84,8 @@
           "amount": 3
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_mordisco_doble",
@@ -122,7 +125,8 @@
           "target": "enemy"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_embestida",
@@ -151,7 +155,8 @@
           "target": "enemy"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_placas_reactivas",
@@ -193,7 +198,8 @@
           "target": "self"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_muda",
@@ -222,7 +228,8 @@
           "target": "self"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_esporas",
@@ -263,7 +270,8 @@
           "target": "enemy"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_nube_acida",
@@ -295,7 +303,8 @@
           "target": "all_enemies"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_regeneracion",
@@ -333,7 +342,8 @@
           "op": "exhaust_self"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_aleteo",
@@ -360,7 +370,8 @@
           "amount": 2
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_bolsa_aerea",
@@ -395,7 +406,8 @@
           "amount": 1
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_frenesi_simbiotico",
@@ -445,7 +457,8 @@
           "target": "enemy"
         }
       ]
-    }
+    },
+    "tier": 2
   },
   {
     "id": "card_bastion_quitinoso",
@@ -487,7 +500,8 @@
           "target": "self"
         }
       ]
-    }
+    },
+    "tier": 2
   },
   {
     "id": "card_metabolismo",
@@ -522,7 +536,8 @@
           "amount": 1
         }
       ]
-    }
+    },
+    "tier": 2
   },
   {
     "id": "card_vaina_espinosa",
@@ -565,7 +580,8 @@
           "target": "self"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_nectar_simbiotico",
@@ -617,7 +633,8 @@
           "target": "enemy"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_ala_portadora",
@@ -657,7 +674,8 @@
           "target": "self"
         }
       ]
-    }
+    },
+    "tier": 1
   },
   {
     "id": "card_celula_madre",
@@ -673,7 +691,8 @@
       "duplicadora"
     ],
     "upgrade": {},
-    "implemented": false
+    "implemented": false,
+    "tier": 3
   },
   {
     "id": "card_santo_mutilado",
@@ -702,7 +721,8 @@
       "legendaria",
       "fusion"
     ],
-    "upgrade": {}
+    "upgrade": {},
+    "tier": 3
   },
   {
     "id": "card_procesion",
@@ -731,7 +751,8 @@
       "legendaria",
       "fusion"
     ],
-    "upgrade": {}
+    "upgrade": {},
+    "tier": 3
   },
   {
     "id": "card_relicario",
@@ -761,7 +782,8 @@
       "legendaria",
       "fusion"
     ],
-    "upgrade": {}
+    "upgrade": {},
+    "tier": 3
   },
   {
     "id": "card_milagro_podrido",
@@ -792,6 +814,7 @@
       "legendaria",
       "fusion"
     ],
-    "upgrade": {}
+    "upgrade": {},
+    "tier": 3
   }
 ]

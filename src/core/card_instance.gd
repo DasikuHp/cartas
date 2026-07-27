@@ -22,6 +22,10 @@ var fusion_text: String = ""
 ## Es lo que separa la fusión táctica (rápida, de un turno) de la permanente
 ## (plasma, entre combates).
 var ephemeral: bool = false
+## Rango. 0 = usa el de la plantilla. Negativo = carta corrupta (aberración).
+var tier_override: int = 0
+## Maldiciones de MAZO: pesan mientras la carta esté en el mazo, se juegue o no.
+var curses: Array = []
 
 
 static func create(p_template_id: String, p_uid: int) -> CardInstance:
@@ -121,6 +125,8 @@ func to_dict() -> Dictionary:
 		"fusion_symbiosis": fusion_symbiosis.duplicate(true),
 		"fusion_text": fusion_text,
 		"ephemeral": ephemeral,
+		"tier_override": tier_override,
+		"curses": curses.duplicate(),
 	}
 
 
@@ -139,4 +145,6 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	ci.fusion_symbiosis = (d.get("fusion_symbiosis", []) as Array).duplicate(true)
 	ci.fusion_text = d.get("fusion_text", "")
 	ci.ephemeral = d.get("ephemeral", false)
+	ci.tier_override = int(d.get("tier_override", 0))
+	ci.curses = (d.get("curses", []) as Array).duplicate()
 	return ci

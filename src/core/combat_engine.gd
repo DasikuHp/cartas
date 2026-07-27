@@ -47,6 +47,9 @@ func start(p_db: Db, p_rng: RngService, p_player: Combatant, deck: Array, enemy_
 		enemies.append(unit)
 		_roll_intent(unit)
 	cards.setup(deck, rng)
+	for ci in deck:
+		for c in ci.curses:
+			active_curses[c] = true
 	# Keywords de SETUP de las partes (espinas de caparazón) — duck-typing: un
 	# Combatant pelado no las tiene.
 	if player.has_method("combat_start_powers"):
@@ -71,6 +74,8 @@ func play_card(ci: CardInstance, target = null) -> bool:
 	if not ci.is_implemented(db):
 		return false
 	if not cards.hand.has(ci):
+		return false
+	if active_curses.has("sin_ataque") and ci.effective_type(db) == "attack":
 		return false
 	var cost := ci.effective_cost(db)
 	if cost > player.energy:
@@ -106,6 +111,12 @@ func play_card(ci: CardInstance, target = null) -> bool:
 	bus.emit_event("card_played", {"card": ci})
 	_check_combat_end()
 	return true
+
+
+## Maldiciones activas: se leen del MAZO al empezar el combate, no de la mano.
+## Una aberracion te pesa por EXISTIR en el mazo, la juegues o no. Ese es el
+## precio real de haber absorbido por encima de tu rango.
+var active_curses: Dictionary = {}
 
 
 const SACRIFICE_COST := 1
@@ -201,6 +212,11 @@ func _begin_player_turn() -> void:
 	phase = Phase.PLAYER_TURN_START
 	player.reset_block()
 	player.energy = BASE_ENERGY
+	# Las maldiciones muerden aqui: antes de que puedas hacer nada.
+	if active_curses.has("fragil"):
+		player.energy = maxi(0, player.energy - 1)
+	if active_curses.has("sangria"):
+		queue.enqueue(Actions.lose_hp(null, player, 2))
 	var auto_block := _player_stat("block_on_turn_start")
 	if auto_block > 0:
 		queue.enqueue(Actions.block(player, auto_block))
@@ -209,7 +225,10 @@ func _begin_player_turn() -> void:
 		queue.enqueue(Actions.heal(player, auto_heal))
 	bus.emit_event("turn_started", {"who": player})
 	queue.resolve_all(self)
-	cards.draw(BASE_DRAW + _player_draw_bonus())
+	var draw_n := BASE_DRAW + _player_draw_bonus()
+	if active_curses.has("ciego"):
+		draw_n = maxi(1, draw_n - 1)
+	cards.draw(draw_n)
 	if _check_combat_end():
 		return
 	phase = Phase.PLAYER_MAIN
