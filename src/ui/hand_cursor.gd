@@ -20,11 +20,16 @@ const DIR := "res://assets/hands/%s_%s.png"
 ## Poses y su "punta" en coordenadas normalizadas de la textura: el punto que
 ## queda exactamente bajo el ratón, y que es TAMBIÉN el centro de rotación y
 ## escala — así la mano pivota desde el dedo y no desde su centro.
+## Las tres primeras se redibujaron el 27 jul: mismo leproso, mano de hueso y
+## verrugas, y sus puntas están medidas sobre el recorte NUEVO. El encuadre cambió
+## bastante —`pinch` agarra por la esquina de arriba a la izquierda, no por el
+## centro—, así que estos números no se parecen a los de antes y no deben "corregirse"
+## hacia ellos.
 const POSES := {
-	"point": Vector2(0.36, 0.015),   # yema del índice — estado por defecto
-	"pinch": Vector2(0.42, 0.02),    # pulgar e índice juntos — agarrando carta
+	"point": Vector2(0.348, 0.018),  # yema del índice — estado por defecto
+	"pinch": Vector2(0.09, 0.09),    # donde pulgar e índice se tocan: ahí cuelga la carta
 	"flip": Vector2(0.50, 0.015),    # yema del corazón — DAÑO
-	"ok": Vector2(0.35, 0.015),      # dedo más alto — DEFENSA
+	"ok": Vector2(0.56, 0.017),      # la uña más alta — DEFENSA
 	# Gestos POR EFECTO, solo para lo que la actitud no sabe decir. Cada uno trae
 	# su estado DENTRO del dibujo: el veneno no es un tinte por código, es una
 	# mano distinta, con la carne agrietada y verde.
