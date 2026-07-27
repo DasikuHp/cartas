@@ -33,10 +33,13 @@ func test_no_reachable_hybrid_kills_boss_turn_one() -> void:
 			implemented.append(t)
 	var checked := 0
 	for i in implemented.size():
-		for j in range(i + 1, implemented.size()):
+		# `range(i, …)` y no `range(i + 1, …)`: desde que una familia fusiona consigo
+		# misma, dos copias de la misma plantilla son un par legal en juego, y ese
+		# par quedaba fuera del contrato.
+		for j in range(i, implemented.size()):
 			var ta: CardTemplate = implemented[i]
 			var tb: CardTemplate = implemented[j]
-			if not Fusion.compatible(ta.family, tb.family, db.fusion_pairs):
+			if not Fusion.compatible(ta.family, tb.family, db.fusion_blocked):
 				continue
 			checked += 1
 			var h := Fusion.fuse(CardInstance.create(ta.id, 1), CardInstance.create(tb.id, 2), db, 3)
@@ -49,6 +52,55 @@ func test_no_reachable_hybrid_kills_boss_turn_one() -> void:
 	assert_true(checked > 0, "hay pares fusionables que comprobar")
 	# Y el suelo BASE sin fusión también aguanta:
 	assert_true(filler[3] < boss_hp, "ni la mejor mano sin híbrida mata al jefe turno 1")
+
+
+## EL CONTRATO QUE FALTABA. El test de arriba mide `Fusion.fuse`, que es la híbrida
+## GENÉRICA — y esa solo la usa hoy el sacrificio en combate. La fusión permanente
+## que recibe el jugador la hace `Amalgam.make`, que sobreescribe coste y efectos con
+## la carta AUTORADA de `data/fusion_archetypes.json`. Ningún test enfrentaba esos
+## números al jefe, así que el suelo se estaba verificando sobre la función
+## equivocada: al abrir las familias, 10 de las 16 llaves pasaron de contenido muerto
+## a contenido jugable sin que nada las mirase.
+##
+## Y aquí el presupuesto NO es 3 de energía fijo: una carta que da energía se paga
+## sola y agranda la mano del mismo turno. Ese es justo el agujero por el que se
+## colaba el peor caso.
+func test_no_reachable_archetype_kills_boss_turn_one() -> void:
+	var db := Db.load_all()
+	var boss_hp := _boss_hp(db)
+	var dmg_bonus := _max_reachable_stat(db, "damage_bonus")
+	var venom_bonus := _max_reachable_stat(db, "venom_bonus")
+	var filler := _best_filler_damage(db, dmg_bonus, venom_bonus)
+	var checked := 0
+	for arm in db.fusion_archetypes:
+		# El JSON trae también un `_doc` que es un array de texto: no es un brazo.
+		if not (db.fusion_archetypes[arm] is Dictionary):
+			continue
+		for key in (db.fusion_archetypes[arm] as Dictionary):
+			var arch: Dictionary = db.fusion_archetypes[arm][key]
+			var effects: Array = arch.get("effects", [])
+			var cost: int = int(arch.get("cost", 0))
+			# Presupuesto real del turno 1: la base, menos lo que cuesta la carta, más
+			# lo que la propia carta devuelve.
+			var budget: int = CombatEngine.BASE_ENERGY - cost + _card_energy(effects)
+			if budget < 0:
+				continue  # injugable en el turno 1
+			checked += 1
+			var total: int = _card_damage(effects, dmg_bonus, venom_bonus) \
+				+ filler[mini(budget, filler.size() - 1)]
+			assert_true(total < boss_hp,
+				"%s (%s %s): %d de daño máximo turno 1 >= %d HP del jefe" % [
+					arch.get("name", key), arm, key, total, boss_hp])
+	assert_true(checked > 0, "hay arquetipos que comprobar")
+
+
+## Energía NETA que la carta devuelve al jugarla.
+func _card_energy(effects: Array) -> int:
+	var total := 0
+	for eff in effects:
+		if eff.get("op", "") == "energy":
+			total += int(eff["amount"])
+	return total
 
 
 func _boss_hp(db: Db) -> int:
@@ -81,6 +133,11 @@ func _card_damage(effects: Array, dmg_bonus: int, venom_bonus: int) -> int:
 	return total
 
 
+## Techo del presupuesto de energía que la tabla sabe contestar. La base son 3, y
+## una carta que devuelve energía puede subirlo: se deja holgura para que el
+## arquetipo más generoso siga cayendo dentro de la tabla y no se lea recortado.
+const ENERGY_CEIL := 8
+
 ## dp[e] = mejor daño con e de energía usando cartas implementadas sin límite de
 ## copias (unbounded knapsack — cota superior a cualquier mano real).
 func _best_filler_damage(db: Db, dmg_bonus: int, venom_bonus: int) -> Array:
@@ -88,8 +145,10 @@ func _best_filler_damage(db: Db, dmg_bonus: int, venom_bonus: int) -> Array:
 		# Una carta gratis con daño haría infinita la cota (infinitas copias):
 		if t.implemented and t.cost <= 0 and _card_damage(t.effects, dmg_bonus, venom_bonus) > 0:
 			fail_test("carta de coste 0 con daño: %s (rompe la cota del suelo)" % t.id)
-	var dp: Array = [0, 0, 0, 0]
-	for e in range(1, 4):
+	var dp: Array = []
+	dp.resize(ENERGY_CEIL + 1)
+	dp.fill(0)
+	for e in range(1, ENERGY_CEIL + 1):
 		for t in db.all_cards():
 			if not t.implemented or t.cost <= 0 or t.cost > e:
 				continue

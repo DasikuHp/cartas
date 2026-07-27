@@ -1,9 +1,9 @@
 class_name Fusion
 extends RefCounted
 ## Fusión (gene splicing) — GDD §4.1, topes anti-degeneración D7:
-## máx 1 fusión por carta (las híbridas no re-fusionan), familias compatibles por
-## whitelist (data/fusion_rules.json), coste = min+1, herencia de AMBOS arrays de
-## efectos EFECTIVOS (upgrades incluidos) y MAX de contadores, jamás suma.
+## máx 1 fusión por carta (las híbridas no re-fusionan), TODAS las familias fusionan
+## entre sí (excepciones en data/fusion_rules.json), coste = min+1, herencia de AMBOS
+## arrays de efectos EFECTIVOS (upgrades incluidos) y MAX de contadores, jamás suma.
 ## El plasma es el recurso raro: solo lo sueltan élite/jefe (drops_plasma), así
 ## que ninguna híbrida existe antes de la élite — ese es el suelo del acto 1
 ## (contrato en test_fusion_floor.gd).
@@ -39,9 +39,9 @@ static func can_fuse(a: CardInstance, b: CardInstance, deck: Array, plasma: int,
 		return _no("hibrida_no_refusiona")
 	if not a.is_implemented(db) or not b.is_implemented(db):
 		return _no("carta_spec")
-	# Una receta es una excepción autorada: manda sobre la whitelist de familias.
+	# Una receta es una excepción autorada: manda sobre la regla de familias.
 	if recipe_for(a, b, db) == "" \
-			and not compatible(db.card(a.template_id).family, db.card(b.template_id).family, db.fusion_pairs):
+			and not compatible(db.card(a.template_id).family, db.card(b.template_id).family, db.fusion_blocked):
 		return _no("familias_incompatibles")
 	var hosts := _surviving_symbiont_hosts(deck, a, b, db)
 	if hosts.has(a.template_id) or hosts.has(b.template_id):
@@ -78,11 +78,19 @@ static func fuse(a: CardInstance, b: CardInstance, db: Db, p_uid: int) -> CardIn
 	return h
 
 
-static func compatible(fam_a: String, fam_b: String, pairs: Array) -> bool:
-	for p in pairs:
+## POR DEFECTO TODO PAR FUSIONA, incluida una familia consigo misma. `blocked` son
+## las EXCEPCIONES, y hoy está vacía.
+##
+## Era al revés —una whitelist de tres pares— y esa lista era la restricción que más
+## juego tapaba: los 32 arquetipos autorados cubren los 16 pares ORDENADOS de
+## familia, así que la whitelist dejaba 10 de esas 16 puertas cerradas sobre
+## contenido que ya estaba escrito. Invertirla no añade cartas, destapa las que ya
+## había. La perilla sigue existiendo para cerrar un par concreto en balanceo.
+static func compatible(fam_a: String, fam_b: String, blocked: Array) -> bool:
+	for p in blocked:
 		if (p[0] == fam_a and p[1] == fam_b) or (p[0] == fam_b and p[1] == fam_a):
-			return true
-	return false
+			return false
+	return true
 
 
 ## Hosts (por id de plantilla) referenciados por simbiontes que SOBREVIVEN a la

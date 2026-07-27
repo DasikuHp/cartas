@@ -38,7 +38,7 @@ dos excelentes + cuatro especificados con reglas de borde no lo es. Slice 1: par
 con umbrales + harvest. Fase 2: fusión capada + Simbionte(X). Fase 3: metamorfosis + legendaria.
 
 ## D7 — Topes anti-degeneración (objeciones (e) y (f), demostradas con aritmética)
-- Fusión: máx 1 por carta, familias compatibles por whitelist, recurso raro, herencia MAX de
+- Fusión: máx 1 por carta, familias ABIERTAS (lista de excepciones vacía), recurso raro, herencia MAX de
   contadores. Sin el cap, comprimir el mazo en 3 cartas de coste 1 con 8 efectos es LA
   estrategia dominante y mata la fase de mixeo.
 - Legendaria: duplica UNA vez, solo contadores aditivos de combate, con cap explícito. Un

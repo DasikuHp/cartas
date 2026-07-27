@@ -7,7 +7,7 @@ extends RefCounted
 var cards: Dictionary = {}      # id -> CardTemplate
 var parts: Dictionary = {}      # id -> PartTemplate
 var enemies: Dictionary = {}    # id -> EnemyTemplate
-var fusion_pairs: Array = []    # whitelist de pares de familias (GDD §4.1)
+var fusion_blocked: Array = []  # EXCEPCIONES: pares de familias que NO fusionan (GDD §4.1)
 var fusion_recipes: Array = []  # pares concretos -> carta con id propio (tenedor)
 ## Cartas autoradas por PAR ORDENADO DE FAMILIAS y brazo del tenedor. Es lo que
 ## cubre la baraja entera sin una sola fórmula de escalado (ver el _doc del JSON).
@@ -32,7 +32,7 @@ static func load_all(base_path: String = "res://data") -> Db:
 	var enc: Dictionary = _read_json_dict(base_path + "/encounters.json")
 	db._encounters = (enc.get("act1", []) as Array).duplicate(true)
 	var fr: Dictionary = _read_json_dict(base_path + "/fusion_rules.json")
-	db.fusion_pairs = (fr.get("compatible", []) as Array).duplicate(true)
+	db.fusion_blocked = (fr.get("incompatible", []) as Array).duplicate(true)
 	db.fusion_recipes = (fr.get("recipes", []) as Array).duplicate(true)
 	db.fusion_archetypes = _read_json_dict(base_path + "/fusion_archetypes.json")
 	db._check_refs()

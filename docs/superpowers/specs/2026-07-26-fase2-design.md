@@ -32,7 +32,7 @@ verde, y un commit. Los bloques 2–4 añaden playtest real (lanzar el juego, sc
 - Serialización: `CardInstance` híbrida guarda lineage + efectos combinados en el save JSON
   y se restaura sin re-derivar (el save es autocontenido, patrón D3).
 
-**`data/fusion_rules.json`**: whitelist de pares de familias compatibles (no producto
+**`data/fusion_rules.json`**: lista de EXCEPCIONES de familias (por defecto todo par fusiona; no
 cartesiano). Contenido inicial: fauces+glándulas, caparazón+membranas, fauces+caparazón.
 El validador Node comprueba que toda familia citada existe.
 

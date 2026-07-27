@@ -59,7 +59,7 @@ enemigos derrotados. El draft las ofrece siempre como primera opción.
 Los spec-tests T23/T24 codifican estos contratos con aritmética pura desde el slice 1.
 
 ### 4.1 Fusión (gene splicing) — fase 2
-- Fusiona **2 cartas** de **familias compatibles** (whitelist de tags, no producto cartesiano).
+- Fusiona **2 cartas** de **cualquier familia**, incluida una familia consigo misma. Las excepciones (hoy ninguna) viven en `data/fusion_rules.json` → `incompatible`. El tope no es el parentesco: es el plasma, el máx-1-fusión-por-carta y el tenedor.
 - La híbrida hereda **ambos** arrays de efectos y coste = `min(costes) + 1`.
 - **Cap duro anti-degeneración**: una carta solo puede fusionarse **1 vez** (las híbridas no
   re-fusionan; `fusion_lineage` con 2 entradas bloquea). El recurso de fusión (plasma) es raro.

@@ -22,7 +22,7 @@ const REASON_TEXT := {
 	"misma_instancia": "Elige dos cartas distintas.",
 	"hibrida_no_refusiona": "Una híbrida no puede volver a amalgamarse (máx 1 fusión por carta).",
 	"carta_spec": "Esa carta aún no está implementada.",
-	"familias_incompatibles": "Esas familias no son compatibles (whitelist de fusión).",
+	"familias_incompatibles": "Ese par de familias está cerrado por balanceo.",
 	"huesped_de_simbionte": "Un simbionte de tu mazo depende de esa carta: no puede consumirse.",
 	"modo_no_ofrecido": "Ese brazo del tenedor no se abre con estas dos cartas.",
 }

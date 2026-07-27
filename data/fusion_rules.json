@@ -1,18 +1,6 @@
 {
-  "compatible": [
-    [
-      "fauces",
-      "glandulas"
-    ],
-    [
-      "caparazon",
-      "membranas"
-    ],
-    [
-      "fauces",
-      "caparazon"
-    ]
-  ],
+  "_doc": "Por defecto TODO par de familias fusiona, incluida una familia consigo misma. Aqui solo van las EXCEPCIONES. Vacio = ninguna.",
+  "incompatible": [],
   "recipes": [
     {
       "a": "card_zarpazo",

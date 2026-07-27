@@ -153,7 +153,7 @@ func can_sacrifice(a: CardInstance, b: CardInstance) -> Dictionary:
 		return {"ok": false, "reason": "carta_spec"}
 	if Fusion.recipe_for(a, b, db) == "" \
 			and not Fusion.compatible(db.card(a.template_id).family,
-				db.card(b.template_id).family, db.fusion_pairs):
+				db.card(b.template_id).family, db.fusion_blocked):
 		return {"ok": false, "reason": "familias_incompatibles"}
 	return {"ok": true, "reason": ""}
 

@@ -142,14 +142,16 @@ for (const [act, nodes] of Object.entries(encounters)) {
 }
 
 // ---- reglas de fusión (GDD §4.1) ----
-if (!Array.isArray(fusionRules.compatible) || fusionRules.compatible.length === 0)
-  err("fusion_rules: whitelist vacía");
+// Ya no hay whitelist: todo par fusiona y aquí solo viven las EXCEPCIONES, así que
+// la lista VACÍA es el estado normal y no un error.
+if (!Array.isArray(fusionRules.incompatible))
+  err("fusion_rules: falta la lista `incompatible` (puede estar vacía)");
 const seenPairs = new Set();
-for (const p of fusionRules.compatible ?? []) {
-  if (!Array.isArray(p) || p.length !== 2) { err(`fusion_rules: par inválido ${JSON.stringify(p)}`); continue; }
-  for (const fam of p) if (!FAMILIES.has(fam) || fam === "ninguna") err(`fusion_rules: familia "${fam}"`);
+for (const p of fusionRules.incompatible ?? []) {
+  if (!Array.isArray(p) || p.length !== 2) { err(`fusion_rules.incompatible: par inválido ${JSON.stringify(p)}`); continue; }
+  for (const fam of p) if (!FAMILIES.has(fam) || fam === "ninguna") err(`fusion_rules.incompatible: familia "${fam}"`);
   const key = [...p].sort().join("+");
-  if (seenPairs.has(key)) err(`fusion_rules: par duplicado ${key}`);
+  if (seenPairs.has(key)) err(`fusion_rules.incompatible: par duplicado ${key}`);
   seenPairs.add(key);
 }
 

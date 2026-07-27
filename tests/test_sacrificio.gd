@@ -57,15 +57,19 @@ func test_t32_par_sin_receta_sigue_siendo_hibrida_generica() -> void:
 	assert_eq(Fusion.recipe_for(d[0], d[1], db), "")
 
 
-func test_t33_la_receta_manda_sobre_la_whitelist_de_familias() -> void:
+func test_t33_todo_par_fusiona_y_la_receta_sigue_mandando() -> void:
 	var db := Db.load_all()
-	# secrecion (membranas) + nube_acida (glandulas) NO esta en `compatible`…
-	assert_true(not Fusion.compatible("membranas", "glandulas", db.fusion_pairs),
-		"T33: ese par de familias no esta en la whitelist")
-	# …pero tiene receta, asi que fusiona igual.
+	# Ya no hay familias prohibidas: la lista de excepciones esta vacia.
+	assert_true(db.fusion_blocked.is_empty(), "T33: sin familias prohibidas")
+	assert_true(Fusion.compatible("membranas", "glandulas", db.fusion_blocked),
+		"T33: membranas+glandulas fusiona como cualquier otro par")
 	var d := _deck(["card_secrecion", "card_nube_acida"])
 	var chk := Fusion.can_fuse(d[0], d[1], d, 1, db)
-	assert_true(chk["ok"], "T33: una receta es una excepcion autorada: " + str(chk["reason"]))
+	assert_true(chk["ok"], "T33: y el par fusiona: " + str(chk["reason"]))
+	# Lo que este test protege de verdad: la receta autorada MANDA sobre la regla
+	# generica. Ese punto no depende de que el par estuviera prohibido antes.
+	assert_eq(Fusion.recipe_for(d[0], d[1], db), "card_procesion",
+		"T33: el par tiene punta de tenedor y sale la carta autorada, no una hibrida")
 
 
 func test_t34_sacrificio_cuesta_energia_y_consume_las_dos() -> void:

@@ -1,5 +1,5 @@
 extends TestCase
-## Fusión (GDD §4.1, D7): whitelist, cap duro, herencia, bloqueo de huésped,
+## Fusión (GDD §4.1, D7): familias abiertas, cap duro, herencia, bloqueo de huésped,
 ## plasma y save round-trip de la híbrida.
 
 var _uid: int = 100
@@ -43,13 +43,29 @@ func test_can_fuse_rejects_every_illegal_branch() -> void:
 	var deck: Array = [a, b]
 	assert_eq(Fusion.can_fuse(a, b, deck, 0, db)["reason"], "sin_plasma")
 	assert_eq(Fusion.can_fuse(a, a, deck, 1, db)["reason"], "misma_instancia")
-	var c := _ci("card_secrecion")  # membranas: fauces+membranas no está en la whitelist
-	assert_eq(Fusion.can_fuse(a, c, [a, c], 1, db)["reason"], "familias_incompatibles")
+	# Y lo que ANTES era ilegal ahora es el caso normal: todo par de familias fusiona,
+	# incluida una familia consigo misma.
+	var c := _ci("card_secrecion")        # membranas, contra fauces
+	assert_true(Fusion.can_fuse(a, c, [a, c], 1, db)["ok"],
+		"fauces+membranas fusiona: mas opciones que restricciones")
+	var mismo := _ci("card_mordisco_doble")   # fauces, contra fauces
+	assert_true(Fusion.can_fuse(a, mismo, [a, mismo], 1, db)["ok"],
+		"una familia fusiona consigo misma")
 	var h := Fusion.fuse(a, b, db, 999)
 	var muda := _ci("card_muda")    # caparazon: fauces+caparazon sí sería compatible
 	assert_eq(Fusion.can_fuse(h, muda, [h, muda], 1, db)["reason"], "hibrida_no_refusiona",
 		"cap duro: una carta solo se fusiona 1 vez")
 	assert_true(Fusion.can_fuse(a, b, deck, 1, db)["ok"], "el caso legal fusiona")
+
+
+## Con la lista de excepciones vacía, la rama `familias_incompatibles` no la alcanza
+## ningún dato, así que nadie volvería a tocar la perilla. Estas cinco líneas la
+## mantienen viva para el día que haya que cerrar un par en balanceo.
+func test_compatible_solo_bloquea_lo_que_diga_el_json() -> void:
+	assert_true(Fusion.compatible("fauces", "membranas", []), "sin excepciones, todo vale")
+	assert_true(Fusion.compatible("fauces", "fauces", []), "y una familia consigo misma")
+	assert_true(not Fusion.compatible("fauces", "membranas", [["membranas", "fauces"]]),
+		"la excepción sigue sin ser direccional: bloquea en los dos sentidos")
 
 
 func test_can_fuse_blocks_symbiont_host_by_id_not_family() -> void:
