@@ -16,6 +16,11 @@ signal hand_chosen(character: String)
 const CHARACTERS := [
 	{"id": "leproso", "name": "EL LEPROSO", "art": "res://assets/hands/menu/menu_leproso.png"},
 	{"id": "burgues", "name": "EL BURGUÉS", "art": "res://assets/hands/menu/menu_burgues.png"},
+	# El mago ya tiene manos pero aún no tiene mazo: se deja VER en el carrusel
+	# y elegirlo avisa en vez de arrancar. Cuando exista su mazo, playable=true
+	# y no hay que tocar nada más.
+	{"id": "mago", "name": "EL MAGO — SIN MAZO AÚN",
+		"art": "res://assets/hands/menu/menu_mago.png", "playable": false},
 ]
 const ART_HEIGHT := 560.0          # alto en pantalla de la pareja seleccionada
 const SPACING := 470.0             # distancia entre centros del carrusel
@@ -179,8 +184,15 @@ func _select(idx: int) -> void:
 
 
 ## Elegir: golpe de escala —el mismo lenguaje del resto del juego— y se emite el
-## personaje cuando el golpe ya se ve.
+## personaje cuando el golpe ya se ve. Un personaje sin mazo todavía no arranca:
+## sacude la placa y se queda — mirar sí, jugar aún no.
 func _choose() -> void:
+	if not bool(CHARACTERS[_idx].get("playable", true)):
+		_squash = maxf(_squash, 0.5)
+		var tw := TweenKit.scale_tween(_plaque)
+		tw.tween_property(_plaque, "scale", Vector2(1.12, 1.12), 0.09)
+		tw.tween_property(_plaque, "scale", Vector2.ONE, 0.18)
+		return
 	_chosen = true
 	_squash = 1.0
 	await TweenKit.wait(self, 0.25)

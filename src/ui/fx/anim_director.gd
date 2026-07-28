@@ -151,11 +151,15 @@ func _damage(p: Dictionary, is_hit: bool) -> void:
 	else:
 		Sfx.play("hit")
 	if on_player:
-		Vfx.blood_veil(_layer, 0.35 + 0.5 * weight)
-		Vfx.punch(_arena, 0.03 + 0.05 * weight)
+		# RECIBIR tiene que doler en pantalla (28 jul: "que se vea mucho más"):
+		# velo de sangre denso, destello rojo de borde a borde y la arena
+		# encajando el golpe entero.
+		Vfx.blood_veil(_layer, 0.55 + 0.45 * weight)
+		Vfx.screen_flash(_layer, SymTheme.DMG_RED, 0.22 + 0.3 * weight, 0.3)
+		Vfx.punch(_arena, 0.06 + 0.08 * weight)
 	if _shake != null:
-		# Encajar un golpe sacude bastante más que darlo.
-		_shake.add_trauma(TweenKit.trauma_for(amount) * (1.7 if on_player else 1.0))
+		# Encajar un golpe sacude MUCHO más que darlo.
+		_shake.add_trauma(TweenKit.trauma_for(amount) * (2.6 if on_player else 1.0))
 	# Hitstop: congela el juego un instante para que el golpe pese. Los timers
 	# del director ignoran time_scale, así que la reproducción no se cuelga.
 	var stop := TweenKit.hitstop_for(amount)

@@ -64,7 +64,7 @@ const ALTAR_DROP := Rect2(46.0, 392.0, 348.0, 396.0)
 ## la pone en grande para leerla con calma, con el texto COMPLETO debajo por si
 ## a la carta mejorada ya no le cabe en su ventana. Vale para los dos mazos: la
 ## carta se dibuja con su propio marco.
-const READ_RECT := Rect2(1170.0, 140.0, 580.0, 380.0)
+const READ_RECT := Rect2(1290.0, 140.0, 580.0, 380.0)
 const READ_SCALE := 1.5
 
 var engine: CombatEngine

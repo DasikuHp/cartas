@@ -44,6 +44,15 @@ const POSES := {
 		"fist": Vector2(0.46, 0.03),     # puño — energía
 		"graft": Vector2(0.46, 0.02),    # dedos anudados — fusión
 	},
+	# EL MAGO: solo las 4 básicas — su mazo llega más adelante y sus gestos
+	# temáticos (fuego, escarcha, hierba) los pedirá el mazo cuando exista.
+	# Medidas con scripts/hand_poses_shots.gd, como todas.
+	"mago": {
+		"point": Vector2(0.355, 0.052),  # yema del índice (garra)
+		"pinch": Vector2(0.16, 0.13),    # donde se tocan las dos garras
+		"flip": Vector2(0.554, 0.037),   # yema del corazón — DAÑO
+		"ok": Vector2(0.472, 0.046),     # el dedo más alto del abanico — DEFENSA
+	},
 	# Medidas con scripts/hand_poses_shots.gd: captura cada pose con una cruz en
 	# el punto del ratón y se corrige hasta que la yema cae en la cruz.
 	"burgues": {
