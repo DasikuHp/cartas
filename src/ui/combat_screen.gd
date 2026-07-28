@@ -633,8 +633,11 @@ func _play(cv: CardView, target) -> void:
 		if fam == "arcano":
 			var glyph := Vfx.arcane_glyph(_fx, hand_at)
 			await glyph.finished
+			# El glifo estalla: el puñetazo del slime (cast_arcano_3) remata y
+			# cae en la actitud — el estallido ES el impacto del arcano.
 			if is_instance_valid(_hand_cursor):
-				_hand_cursor.set_pose(_flip_attitude, true)
+				_hand_cursor.set_pose("cast_arcano_3", true, _flip_attitude)
+				_hand_cursor.jab(1)
 		elif Vfx.ELEMENT_COLOR.has(fam):
 			var tv: ActorView = _enemy_views.get(target, null) if target != null else null
 			if tv != null and is_instance_valid(tv):

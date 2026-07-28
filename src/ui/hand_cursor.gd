@@ -61,18 +61,17 @@ const POSES := {
 		"cast_fuego": Vector2(0.421, 0.010),
 		"cast_fuego_2": Vector2(0.499, 0.0),
 		"cast_escarcha": Vector2(0.472, 0.011),
-		# escarcha_2: el píxel más alto es un copo suelto a la derecha; la punta
-		# se ancla a la cresta del dedo corazón, no al copo.
-		"cast_escarcha_2": Vector2(0.46, 0.012),
+		"cast_escarcha_2": Vector2(0.471, 0.010),
 		"cast_hierba": Vector2(0.417, 0.010),
 		"cast_hierba_2": Vector2(0.489, 0.009),
 		"cast_arcano": Vector2(0.480, 0.012),
 		"cast_arcano_2": Vector2(0.474, 0.011),
+		"cast_arcano_3": Vector2(0.471, 0.0),
 		# El _3 es el DISPARO: el puñetazo del slime lanza el hechizo. Se pone
 		# por código al nacer el proyectil, no por la cadena.
 		"cast_fuego_3": Vector2(0.333, 0.0),
 		"cast_escarcha_3": Vector2(0.315, 0.0),
-		"cast_hierba_3": Vector2(0.5, 0.01),
+		"cast_hierba_3": Vector2(0.348, 0.0),
 		# Fusiones: un cast por PAR de familias, en el orden de FAM_ORDER.
 		"cast_fuego_escarcha": Vector2(0.604, 0.008),
 		"cast_fuego_hierba": Vector2(0.484, 0.010),
