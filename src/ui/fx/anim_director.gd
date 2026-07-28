@@ -194,6 +194,9 @@ func _power(p: Dictionary) -> void:
 		var at := view.hit_point() - Vector2(0.0, 40.0)
 		Vfx.impact(_layer, at, SymTheme.power_color(id), 0.3)
 		DamageNumber.spawn(_layer, at, int(p.get("stacks", 0)), "power")
+		# Estados del mago con sello dibujado: la estampa se clava sobre el
+		# bicho, como el sello de deuda — el estado entra dibujado, no tintado.
+		Vfx.seal_stamp(_layer, view.hit_point(), id)
 	Sfx.play("pudredumbre")
 
 

@@ -622,16 +622,31 @@ func _play(cv: CardView, target) -> void:
 	_hand.refresh_playable(engine.player.energy)
 	_set_energy(engine.player.energy)
 	await TweenKit.wait(self, TweenKit.CARD_PLAY_RISE_TIME)
-	# EL MAGO: la carta elemental con objetivo lanza su proyectil de la mano al
-	# enemigo ANTES de que caigan los números — la animación ES el ataque.
-	if _run != null and _run.character == "mago" and target != null and not cv.card.is_hybrid():
+	# EL MAGO: la animación ES el ataque, y va ANTES de que caigan los números.
+	# Elemental con objetivo: el proyectil vuela de la mano al enemigo. Sin
+	# objetivo: el impacto revienta sobre TU barra. Arcano: no viaja — el glifo
+	# gira sobre la mano y estalla ahí. En los tres casos la ACTITUD (peineta/OK)
+	# llega AL IMPACTAR, no antes — como la moneda pone la suya al caer.
+	if _run != null and _run.character == "mago" and not cv.card.is_hybrid():
 		var fam: String = _db.card(cv.card.template_id).family
-		if Vfx.ELEMENT_COLOR.has(fam):
-			var tv: ActorView = _enemy_views.get(target, null)
+		var hand_at: Vector2 = _hand_cursor.position + Vector2(20.0, -60.0)
+		if fam == "arcano":
+			var glyph := Vfx.arcane_glyph(_fx, hand_at)
+			await glyph.finished
+			if is_instance_valid(_hand_cursor):
+				_hand_cursor.set_pose(_flip_attitude, true)
+		elif Vfx.ELEMENT_COLOR.has(fam):
+			var tv: ActorView = _enemy_views.get(target, null) if target != null else null
 			if tv != null and is_instance_valid(tv):
-				var flight := Vfx.projectile(_fx,
-					_hand_cursor.position + Vector2(20.0, -60.0), tv.hit_point(), fam)
+				var flight := Vfx.projectile(_fx, hand_at, tv.hit_point(), fam)
 				await flight.finished
+			else:
+				# Que se vea la cadena cast_X → cast_X_2 antes del estallido.
+				await TweenKit.wait(self, 0.35)
+				Vfx.impact_burst(_fx, _player_view.hit_point(), fam)
+			if is_instance_valid(_hand_cursor):
+				_hand_cursor.set_pose(_flip_attitude, true)
+				_hand_cursor.punch(0.8)
 	await _director.playback()
 	# DOBLE O NADA: si la tirada dejó bote, el tenedor decide. El bucle aguanta
 	# los relances encadenados; perder o cobrar siempre lo cierra.

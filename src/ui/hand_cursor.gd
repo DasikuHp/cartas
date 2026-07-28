@@ -54,9 +54,15 @@ const POSES := {
 		"ok": Vector2(0.472, 0.046),     # el dedo más alto del abanico — DEFENSA
 		# Los CAST por elemento llegan con el arte: el sprite solo se monta si
 		# su PNG existe, y estas puntas se medirán entonces con el harness.
+		# Cada elemento son DOS frames encadenados: nace en la palma (cast_X) y
+		# crece/suelta (cast_X_2). El arcano no viaja: su glifo gira en la mano.
 		"cast_fuego": Vector2(0.5, 0.5),
+		"cast_fuego_2": Vector2(0.5, 0.5),
 		"cast_escarcha": Vector2(0.5, 0.5),
+		"cast_escarcha_2": Vector2(0.5, 0.5),
 		"cast_hierba": Vector2(0.5, 0.5),
+		"cast_hierba_2": Vector2(0.5, 0.5),
+		"cast_arcano": Vector2(0.5, 0.5),
 	},
 	# Medidas con scripts/hand_poses_shots.gd: captura cada pose con una cruz en
 	# el punto del ratón y se corrige hasta que la yema cae en la cruz.
@@ -314,7 +320,13 @@ func react_to_card(db: Db, card: CardInstance) -> void:
 	if character == "mago" and not card.is_hybrid():
 		var cast := "cast_" + db.card(card.template_id).family
 		if _sprites.has(cast):
-			set_pose(cast, true, attitude)
+			# Dos frames encadenados: el elemento nace (cast_X) y crece/suelta
+			# (cast_X_2). La ACTITUD no va aquí: la pone el combate cuando el
+			# proyectil IMPACTA — igual que la moneda la pone al caer.
+			if _sprites.has(cast + "_2"):
+				set_pose_chain([cast, cast + "_2"])
+			else:
+				set_pose(cast, true, attitude)
 			return
 	for entry in EFFECT_POSE.get(character, []):
 		if ops.has(entry[0]) and _sprites.has(entry[1]):
