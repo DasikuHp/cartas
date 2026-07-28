@@ -16,11 +16,7 @@ signal hand_chosen(character: String)
 const CHARACTERS := [
 	{"id": "leproso", "name": "EL LEPROSO", "art": "res://assets/hands/menu/menu_leproso.png"},
 	{"id": "burgues", "name": "EL BURGUÉS", "art": "res://assets/hands/menu/menu_burgues.png"},
-	# El mago aún no tiene mazo propio: juega con el del leproso PRESTADO (la
-	# placa lo dice) para poder ver su mano en combate. Cuando exista su mazo,
-	# se quita el apellido de la placa y RunState le da su STARTER — nada más.
-	{"id": "mago", "name": "EL MAGO — MAZO PRESTADO",
-		"art": "res://assets/hands/menu/menu_mago.png"},
+	{"id": "mago", "name": "EL MAGO", "art": "res://assets/hands/menu/menu_mago.png"},
 ]
 const ART_HEIGHT := 560.0          # alto en pantalla de la pareja seleccionada
 const SPACING := 470.0             # distancia entre centros del carrusel

@@ -5,13 +5,14 @@ extends TestCase
 
 func test_db_loads_all_content() -> void:
 	var db := Db.load_all()
-	assert_eq(db.all_cards().size(), 56,
-		"56 plantillas: 27 del leproso + 29 del burgués (COIN-FLIP)")
-	var coinflip := 0
+	assert_eq(db.all_cards().size(), 85,
+		"85 plantillas: 27 del leproso + 29 del burgués + 29 del mago")
+	var por_deck := {"leproso": 0, "coinflip": 0, "mago": 0}
 	for t in db.all_cards():
-		if t.deck == "coinflip":
-			coinflip += 1
-	assert_eq(coinflip, 29, "las 29 del burgués llevan su campo deck — una sin él se filtraría al pool del leproso")
+		por_deck[t.deck] = int(por_deck[t.deck]) + 1
+	assert_eq(por_deck["coinflip"], 29,
+		"las 29 del burgués llevan su campo deck — una sin él se filtraría al pool del leproso")
+	assert_eq(por_deck["mago"], 29, "y las 29 del mago igual")
 	assert_eq(db.all_parts().size(), 10, "10 plantillas de parte")
 	assert_eq(db.enemies.size(), 8, "8 enemigos")
 	assert_eq(db.encounters().size(), 6, "6 nodos en acto 1")

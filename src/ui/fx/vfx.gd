@@ -350,17 +350,104 @@ static func milestone(parent: Control, pos: Vector2, color: Color) -> void:
 	screen_flash(parent, color, 0.3, 0.3)
 
 
+# --- LOS PROYECTILES del mago (mazo 3) ----------------------------------------
+## Clon del patrón de la moneda: un asset dibujado vuela de la mano al enemigo
+## y el impacto revienta en aditivo. Check-first en cada pieza: si el PNG del
+## elemento aún no existe, vuela una esfera luminosa tintada — al soltar los
+## ficheros con estos nombres, el arte entra sin tocar código.
+
+const ELEMENT_COLOR := {
+	"fuego": Color("e2762c"),
+	"escarcha": Color("7fb8d9"),
+	"hierba": Color("6fae4a"),
+}
+const BOLA := "res://assets/cards/art/mago/vfx/vfx_bola_%s_%d.png"
+const IMPACTO := "res://assets/cards/art/mago/vfx/vfx_impacto_%s.png"
+const PROJ_SIZE := 96.0
+const PROJ_TIME := 0.42
+const PROJ_ARC := 110.0            # cuánto sube el arco a mitad de vuelo
+
+## Lanza el proyectil del elemento. Devuelve el Tween del vuelo para que quien
+## lo lanza pueda esperarlo (`await tw.finished`) antes de soltar los números.
+static func projectile(parent: Control, from: Vector2, to: Vector2, element: String) -> Tween:
+	var color: Color = ELEMENT_COLOR.get(element, Color.WHITE)
+	var f1 := BOLA % [element, 1]
+	var f2 := BOLA % [element, 2]
+	var node := TextureRect.new()
+	if ResourceLoader.exists(f1):
+		node.texture = load(f1)
+	else:
+		# Aún sin arte: esfera luminosa del color del elemento, en aditivo.
+		node.texture = dot_texture()
+		node.material = SymTheme.glow_material()
+		node.modulate = color
+	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	node.size = Vector2(PROJ_SIZE, PROJ_SIZE)
+	node.pivot_offset = node.size / 2.0
+	node.position = from - node.size / 2.0
+	node.z_index = 260
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(node)
+	# Estela del color del elemento, saliendo de la mano.
+	trail(parent, from, color)
+	var has_frames := ResourceLoader.exists(f1) and ResourceLoader.exists(f2)
+	var tex1: Texture2D = node.texture
+	var tex2: Texture2D = load(f2) if has_frames else null
+	# Arco: recta entre mano y herida, levantada por un seno a mitad de vuelo.
+	# Con arte, los frames 1↔2 alternan en el aire (nacer/estirada).
+	var fly := func(t: float) -> void:
+		var pos := from.lerp(to, t) + Vector2(0.0, -PROJ_ARC * sin(PI * t))
+		node.position = pos - node.size / 2.0
+		node.rotation = (to - from).angle() * minf(t * 2.0, 1.0)
+		if has_frames:
+			node.texture = tex1 if int(t * 12.0) % 2 == 0 else tex2
+	var tw := node.create_tween()
+	tw.tween_method(fly, 0.0, 1.0, PROJ_TIME)
+	tw.tween_callback(func() -> void:
+		_projectile_impact(parent, to, element, color)
+		node.queue_free())
+	return tw
+
+
+static func _projectile_impact(parent: Control, at: Vector2, element: String, color: Color) -> void:
+	var path := IMPACTO % element
+	if ResourceLoader.exists(path):
+		# El estallido dibujado, en aditivo: su negro no dibuja, solo la luz.
+		var boom := TextureRect.new()
+		boom.texture = load(path)
+		boom.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		boom.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		boom.size = Vector2(280.0, 280.0)
+		boom.pivot_offset = boom.size / 2.0
+		boom.position = at - boom.size / 2.0
+		boom.material = SymTheme.glow_material()
+		boom.scale = Vector2.ONE * 0.4
+		boom.z_index = 259
+		boom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(boom)
+		var tw := boom.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(boom, "scale", Vector2.ONE * 1.2, 0.26) \
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tw.tween_property(boom, "modulate:a", 0.0, 0.5).set_delay(0.1)
+		tw.chain().tween_callback(boom.queue_free)
+	impact(parent, at, color, 0.55)
+	ring(parent, at, color, 150.0, 0.3)
+
+
 # --- LA MONEDA del burgués (mazo 2) -------------------------------------------
 ## Arte REAL del mazo, no procedural: la cara y la cruz son los PNG del usuario
 ## y el estallido de oro y el sello de deuda son los VFX dibujados del mazo. El
 ## único papel del código es moverlos — el tema sigue viviendo en el dibujo.
 
-## Las dos caras DEFINITIVAS son las del traspaso (HANDOFF_COINFLIP §5): el
-## burgués retratado en su propia moneda. Hasta que esos PNG existan, la moneda
-## vuela con un disco de oro neutro generado aquí — check-first: se sueltan los
-## ficheros con estos nombres y el VFX los coge solo, sin tocar código.
-const COIN_CARA := "res://assets/cards/art/coinflip/vfx/moneda_cara.png"
-const COIN_CRUZ := "res://assets/cards/art/coinflip/vfx/moneda_cruz.png"
+## La moneda vuela con el disco de oro neutro generado aquí. La carga
+## automática por nombre de fichero se quitó a propósito (28 jul): por esa
+## puerta entraron renombradas las caras de kipá y menorá descartadas el 27 —
+## sobre un mazo de DEUDA/MORA/EMBARGO funcionan como el tropo antisemita del
+## "judío avaro", lo dibuje quien lo dibuje. Cuando exista el arte acordado (el
+## BURGUÉS retratado en su propia moneda: chistera, papada, monóculo, puro —
+## HANDOFF_COINFLIP §5), se cablea aquí a mano, mirándolo antes.
 const COIN_ORO := [
 	"res://assets/cards/art/coinflip/vfx/vfx_oro_1.png",
 	"res://assets/cards/art/coinflip/vfx/vfx_oro_2.png",
@@ -375,14 +462,11 @@ const COIN_SPINS := 5.0      # vueltas completas en el aire
 ## alternando con la escala X, como gira una moneda de verdad) y cae mostrando
 ## lo que el motor ya tiró. La animación enseña el resultado, jamás lo maquilla.
 ## `on_land` recibe won al aterrizar — ahí la mano pone su actitud.
-## Disco de oro provisional (cara clara, cruz oscura) mientras no exista el arte
-## definitivo de la moneda. Borde más oscuro para que gire legible.
+## Disco de oro (cara clara, cruz oscura) mientras no exista el arte acordado.
+## Borde más oscuro para que gire legible.
 static var _coin_fallback: Dictionary = {}
 
 static func _coin_texture(face_cara: bool) -> Texture2D:
-	var path := COIN_CARA if face_cara else COIN_CRUZ
-	if ResourceLoader.exists(path):
-		return load(path)
 	var key := "cara" if face_cara else "cruz"
 	if not _coin_fallback.has(key):
 		var s := 128

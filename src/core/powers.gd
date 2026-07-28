@@ -31,6 +31,8 @@ const LABEL := {
 	"deuda": "Deuda",
 	"mora": "Mora",
 	"embargo": "Embargo",
+	"quemadura": "Quemadura",
+	"enredo": "Enredo",
 }
 
 
@@ -169,6 +171,47 @@ class Embargo:
 		id = "embargo"
 
 
+class Quemadura:
+	extends Power
+	## EL FUEGO DEL MAGO: muerde HP = stacks al fin del turno del dueño y mengua
+	## 1 — la misma aritmética que la Pudredumbre, otra carne. Se mantiene aparte
+	## a propósito: cada mazo tiene su escalera y sus nombres, y mezclar los
+	## estados rompería la lectura ("¿por qué mi fuego se llama podredumbre?").
+
+	func _init() -> void:
+		id = "quemadura"
+
+	func _on_attach() -> void:
+		_listen("turn_ended", _on_turn_ended)
+
+	func _on_turn_ended(p: Dictionary) -> void:
+		if p.get("who") != owner or stacks <= 0:
+			return
+		engine.queue.enqueue(Actions.lose_hp(null, owner, stacks))
+		stacks -= 1
+		if stacks <= 0:
+			owner.remove_power(self)
+
+
+class Enredo:
+	extends Power
+	## LA MALA HIERBA NO SE VA SOLA: muerde HP = stacks al fin del turno del
+	## dueño y NO decae — se queda hasta el final del combate. Por eso sus
+	## importes en carta son bajos: pocos stacks que muerden todos los turnos
+	## valen más que muchos que se van.
+
+	func _init() -> void:
+		id = "enredo"
+
+	func _on_attach() -> void:
+		_listen("turn_ended", _on_turn_ended)
+
+	func _on_turn_ended(p: Dictionary) -> void:
+		if p.get("who") != owner or stacks <= 0:
+			return
+		engine.queue.enqueue(Actions.lose_hp(null, owner, stacks))
+
+
 class Thorns:
 	extends Power
 	## Reacciona SOLO a ataques (is_attack) que dañen al dueño: encola daño al
@@ -228,5 +271,9 @@ static func make(power_id: String) -> Power:
 			return Mora.new()
 		"embargo":
 			return Embargo.new()
+		"quemadura":
+			return Quemadura.new()
+		"enredo":
+			return Enredo.new()
 	assert(false, "power desconocido: " + power_id)
 	return null

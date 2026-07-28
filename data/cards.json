@@ -1125,5 +1125,182 @@
       { "op": "damage", "amount": 18, "target": "enemy" },
       { "op": "apply_power", "power": "embargo", "stacks": 1, "target": "self" },
       { "op": "exhaust_self" } ],
+    "tags": [ "legendaria" ] },
+
+  { "id": "card_chispazo", "name": "Chispazo", "type": "attack", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "starter", "tier": 1,
+    "text": "Inflige 6 de daño.",
+    "effects": [ { "op": "damage", "amount": 6, "target": "enemy" } ] },
+
+  { "id": "card_muro_escarcha", "name": "Muro de Escarcha", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 1, "rarity": "starter", "tier": 1,
+    "text": "Gana 5 de bloqueo.",
+    "effects": [ { "op": "block", "amount": 5, "target": "self" } ] },
+
+  { "id": "card_sifon", "name": "Sifón Arcano", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "starter", "tier": 1,
+    "text": "Roba 2 cartas.",
+    "effects": [ { "op": "draw", "amount": 2 } ] },
+
+  { "id": "card_doble_llama", "name": "Doble Llama", "type": "attack", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Inflige 3 de daño dos veces.",
+    "effects": [
+      { "op": "damage", "amount": 3, "target": "enemy" },
+      { "op": "damage", "amount": 3, "target": "enemy" } ] },
+
+  { "id": "card_zarza", "name": "Zarza", "type": "skill", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Inflige 3 de daño y aplica 3 de Enredo: la mala hierba no se va sola.",
+    "effects": [
+      { "op": "damage", "amount": 3, "target": "enemy" },
+      { "op": "apply_power", "power": "enredo", "stacks": 3, "target": "enemy" } ] },
+
+  { "id": "card_pira", "name": "Pira", "type": "attack", "family": "fuego", "deck": "mago", "cost": 2, "rarity": "common", "tier": 1,
+    "text": "Inflige 12 de daño.",
+    "effects": [ { "op": "damage", "amount": 12, "target": "enemy" } ] },
+
+  { "id": "card_brasas", "name": "Brasas", "type": "attack", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Inflige 3 de daño y aplica 3 de Quemadura.",
+    "effects": [
+      { "op": "damage", "amount": 3, "target": "enemy" },
+      { "op": "apply_power", "power": "quemadura", "stacks": 3, "target": "enemy" } ] },
+
+  { "id": "card_glaciar", "name": "Glaciar", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 2, "rarity": "common", "tier": 1,
+    "text": "Gana 11 de bloqueo.",
+    "effects": [ { "op": "block", "amount": 11, "target": "self" } ] },
+
+  { "id": "card_escudo_hielo", "name": "Escudo de Hielo", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Gana 4 de bloqueo y 1 de Espinas.",
+    "effects": [
+      { "op": "block", "amount": 4, "target": "self" },
+      { "op": "apply_power", "power": "thorns", "stacks": 1, "target": "self" } ] },
+
+  { "id": "card_savia_negra", "name": "Savia Negra", "type": "skill", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Aplica 2 de Enredo a TODOS los enemigos.",
+    "effects": [ { "op": "apply_power", "power": "enredo", "stacks": 2, "target": "all_enemies" } ] },
+
+  { "id": "card_fotosintesis", "name": "Fotosíntesis", "type": "skill", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Gana 3 de Regeneración. Consumir.",
+    "effects": [
+      { "op": "apply_power", "power": "regen", "stacks": 3, "target": "self" },
+      { "op": "exhaust_self" } ] },
+
+  { "id": "card_chispa", "name": "Chispa", "type": "skill", "family": "arcano", "deck": "mago", "cost": 0, "rarity": "common", "tier": 1,
+    "text": "Roba 1 carta.",
+    "effects": [ { "op": "draw", "amount": 1 } ] },
+
+  { "id": "card_conducto", "name": "Conducto", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Gana 1 de energía y roba 1 carta.",
+    "effects": [ { "op": "energy", "amount": 1 }, { "op": "draw", "amount": 1 } ] },
+
+  { "id": "card_niebla", "name": "Niebla Helada", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Gana 4 de bloqueo. Simbiosis — si jugaste una carta de FUEGO este combate: gana 2 de Espinas (el vapor corta).",
+    "effects": [ { "op": "block", "amount": 4, "target": "self" } ],
+    "symbiosis": { "host": "family:fuego", "zone": "played_this_combat", "effects": [
+      { "op": "apply_power", "power": "thorns", "stacks": 2, "target": "self" } ] } },
+
+  { "id": "card_polen", "name": "Polen Ardiente", "type": "attack", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Inflige 3 de daño y aplica 2 de Enredo. Simbiosis — si tienes Sifón Arcano en la mano: roba 1 carta.",
+    "effects": [
+      { "op": "damage", "amount": 3, "target": "enemy" },
+      { "op": "apply_power", "power": "enredo", "stacks": 2, "target": "enemy" } ],
+    "symbiosis": { "host": "card_sifon", "zone": "in_hand", "effects": [
+      { "op": "draw", "amount": 1 } ] } },
+
+  { "id": "card_espejismo", "name": "Espejismo", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Gana 3 de bloqueo. Simbiosis — si tienes una carta de ESCARCHA en la mano: roba 1 carta.",
+    "effects": [ { "op": "block", "amount": 3, "target": "self" } ],
+    "symbiosis": { "host": "family:escarcha", "zone": "in_hand", "effects": [
+      { "op": "draw", "amount": 1 } ] } },
+
+  { "id": "card_rescoldo", "name": "Rescoldo", "type": "skill", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
+    "text": "Aplica 6 de Quemadura.",
+    "effects": [ { "op": "apply_power", "power": "quemadura", "stacks": 6, "target": "enemy" } ] },
+
+  { "id": "card_tridente_igneo", "name": "Tridente Ígneo", "type": "attack", "family": "fuego", "deck": "mago", "cost": 2, "rarity": "rare", "tier": 2,
+    "text": "Inflige 5 de daño tres veces.",
+    "effects": [
+      { "op": "damage", "amount": 5, "target": "enemy" },
+      { "op": "damage", "amount": 5, "target": "enemy" },
+      { "op": "damage", "amount": 5, "target": "enemy" } ] },
+
+  { "id": "card_fortaleza", "name": "Fortaleza Boreal", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 2, "rarity": "rare", "tier": 2,
+    "text": "Gana 8 de bloqueo y 3 de Espinas.",
+    "effects": [
+      { "op": "block", "amount": 8, "target": "self" },
+      { "op": "apply_power", "power": "thorns", "stacks": 3, "target": "self" } ] },
+
+  { "id": "card_clorofila", "name": "Clorofila", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "rare", "tier": 2,
+    "text": "Roba 2 cartas y gana 1 de energía.",
+    "effects": [ { "op": "draw", "amount": 2 }, { "op": "energy", "amount": 1 } ] },
+
+  { "id": "card_supernova", "name": "LA SUPERNOVA", "type": "attack", "family": "fuego", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
+    "text": "Inflige 14 de daño y gana 10 de bloqueo. Consumir.",
+    "effects": [
+      { "op": "damage", "amount": 14, "target": "enemy" },
+      { "op": "block", "amount": 10, "target": "self" },
+      { "op": "exhaust_self" } ],
+    "tags": [ "legendaria" ] },
+
+  { "id": "card_invierno", "name": "EL INVIERNO", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
+    "text": "Gana 20 de bloqueo y 5 de Espinas. Consumir.",
+    "effects": [
+      { "op": "block", "amount": 20, "target": "self" },
+      { "op": "apply_power", "power": "thorns", "stacks": 5, "target": "self" },
+      { "op": "exhaust_self" } ],
+    "tags": [ "legendaria" ] },
+
+  { "id": "card_selva", "name": "LA SELVA", "type": "skill", "family": "hierba", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
+    "text": "Aplica 5 de Enredo a TODOS los enemigos y roba 2 cartas. Consumir.",
+    "effects": [
+      { "op": "apply_power", "power": "enredo", "stacks": 5, "target": "all_enemies" },
+      { "op": "draw", "amount": 2 },
+      { "op": "exhaust_self" } ],
+    "tags": [ "legendaria" ] },
+
+  { "id": "card_piromancia", "name": "LA PIROMANCIA", "type": "attack", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "legendary", "tier": 3,
+    "text": "Inflige 9 de daño y aplica 4 de Quemadura. Consumir.",
+    "effects": [
+      { "op": "damage", "amount": 9, "target": "enemy" },
+      { "op": "apply_power", "power": "quemadura", "stacks": 4, "target": "enemy" },
+      { "op": "exhaust_self" } ],
+    "tags": [ "legendaria" ] },
+
+  { "id": "card_avatar", "name": "EL AVATAR DE MUSGO", "type": "skill", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "legendary", "tier": 3,
+    "text": "Gana 5 de Regeneración y aplica 4 de Enredo. Consumir.",
+    "effects": [
+      { "op": "apply_power", "power": "regen", "stacks": 5, "target": "self" },
+      { "op": "apply_power", "power": "enredo", "stacks": 4, "target": "enemy" },
+      { "op": "exhaust_self" } ],
+    "tags": [ "legendaria" ] },
+
+  { "id": "card_tormenta", "name": "LA TORMENTA ARCANA", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "legendary", "tier": 3,
+    "text": "Roba 3 cartas y gana 2 de energía. Consumir.",
+    "effects": [
+      { "op": "draw", "amount": 3 },
+      { "op": "energy", "amount": 2 },
+      { "op": "exhaust_self" } ],
+    "tags": [ "legendaria" ] },
+
+  { "id": "card_cero_absoluto", "name": "EL CERO ABSOLUTO", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
+    "text": "Gana 16 de bloqueo y 3 de Fuerza. Consumir.",
+    "effects": [
+      { "op": "block", "amount": 16, "target": "self" },
+      { "op": "apply_power", "power": "strength", "stacks": 3, "target": "self" },
+      { "op": "exhaust_self" } ],
+    "tags": [ "legendaria" ] },
+
+  { "id": "card_erupcion", "name": "LA ERUPCIÓN", "type": "attack", "family": "fuego", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
+    "text": "Inflige 11 de daño dos veces y aplica 4 de Quemadura. Consumir.",
+    "effects": [
+      { "op": "damage", "amount": 11, "target": "enemy" },
+      { "op": "damage", "amount": 11, "target": "enemy" },
+      { "op": "apply_power", "power": "quemadura", "stacks": 4, "target": "enemy" },
+      { "op": "exhaust_self" } ],
+    "tags": [ "legendaria" ] },
+
+  { "id": "card_bosque", "name": "EL BOSQUE HAMBRIENTO", "type": "attack", "family": "hierba", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
+    "text": "Inflige 8 de daño, aplica 6 de Enredo y roba 1 carta. Consumir.",
+    "effects": [
+      { "op": "damage", "amount": 8, "target": "enemy" },
+      { "op": "apply_power", "power": "enredo", "stacks": 6, "target": "enemy" },
+      { "op": "draw", "amount": 1 },
+      { "op": "exhaust_self" } ],
     "tags": [ "legendaria" ] }
 ]

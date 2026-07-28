@@ -23,14 +23,25 @@ const err = (msg) => errors.push(msg);
 const OPS = new Set(["damage", "block", "draw", "energy", "apply_power", "heal", "exhaust_self", "flip", "pay_debt"]);
 const TARGETS = new Set(["enemy", "self", "all_enemies"]);
 // La escalera de la carne (pudredumbre → gangrena → lepra), la del oro
-// (deuda → mora → embargo, sobre el JUGADOR) y los de siempre.
-const POWERS = new Set(["strength", "pudredumbre", "gangrena", "lepra", "thorns", "regen", "deuda", "mora", "embargo"]);
+// (deuda → mora → embargo, sobre el JUGADOR), los elementales del mago
+// (quemadura muerde y mengua; enredo muerde y NO se va solo) y los de siempre.
+const POWERS = new Set(["strength", "pudredumbre", "gangrena", "lepra", "thorns", "regen",
+  "deuda", "mora", "embargo", "quemadura", "enredo"]);
+// DoTs que cuentan 1:1 como daño en las bandas de balance (diferidos y se
+// pierden al matar: valoración conservadora, la misma del veneno).
+const DOT_POWERS = new Set(["pudredumbre", "quemadura", "enredo"]);
 const RARITIES = new Set(["starter", "common", "rare", "legendary"]);
-// FAMILIES = las del CUERPO (partes, fusión, escalera). Las cartas admiten además
-// las cuatro del mazo 2 — el burgués no aporta partes de criatura.
+// FAMILIES = las del CUERPO (partes, fusión, escalera). Cada mazo trae las
+// suyas de carta, y una carta con familia de otro mazo es un dedazo que
+// filtraría al pool equivocado sin que ningún test lo vea.
 const FAMILIES = new Set(["fauces", "caparazon", "glandulas", "membranas", "ninguna"]);
-const CARD_FAMILIES = new Set([...FAMILIES, "contrato", "patrimonio", "interes", "influencia"]);
-const DECKS = new Set(["leproso", "coinflip"]);
+const DECK_FAMILIES = {
+  leproso: new Set([...FAMILIES]),
+  coinflip: new Set(["contrato", "patrimonio", "interes", "influencia"]),
+  mago: new Set(["fuego", "escarcha", "hierba", "arcano"]),
+};
+const CARD_FAMILIES = new Set(Object.values(DECK_FAMILIES).flatMap((s) => [...s]));
+const DECKS = new Set(Object.keys(DECK_FAMILIES));
 const STATS = new Set(["damage_bonus", "block_bonus", "pudredumbre_bonus", "block_on_turn_start", "heal_on_turn_start", "max_hp_bonus"]);
 const KEYWORDS = new Set(["colmillos", "colmillos_por_nivel", "espinas_1", "espinas_por_nivel", "digestion", "digestion_por_nivel", "planeo", "planeo_por_nivel"]);
 const MOVES = new Set(["attack", "block", "apply_power", "heal"]);
@@ -75,7 +86,7 @@ const effDamage = (effects) => {
   let d = 0;
   for (const e of effects) {
     if (e.op === "damage") d += e.amount;
-    if (e.op === "apply_power" && e.power === "pudredumbre") d += e.stacks;
+    if (e.op === "apply_power" && DOT_POWERS.has(e.power) && e.target !== "self") d += e.stacks;
     if (e.op === "flip") d += (effDamage(e.win ?? []) + effDamage(e.lose ?? [])) / 2;
   }
   return d;
@@ -86,12 +97,9 @@ for (const c of cards) {
   if (!RARITIES.has(c.rarity)) err(`${ctx}: rareza "${c.rarity}"`);
   if (!CARD_FAMILIES.has(c.family)) err(`${ctx}: familia "${c.family}"`);
   if (c.deck !== undefined && !DECKS.has(c.deck)) err(`${ctx}: deck "${c.deck}"`);
-  // Las familias del burgués solo existen en su mazo, y al revés: una carta
-  // coinflip con familia de carne (o una del leproso con familia de oro) es un
-  // dedazo que filtraría cartas al pool equivocado sin que ningún test lo vea.
-  const isCoinFamily = ["contrato", "patrimonio", "interes", "influencia"].includes(c.family);
-  if ((c.deck === "coinflip") !== isCoinFamily)
-    err(`${ctx}: familia "${c.family}" no casa con deck "${c.deck ?? "leproso"}"`);
+  const deckOf = c.deck ?? "leproso";
+  if (DECKS.has(deckOf) && !DECK_FAMILIES[deckOf].has(c.family))
+    err(`${ctx}: familia "${c.family}" no casa con deck "${deckOf}"`);
   if (!["attack", "skill"].includes(c.type)) err(`${ctx}: type "${c.type}"`);
   if (c.cost < 0 || c.cost > 3) err(`${ctx}: coste ${c.cost} fuera de banda 0-3`);
   checkEffects(c.effects, ctx);

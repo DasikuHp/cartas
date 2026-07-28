@@ -622,6 +622,16 @@ func _play(cv: CardView, target) -> void:
 	_hand.refresh_playable(engine.player.energy)
 	_set_energy(engine.player.energy)
 	await TweenKit.wait(self, TweenKit.CARD_PLAY_RISE_TIME)
+	# EL MAGO: la carta elemental con objetivo lanza su proyectil de la mano al
+	# enemigo ANTES de que caigan los números — la animación ES el ataque.
+	if _run != null and _run.character == "mago" and target != null and not cv.card.is_hybrid():
+		var fam: String = _db.card(cv.card.template_id).family
+		if Vfx.ELEMENT_COLOR.has(fam):
+			var tv: ActorView = _enemy_views.get(target, null)
+			if tv != null and is_instance_valid(tv):
+				var flight := Vfx.projectile(_fx,
+					_hand_cursor.position + Vector2(20.0, -60.0), tv.hit_point(), fam)
+				await flight.finished
 	await _director.playback()
 	# DOBLE O NADA: si la tirada dejó bote, el tenedor decide. El bucle aguanta
 	# los relances encadenados; perder o cobrar siempre lo cierra.

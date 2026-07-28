@@ -45,6 +45,11 @@ const FAMILY_COLOR := {
 	"patrimonio": Color("b08d3e"),
 	"interes": Color("7a8a4f"),
 	"influencia": Color("6f7f8f"),
+	# Y las cuatro elementales del mago (mazo 3).
+	"fuego": Color("e2762c"),
+	"escarcha": Color("7fb8d9"),
+	"hierba": Color("6fae4a"),
+	"arcano": Color("8f6fd9"),
 }
 
 const FAMILY_ICON := {
@@ -57,6 +62,10 @@ const FAMILY_ICON := {
 	"patrimonio": "res://assets/game-icons/lorc/checked-shield.svg",
 	"interes": "res://assets/game-icons/lorc/hourglass.svg",
 	"influencia": "res://assets/game-icons/faithtoken/card-draw.svg",
+	"fuego": "res://assets/game-icons/lorc/crossed-swords.svg",
+	"escarcha": "res://assets/game-icons/lorc/checked-shield.svg",
+	"hierba": "res://assets/game-icons/lorc/dripping-goo.svg",
+	"arcano": "res://assets/game-icons/lorc/lightning-arc.svg",
 }
 
 const INTENT_ICON := {
@@ -81,6 +90,10 @@ const POWER_ICON := {
 	"deuda": "res://assets/game-icons/lorc/hourglass.svg",
 	"mora": "res://assets/game-icons/lorc/hourglass.svg",
 	"embargo": "res://assets/game-icons/delapouite/card-burn.svg",
+	# Los elementales del mago. La quemadura comparte glifo con el embargo pero
+	# no contexto (una vive en el enemigo, el otro en ti) ni color.
+	"quemadura": "res://assets/game-icons/delapouite/card-burn.svg",
+	"enredo": "res://assets/game-icons/lorc/dripping-goo.svg",
 }
 
 const POWER_COLOR := {
@@ -91,6 +104,8 @@ const POWER_COLOR := {
 	"deuda": Color("d9a24a"),
 	"mora": Color("c04a38"),
 	"embargo": Color("9a7b45"),
+	"quemadura": Color("e2762c"),
+	"enredo": Color("6fae4a"),
 }
 
 ## Los nombres jugables viven en `Powers.LABEL` (núcleo): el núcleo también genera

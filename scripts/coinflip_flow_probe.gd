@@ -119,6 +119,27 @@ func _run() -> void:
 		await _settle(62)
 		_shot("flow_coin_sello")
 
+	# 2d. EL MAGO: combate con su mazo elemental y el proyectil volando (aún
+	# placeholder luminoso; el arte entra por nombre de fichero cuando exista).
+	var db2 := Db.load_all()
+	var run_mago := RunState.start_new(db2, 99, "mago")
+	var cs := CombatScreen.new()
+	cs.setup(db2, run_mago.make_combat(), "res://assets/ai/bg_cienaga.png",
+		run_mago.creature_parts, run_mago)
+	root.add_child(cs)
+	cs.hand_cursor().override_target = Vector2(1010.0, 700.0)
+	await _settle(20)
+	_check(cs.hand_cursor().character == "mago", "el combate del mago usa su mano")
+	_shot("flow_mago_combate")
+	var tv0: ActorView = cs._enemy_views.values()[0]
+	Vfx.projectile(cs._fx, Vector2(1030.0, 640.0), tv0.hit_point(), "fuego")
+	await _settle(12)
+	_shot("flow_mago_proyectil")
+	await _settle(24)
+	_shot("flow_mago_impacto")
+	cs.queue_free()
+	await _settle(2)
+
 	# 3. El save escrito restaura el personaje.
 	var back := SaveIo.load_run("user://symbiont_save.json", gr.db)
 	_check(back.character == "burgues", "Continuar restauraría al burgués")

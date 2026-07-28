@@ -439,10 +439,12 @@ func _build() -> void:
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
 
-	# El mazo del PRINCIPAL decide marco, zonas y carpeta de arte.
+	# El mazo del PRINCIPAL decide marco, zonas y carpeta de arte. Un mazo sin
+	# marco propio todavía (el mago) cae al del leproso — check-first: cuando
+	# exista frame_mago.png se añade a las tablas y nada más.
 	var deck: String = _db.card(card.template_id).deck
-	var zones: Dictionary = ZONES[deck]
-	var frame_path: String = FRAME[deck]
+	var zones: Dictionary = ZONES.get(deck, ZONES["leproso"])
+	var frame_path: String = FRAME.get(deck, FRAME["leproso"])
 	_frame = TextureRect.new()
 	_frame.texture = load(frame_path) if ResourceLoader.exists(frame_path) else null
 	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

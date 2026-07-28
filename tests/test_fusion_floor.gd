@@ -30,6 +30,7 @@ func test_no_reachable_hybrid_kills_boss_turn_one() -> void:
 	var filler_by_deck := {
 		"leproso": _best_filler_damage(db, dmg_bonus, pudredumbre_bonus, "leproso"),
 		"coinflip": _best_filler_damage(db, dmg_bonus, pudredumbre_bonus, "coinflip"),
+		"mago": _best_filler_damage(db, dmg_bonus, pudredumbre_bonus, "mago"),
 	}
 	var implemented: Array = []
 	for t in db.all_cards():
@@ -63,6 +64,8 @@ func test_no_reachable_hybrid_kills_boss_turn_one() -> void:
 		"ni la mejor mano leprosa sin híbrida mata al jefe turno 1")
 	assert_true(filler_by_deck["coinflip"][3] < boss_hp,
 		"ni la mejor mano burguesa (moneda al brazo bueno) mata al jefe turno 1")
+	assert_true(filler_by_deck["mago"][3] < boss_hp,
+		"ni la mejor mano del mago mata al jefe turno 1")
 
 
 ## EL CONTRATO QUE FALTABA. El test de arriba mide `Fusion.fuse`, que es la híbrida
@@ -225,8 +228,13 @@ func _card_damage(effects: Array, dmg_bonus: int, pudredumbre_bonus: int) -> int
 			"damage":
 				total += int(eff["amount"]) + dmg_bonus
 			"apply_power":
+				# Todo DoT sobre el enemigo cuenta 1:1: pudredumbre (carne),
+				# quemadura y enredo (elementos del mago).
 				if eff.get("power", "") == "pudredumbre":
 					total += int(eff["stacks"]) + pudredumbre_bonus
+				elif eff.get("power", "") in ["quemadura", "enredo"] \
+						and eff.get("target", "") != "self":
+					total += int(eff["stacks"])
 			"flip":
 				total += maxi(
 					_card_damage(eff.get("win", []) as Array, dmg_bonus, pudredumbre_bonus),

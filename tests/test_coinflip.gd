@@ -201,18 +201,18 @@ func test_starter_y_pool_del_burgues() -> void:
 	for i in 30:
 		assert_eq(db.card(run_l._roll_card_reward()).deck, "leproso",
 			"y el del leproso nunca ofrece oro")
-	# EL MAGO juega con mazo PRESTADO del leproso hasta tener el suyo.
+	# EL MAGO ya tiene mazo propio: starter elemental y botín filtrado.
 	var run_m := RunState.start_new(db, 42, "mago")
 	var ids_m: Array = []
 	for ci in run_m.deck:
 		ids_m.append(ci.template_id)
 	ids_m.sort()
-	var expected_l: Array = RunState.STARTER.duplicate()
-	expected_l.sort()
-	assert_eq(ids_m, expected_l, "el mago arranca con el starter prestado del leproso")
+	var expected_m: Array = RunState.STARTER_MAGO.duplicate()
+	expected_m.sort()
+	assert_eq(ids_m, expected_m, "el mago arranca con SU starter elemental")
 	for i in 10:
-		assert_eq(db.card(run_m._roll_card_reward()).deck, "leproso",
-			"y su botín también es prestado, sin romper nada")
+		assert_eq(db.card(run_m._roll_card_reward()).deck, "mago",
+			"y su botín nunca ofrece carne ni oro")
 
 
 func test_los_mazos_no_se_funden() -> void:

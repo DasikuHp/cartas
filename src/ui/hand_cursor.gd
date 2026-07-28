@@ -52,6 +52,11 @@ const POSES := {
 		"pinch": Vector2(0.16, 0.13),    # donde se tocan las dos garras
 		"flip": Vector2(0.554, 0.037),   # yema del corazón — DAÑO
 		"ok": Vector2(0.472, 0.046),     # el dedo más alto del abanico — DEFENSA
+		# Los CAST por elemento llegan con el arte: el sprite solo se monta si
+		# su PNG existe, y estas puntas se medirán entonces con el harness.
+		"cast_fuego": Vector2(0.5, 0.5),
+		"cast_escarcha": Vector2(0.5, 0.5),
+		"cast_hierba": Vector2(0.5, 0.5),
 	},
 	# Medidas con scripts/hand_poses_shots.gd: captura cada pose con una cruz en
 	# el punto del ratón y se corrige hasta que la yema cae en la cruz.
@@ -304,6 +309,13 @@ func react_to_card(db: Db, card: CardInstance) -> void:
 	if card.is_hybrid() and _sprites.has("graft"):
 		set_pose("graft", true, attitude)
 		return
+	# EL MAGO lanza por ELEMENTO: la familia de la carta elige la mano de cast
+	# (cuando su PNG exista); el proyectil y el impacto hacen el resto.
+	if character == "mago" and not card.is_hybrid():
+		var cast := "cast_" + db.card(card.template_id).family
+		if _sprites.has(cast):
+			set_pose(cast, true, attitude)
+			return
 	for entry in EFFECT_POSE.get(character, []):
 		if ops.has(entry[0]) and _sprites.has(entry[1]):
 			set_pose(entry[1], true, attitude)

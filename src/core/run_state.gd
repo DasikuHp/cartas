@@ -37,8 +37,15 @@ const STARTER_BURGUES: Array = [
 	"card_aval", "card_aval", "card_aval",
 	"card_doble_cobro", "card_soborno", "card_cara_o_cruz",
 ]
+## MAZO 3 — el del mago: cuatro elementos desde el turno 1, con la Zarza como
+## cuarta ranura (enredo) igual que Miasma metía el veneno.
+const STARTER_MAGO: Array = [
+	"card_chispazo", "card_chispazo", "card_chispazo", "card_chispazo",
+	"card_muro_escarcha", "card_muro_escarcha", "card_muro_escarcha",
+	"card_doble_llama", "card_sifon", "card_zarza",
+]
 ## Qué mazo (campo `deck` de las plantillas) juega cada personaje.
-const CHARACTER_DECK := {"leproso": "leproso", "burgues": "coinflip"}
+const CHARACTER_DECK := {"leproso": "leproso", "burgues": "coinflip", "mago": "mago"}
 const STARTING_PARTS: Array = ["part_fauces_basicas", "part_placa_basica"]
 
 var db: Db
@@ -87,7 +94,12 @@ static func start_new(p_db: Db, p_master_seed: int, p_character: String = "lepro
 	run.master_seed = p_master_seed
 	run.character = p_character
 	run.rng = RngService.create(p_master_seed)
-	for id in (STARTER_BURGUES if p_character == "burgues" else STARTER):
+	var starter: Array = STARTER
+	if p_character == "burgues":
+		starter = STARTER_BURGUES
+	elif p_character == "mago":
+		starter = STARTER_MAGO
+	for id in starter:
 		run.deck.append(CardInstance.create(id, run.next_uid))
 		run.next_uid += 1
 	for pid in STARTING_PARTS:
@@ -318,13 +330,13 @@ func _card_by_uid(p_uid: int) -> CardInstance:
 
 func _roll_card_reward() -> String:
 	var my_deck: String = CHARACTER_DECK.get(character, "leproso")
-	# El burgués reparte legendarias en el botín (5%): sus cartas-tesis (doble o
-	# nada, MORA, EMBARGO) son legendarias y aún no tiene peldaños de fusión que
-	# las fabriquen — sin esta rendija serían código muerto. El leproso no cambia:
-	# sus legendarias nacen del altar y de la cámara.
+	# Los mazos nuevos reparten legendarias en el botín (5%): sus cartas-tesis
+	# son legendarias y aún no tienen peldaños de fusión que las fabriquen — sin
+	# esta rendija serían código muerto. El leproso no cambia: sus legendarias
+	# nacen del altar y de la cámara.
 	var roll := rng.randi_range("rewards", 0, 99)
 	var rarity := "common"
-	if my_deck == "coinflip":
+	if my_deck != "leproso":
 		rarity = "common" if roll < 70 else ("rare" if roll < 95 else "legendary")
 	else:
 		rarity = "common" if roll < 75 else "rare"
