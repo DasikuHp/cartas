@@ -154,7 +154,11 @@ func _build(background: String) -> void:
 
 	# Esporas flotando por delante del fondo: lo que hace que la arena parezca
 	# un sitio vivo y no un collage de PNGs quietos.
-	Vfx.ambient_spores(_arena, Vector2(1920.0, 1080.0), 90)
+	# La atmósfera respira el mazo: esporas verdes del pantano por defecto,
+	# motas de polvo de estrella violeta cuando juega el mago.
+	var spore_tint := Vfx.ARCANO_COLOR if _run != null and _run.character == "mago" \
+		else Color.TRANSPARENT
+	Vfx.ambient_spores(_arena, Vector2(1920.0, 1080.0), 90, spore_tint)
 
 	# El altar entra en la arena (lo sacude el shake con todo lo demás) pero
 	# ANTES de la capa de FX, para que los números flotantes le pasen por delante.
@@ -627,8 +631,17 @@ func _play(cv: CardView, target) -> void:
 	# objetivo: el impacto revienta sobre TU barra. Arcano: no viaja — el glifo
 	# gira sobre la mano y estalla ahí. En los tres casos la ACTITUD (peineta/OK)
 	# llega AL IMPACTAR, no antes — como la moneda pone la suya al caer.
-	if _run != null and _run.character == "mago" and not cv.card.is_hybrid():
+	if _run != null and _run.character == "mago":
+		# La familia del hechizo: la de la carta, o el PAR canónico si es una
+		# fusión — las fusiones con arte de bola VUELAN igual que un elemento.
 		var fam: String = _db.card(cv.card.template_id).family
+		if cv.card.is_hybrid():
+			var fams: Array = cv.card.effective_families(_db).duplicate()
+			fams.sort_custom(func(a, b):
+				return HandCursor.FAM_ORDER.find(String(a)) < HandCursor.FAM_ORDER.find(String(b)))
+			fam = String(fams[0])
+			if fams.size() > 1 and fams[1] != fams[0]:
+				fam += "_" + String(fams[1])
 		var hand_at: Vector2 = _hand_cursor.position + Vector2(20.0, -60.0)
 		if fam == "arcano":
 			var glyph := Vfx.arcane_glyph(_fx, hand_at)
@@ -638,14 +651,20 @@ func _play(cv: CardView, target) -> void:
 			if is_instance_valid(_hand_cursor):
 				_hand_cursor.set_pose("cast_arcano_3", true, _flip_attitude)
 				_hand_cursor.jab(1)
+				Vfx.hand_flash(_fx, hand_at)
+			Vfx.screen_flash(_fx, Vfx.ARCANO_COLOR, 0.10, 0.5)
 		elif Vfx.ELEMENT_COLOR.has(fam):
+			var color: Color = Vfx.ELEMENT_COLOR[fam]
 			var tv: ActorView = _enemy_views.get(target, null) if target != null else null
 			if tv != null and is_instance_valid(tv):
-				# EL DISPARO: el puñetazo del slime (cast_X_3) entra en el MISMO
-				# instante en que la bola nace en la mano — sincronía por código.
-				# set_pose es check-first: sin PNG del _3, la pose actual aguanta.
+				# EL DISPARO: puñetazo (cast_X_3), flash blanco de la mano y
+				# tinte ambiental del elemento, en el MISMO instante en que la
+				# bola nace — sincronía por código, no por timers.
+				# set_pose es check-first: sin PNG del _3, la pose aguanta.
 				_hand_cursor.set_pose("cast_" + fam + "_3", true)
 				_hand_cursor.jab(1)
+				Vfx.hand_flash(_fx, hand_at)
+				Vfx.screen_flash(_fx, color, 0.10, 0.5)
 				var flight := Vfx.projectile(_fx, hand_at, tv.hit_point(), fam)
 				await flight.finished
 			else:
@@ -653,6 +672,8 @@ func _play(cv: CardView, target) -> void:
 				await TweenKit.wait(self, 0.35)
 				_hand_cursor.set_pose("cast_" + fam + "_3", true)
 				_hand_cursor.jab(1)
+				Vfx.hand_flash(_fx, hand_at)
+				Vfx.screen_flash(_fx, color, 0.10, 0.5)
 				Vfx.impact_burst(_fx, _player_view.hit_point(), fam)
 			if is_instance_valid(_hand_cursor):
 				_hand_cursor.set_pose(_flip_attitude, true)

@@ -221,7 +221,10 @@ static func death_cloud(parent: Node, pos: Vector2, color: Color) -> void:
 
 ## Esporas de ambiente: motas que flotan siempre. Es lo que hace que la arena
 ## parezca un sitio vivo y no un collage de PNGs quietos. Emisor persistente.
-static func ambient_spores(parent: Node, area: Vector2, z: int = 90) -> GPUParticles2D:
+## `tint`: color base de las motas — por defecto el verde pútrido del pantano;
+## el mago ambienta en violeta arcano (lo pasa quien monta la pantalla).
+static func ambient_spores(parent: Node, area: Vector2, z: int = 90,
+		tint: Color = Color.TRANSPARENT) -> GPUParticles2D:
 	var mat := ParticleProcessMaterial.new()
 	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	mat.emission_box_extents = Vector3(area.x / 2.0, area.y / 2.0, 1.0)
@@ -236,8 +239,8 @@ static func ambient_spores(parent: Node, area: Vector2, z: int = 90) -> GPUParti
 	mat.scale_max = 0.16
 	# Aparecen y se van suavemente: sin rampa de alfa parpadean al nacer.
 	var g := Gradient.new()
-	var v := SymTheme.PUDRE_GREEN
-	var b := SymTheme.BILE_GREEN
+	var v := SymTheme.PUDRE_GREEN if tint == Color.TRANSPARENT else tint
+	var b := SymTheme.BILE_GREEN if tint == Color.TRANSPARENT else tint.lightened(0.35)
 	g.set_color(0, Color(v.r, v.g, v.b, 0.0))
 	g.add_point(0.28, Color(v.r, v.g, v.b, 0.34))
 	g.add_point(0.72, Color(b.r, b.g, b.b, 0.26))
@@ -360,6 +363,10 @@ const ELEMENT_COLOR := {
 	"fuego": Color("e2762c"),
 	"escarcha": Color("7fb8d9"),
 	"hierba": Color("6fae4a"),
+	# FUSIONES: el par canónico (orden de HandCursor.FAM_ORDER) también vuela.
+	"fuego_escarcha": Color("e8e0f0"),   # el vapor donde chocan
+	"fuego_hierba": Color("b8c832"),     # lima ardiendo
+	"escarcha_hierba": Color("8fd9b8"),  # menta helada
 }
 const BOLA := "res://assets/cards/art/mago/vfx/vfx_bola_%s_%d.png"
 const IMPACTO := "res://assets/cards/art/mago/vfx/vfx_impacto_%s_%d.png"
@@ -402,12 +409,14 @@ static func projectile(parent: Control, from: Vector2, to: Vector2, element: Str
 	# frames 1↔2 (nacer/estirada) sobre el arco, y llega hinchada (bola_3) un
 	# instante antes de reventar. El tween devuelto termina EN el golpe: quien
 	# hace await sigue justo cuando el impacto estampa.
+	# Vuelo en loop 1-2-3-2 (ida y vuelta) si hay tres frames; con dos, alterna.
+	var loop_seq: Array = [tex1, tex2, tex3, tex2] if tex3 != null else [tex1, tex2]
 	var fly := func(t: float) -> void:
 		var pos := from.lerp(to, t) + Vector2(0.0, -PROJ_ARC * sin(PI * t))
 		node.position = pos - node.size / 2.0
 		node.rotation = (to - from).angle() * minf(t * 2.0, 1.0)
 		if has_frames:
-			node.texture = tex1 if int(t * 12.0) % 2 == 0 else tex2
+			node.texture = loop_seq[int(t * 12.0) % loop_seq.size()]
 	var tw := node.create_tween()
 	node.scale = Vector2.ONE * 0.25
 	tw.tween_property(node, "scale", Vector2.ONE, PROJ_BIRTH) \
@@ -475,6 +484,26 @@ static func _impact_frame(parent: Control, at: Vector2, path: String) -> Texture
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(r)
 	return r
+
+
+## EL FLASH DEL DISPARO: la silueta blanca de la mano (cast_flash.png, dibujada)
+## estampada 70 ms sobre la mano en el instante del puñetazo — el impact frame
+## del lanzamiento. Aditivo: su negro no dibuja.
+const CAST_FLASH := "res://assets/cards/art/mago/vfx/cast_flash.png"
+
+static func hand_flash(parent: Control, at: Vector2) -> void:
+	if not ResourceLoader.exists(CAST_FLASH):
+		return
+	var f := _impact_frame(parent, at, CAST_FLASH)
+	f.size = Vector2(260.0, 320.0)
+	f.pivot_offset = f.size / 2.0
+	f.position = at - f.size / 2.0
+	f.scale = Vector2.ONE * 1.05
+	f.z_index = 262
+	var tw := f.create_tween()
+	tw.tween_interval(0.07)
+	tw.tween_property(f, "modulate:a", 0.0, 0.12)
+	tw.tween_callback(f.queue_free)
 
 
 ## SELLOS DE ESTADO del mago: al aplicar un power con sello dibujado, la estampa

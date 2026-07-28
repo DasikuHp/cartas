@@ -5,7 +5,6 @@ extends Control
 ## desde user://symbiont_save.json. La lógica vive en src/core; esto solo orquesta.
 
 const SAVE_PATH := "user://symbiont_save.json"
-const CRT_ENABLED := true
 const BACKGROUNDS := {
 	"combat": "res://assets/ai/bg_cienaga.png",
 	"elite": "res://assets/ai/bg_cueva_quitinosa.png",
@@ -20,23 +19,7 @@ var _screen: Control = null
 func _ready() -> void:
 	theme = SymTheme.build()
 	db = Db.load_all()
-	if CRT_ENABLED:
-		_mount_crt_filter()
 	_show_title()
-
-
-## Overlay global CRT: CanvasLayer alto para quedar sobre cualquier pantalla.
-func _mount_crt_filter() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 100
-	var rect := ColorRect.new()
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://assets/shaders/crt_filter.gdshader")
-	rect.material = mat
-	layer.add_child(rect)
-	add_child(layer)
 
 
 func _swap_screen(next: Control) -> void:

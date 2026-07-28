@@ -55,6 +55,11 @@ func setup(p_kind: String, display_name: String, height: float, bar_width: float
 	_contact = _shadow_layer(0.55)    # núcleo de contacto
 
 	_sprite = TextureRect.new()
+	# Flash de impacto por shader (la "fase 2" que anunciaba react_hit): material
+	# propio por instancia — compartirlo haría parpadear a todos los bichos a la vez.
+	var flash_mat := ShaderMaterial.new()
+	flash_mat.shader = load("res://assets/shaders/flash_white.gdshader")
+	_sprite.material = flash_mat
 	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	# STRETCH_SCALE, no KEEP_ASPECT_CENTERED: el rect se calcula ya con el
 	# aspecto real de la textura en _layout_body(), y se APOYA en el suelo de la
@@ -215,12 +220,20 @@ func react_hit() -> void:
 		_flash_tween.kill()
 	_flash_tween = create_tween()
 	_flash_tween.set_parallel(true)
-	# modulate > 1 sobreexpone: destello sin necesidad de shader (eso es fase 2).
-	_flash_tween.tween_property(_visual, "modulate", Color(2.6, 1.9, 1.9), TweenKit.FLASH_TIME * 0.35)
-	_flash_tween.tween_property(_visual, "scale", _visual_base * Vector2(1.14, 0.86),
+	# Flash por SHADER: silueta blanca plena que se apaga — el impact frame
+	# clásico, imposible con modulate (que solo multiplica).
+	if _visual == _sprite and _sprite.material is ShaderMaterial:
+		var m := _sprite.material as ShaderMaterial
+		m.set_shader_parameter("flash_amount", 1.0)
+		_flash_tween.tween_method(func(v: float) -> void:
+			m.set_shader_parameter("flash_amount", v), 1.0, 0.0, TweenKit.FLASH_TIME * 1.4) \
+			.set_ease(Tween.EASE_OUT)
+	else:
+		_flash_tween.tween_property(_visual, "modulate", Color(2.6, 1.9, 1.9), TweenKit.FLASH_TIME * 0.35)
+		_flash_tween.chain().tween_property(_visual, "modulate", Color.WHITE, TweenKit.FLASH_TIME)
+	_flash_tween.parallel().tween_property(_visual, "scale", _visual_base * Vector2(1.14, 0.86),
 		TweenKit.SQUASH_TIME * 0.4).set_ease(Tween.EASE_OUT)
-	_flash_tween.chain().tween_property(_visual, "modulate", Color.WHITE, TweenKit.FLASH_TIME)
-	_flash_tween.parallel().tween_property(_visual, "scale", _visual_base, TweenKit.SQUASH_TIME) \
+	_flash_tween.chain().tween_property(_visual, "scale", _visual_base, TweenKit.SQUASH_TIME) \
 		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 
 

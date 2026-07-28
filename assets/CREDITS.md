@@ -108,3 +108,8 @@ el job de la pose ya existente y se pide que cambie solo la carne.
 brillando por dentro— **ya no es una muestra: es la pose `drip`**, y solo sale
 cuando la carta echa veneno de verdad. Faltan las variantes de cuenco, llamada,
 puño e injerto.
+
+## Shaders (fórmulas)
+- flash_white.gdshader sigue la fórmula estándar de flash por mezcla, tomada de
+  GODOT-VFX-LIBRARY (haowg, MIT, https://github.com/haowg/GODOT-VFX-LIBRARY),
+  reescrita para este proyecto. El filtro CRT es propio.
