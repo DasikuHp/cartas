@@ -56,13 +56,26 @@ const POSES := {
 		# su PNG existe, y estas puntas se medirán entonces con el harness.
 		# Cada elemento son DOS frames encadenados: nace en la palma (cast_X) y
 		# crece/suelta (cast_X_2). El arcano no viaja: su glifo gira en la mano.
-		"cast_fuego": Vector2(0.5, 0.5),
-		"cast_fuego_2": Vector2(0.5, 0.5),
-		"cast_escarcha": Vector2(0.5, 0.5),
-		"cast_escarcha_2": Vector2(0.5, 0.5),
-		"cast_hierba": Vector2(0.5, 0.5),
-		"cast_hierba_2": Vector2(0.5, 0.5),
-		"cast_arcano": Vector2(0.5, 0.5),
+		# Punta = el píxel opaco más alto del recorte (garra o cresta del
+		# elemento), medido con measure_tips y verificado con el harness.
+		"cast_fuego": Vector2(0.421, 0.010),
+		"cast_fuego_2": Vector2(0.499, 0.0),
+		"cast_escarcha": Vector2(0.472, 0.011),
+		# escarcha_2: el píxel más alto es un copo suelto a la derecha; la punta
+		# se ancla a la cresta del dedo corazón, no al copo.
+		"cast_escarcha_2": Vector2(0.46, 0.012),
+		"cast_hierba": Vector2(0.417, 0.010),
+		"cast_hierba_2": Vector2(0.489, 0.009),
+		"cast_arcano": Vector2(0.480, 0.012),
+		# El _3 es el DISPARO: el puñetazo del slime lanza el hechizo. Se pone
+		# por código al nacer el proyectil, no por la cadena.
+		"cast_fuego_3": Vector2(0.333, 0.0),
+		"cast_escarcha_3": Vector2(0.5, 0.01),
+		"cast_hierba_3": Vector2(0.5, 0.01),
+		# Fusiones: un cast por PAR de familias, en el orden de FAM_ORDER.
+		"cast_fuego_escarcha": Vector2(0.604, 0.008),
+		"cast_fuego_hierba": Vector2(0.484, 0.010),
+		"cast_escarcha_hierba": Vector2(0.518, 0.028),
 	},
 	# Medidas con scripts/hand_poses_shots.gd: captura cada pose con una cruz en
 	# el punto del ratón y se corrige hasta que la yema cae en la cruz.
@@ -101,6 +114,9 @@ const EFFECT_POSE := {
 		["energy", "palm"],
 	],
 }
+## Orden canónico de familias del mago: fija el nombre del cast de cada fusión
+## (cast_fuego_escarcha, nunca cast_escarcha_fuego).
+const FAM_ORDER := ["fuego", "escarcha", "hierba", "arcano"]
 const CROSSFADE := 0.09
 ## Cadena de poses pendiente tras la actual (coin → catch → …): cada una aguanta
 ## su POSE_HOLD y cae a la siguiente. Generaliza el `then` de dos pasos.
@@ -311,6 +327,17 @@ func react_to_card(db: Db, card: CardInstance) -> void:
 		if String(eff.get("op", "")) == "damage":
 			ops["damage"] = true
 	var attitude := "flip" if ops["damage"] else "ok"
+	# EL MAGO fusionado lanza el hechizo del PAR: la mano de la fusión existe por
+	# pareja de familias (fuego+escarcha…), en el orden canónico de FAM_ORDER.
+	if character == "mago" and card.is_hybrid():
+		var fams: Array = card.effective_families(db).duplicate()
+		fams.sort_custom(func(a, b): return FAM_ORDER.find(String(a)) < FAM_ORDER.find(String(b)))
+		var pair := "cast_" + String(fams[0])
+		if fams.size() > 1 and fams[1] != fams[0]:
+			pair += "_" + String(fams[1])
+		if _sprites.has(pair):
+			set_pose(pair, true, attitude)
+			return
 	# Lo nacido de una fusión saca el injerto, que es lo único que solo pasa ahí.
 	if card.is_hybrid() and _sprites.has("graft"):
 		set_pose("graft", true, attitude)

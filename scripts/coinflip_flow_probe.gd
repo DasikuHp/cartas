@@ -119,8 +119,11 @@ func _run() -> void:
 		await _settle(62)
 		_shot("flow_coin_sello")
 
-	# 2d. EL MAGO: combate con su mazo elemental y el proyectil volando (aún
-	# placeholder luminoso; el arte entra por nombre de fichero cuando exista).
+	# 2d. EL MAGO: la secuencia COMPLETA de un hechizo de fuego con el arte real,
+	# en los 3 actos del sistema: la mano encadena cast_fuego → cast_fuego_2, el
+	# proyectil nace en la palma, vuela alternando frames y llega hinchado, y el
+	# golpe revienta en aditivo con la peineta y el sello de quemadura. El glifo
+	# arcano, aparte — es el hechizo que no viaja.
 	var db2 := Db.load_all()
 	var run_mago := RunState.start_new(db2, 99, "mago")
 	var cs := CombatScreen.new()
@@ -129,14 +132,39 @@ func _run() -> void:
 	root.add_child(cs)
 	cs.hand_cursor().override_target = Vector2(1010.0, 700.0)
 	await _settle(20)
-	_check(cs.hand_cursor().character == "mago", "el combate del mago usa su mano")
+	var hand_m := cs.hand_cursor()
+	_check(hand_m.character == "mago", "el combate del mago usa su mano")
+	_check(hand_m._sprites.has("cast_fuego_2"), "el frame 2 del cast está montado")
 	_shot("flow_mago_combate")
+	# ACTO 1 — la mano: el fuego nace (cast) y crece (cast_2), encadenados.
+	hand_m.set_pose_chain(["cast_fuego", "cast_fuego_2"])
+	await _settle(10)
+	_shot("flow_mago_cast_1")
+	# El save_png de cada shot infla el delta y acelera los holds: esperar el
+	# CAMBIO de pose, no un número de frames.
+	var waited := 0
+	while hand_m.pose == "cast_fuego" and waited < 90:
+		await process_frame
+		waited += 1
+	_check(hand_m.pose == "cast_fuego_2", "la cadena cae en el frame 2 sola")
+	_shot("flow_mago_cast_2")
+	# ACTO 2 — el proyectil: nace en la palma, vuela con frames alternos.
 	var tv0: ActorView = cs._enemy_views.values()[0]
 	Vfx.projectile(cs._fx, Vector2(1030.0, 640.0), tv0.hit_point(), "fuego")
-	await _settle(12)
-	_shot("flow_mago_proyectil")
-	await _settle(24)
+	await _settle(8)
+	_shot("flow_mago_bola_nace")
+	await _settle(14)
+	_shot("flow_mago_bola_vuelo")
+	# ACTO 3 — el golpe: impacto aditivo, la PEINETA llega ahora, y el sello.
+	await _settle(14)
+	hand_m.set_pose("flip", true)
+	Vfx.seal_stamp(cs._fx, tv0.hit_point(), "quemadura")
+	await _settle(10)
 	_shot("flow_mago_impacto")
+	# El ARCANO no viaja: glifo girando sobre la mano y estallando ahí.
+	Vfx.arcane_glyph(cs._fx, Vector2(1030.0, 640.0))
+	await _settle(20)
+	_shot("flow_mago_glifo")
 	cs.queue_free()
 	await _settle(2)
 

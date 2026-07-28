@@ -638,11 +638,18 @@ func _play(cv: CardView, target) -> void:
 		elif Vfx.ELEMENT_COLOR.has(fam):
 			var tv: ActorView = _enemy_views.get(target, null) if target != null else null
 			if tv != null and is_instance_valid(tv):
+				# EL DISPARO: el puñetazo del slime (cast_X_3) entra en el MISMO
+				# instante en que la bola nace en la mano — sincronía por código.
+				# set_pose es check-first: sin PNG del _3, la pose actual aguanta.
+				_hand_cursor.set_pose("cast_" + fam + "_3", true)
+				_hand_cursor.jab(1)
 				var flight := Vfx.projectile(_fx, hand_at, tv.hit_point(), fam)
 				await flight.finished
 			else:
 				# Que se vea la cadena cast_X → cast_X_2 antes del estallido.
 				await TweenKit.wait(self, 0.35)
+				_hand_cursor.set_pose("cast_" + fam + "_3", true)
+				_hand_cursor.jab(1)
 				Vfx.impact_burst(_fx, _player_view.hit_point(), fam)
 			if is_instance_valid(_hand_cursor):
 				_hand_cursor.set_pose(_flip_attitude, true)

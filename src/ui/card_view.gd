@@ -20,6 +20,7 @@ const REFLOW_SPEED := 16.0
 const FRAME := {
 	"leproso": "res://assets/cards/frame.png",
 	"coinflip": "res://assets/cards/frame_burgues.png",
+	"mago": "res://assets/cards/frame_mago.png",
 }
 ## Ilustración por carta. Si no está, la carta cae al icono de familia y se ve
 ## igual de bien montada: el arte entra soltando el PNG, sin tocar código.
@@ -46,6 +47,13 @@ const ZONES := {
 		"rules": Rect2(0.165, 0.670, 0.670, 0.200),
 		"cost_center": Vector2(0.128, 0.094),          # medallón de la esquina
 		"cost_r": 0.082,
+	},
+	"mago": {
+		"art": Rect2(0.171, 0.101, 0.670, 0.483),      # ventana superior
+		"name": Rect2(0.190, 0.594, 0.620, 0.052),     # travesaño divisorio
+		"rules": Rect2(0.162, 0.642, 0.667, 0.230),    # ventana inferior
+		"cost_center": Vector2(0.113, 0.101),          # medallón estrellado
+		"cost_r": 0.065,
 	},
 }
 ## Los sellos bajan por el margen izquierdo, justo debajo del disco de coste.
