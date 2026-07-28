@@ -15,8 +15,15 @@ signal combat_finished(result: Dictionary)
 ## El suelo va alto a propósito: las barras y los estados de cada actor tienen
 ## que quedar POR ENCIMA de la mano, o el abanico los tapa.
 ## Estado del jugador: ya no es un actor con cuerpo, es un bloque de chrome.
-const PLAYER_CHROME := Vector2(210.0, 900.0)
+## Rediseño 28 jul (boceto suyo): la vida es una barra horizontal ARRIBA A LA
+## DERECHA, fuera del camino del abanico y del altar.
+const PLAYER_CHROME := Vector2(1546.0, 44.0)
 const PLAYER_H := 340.0
+## EL AVISO: el panel de la izquierda que dice, en texto legible, qué va a hacer
+## cada enemigo este turno. Los iconos sobre las cabezas se quedan (lectura
+## rápida); esto es la lectura LARGA, con sitio para las mecánicas que vienen.
+## Cabe entero encima de la zona de suelta del altar (y 392+).
+const AVISO_RECT := Rect2(56.0, 128.0, 480.0, 250.0)
 ## Sin criatura del jugador, el enemigo deja de estar a un lado: pasa al centro.
 ## Es lo único con cuerpo en la escena, así que manda la composición.
 const ENEMY_FEET_Y := 620.0
@@ -27,8 +34,20 @@ const ENEMY_SPACING := 340.0
 const HAND_CENTER := Vector2(960.0, 888.0)
 const DECK_POINT := Vector2(60.0, 1010.0)
 const DISCARD_POINT := Vector2(1800.0, 1010.0)
-const ENERGY_POS := Vector2(110.0, 928.0)
-const ENERGY_R := 66.0
+## LA ENERGÍA SON BRAZOS: los tres personajes (leproso, burgués, mago) alzados
+## en columna sobre "Fin de turno". Gastar energía APAGA brazos, de derecha a
+## izquierda; recuperarla los vuelve a encender. El punk queda en el banquillo
+## (assets/ui/energia/brazo_punk.png) hasta que exista su mazo.
+const ENERGY_ARMS := [
+	"res://assets/ui/energia/brazo_leproso.png",
+	"res://assets/ui/energia/brazo_burgues.png",
+	"res://assets/ui/energia/brazo_mago.png",
+]
+const ARM_H := 250.0
+const ARMS_CENTER_X := 1750.0      # centrados sobre el botón de Fin de turno
+const ARMS_BOTTOM_Y := 845.0       # apoyados justo encima del botón
+const ARM_GAP := 86.0
+const ARM_OFF := Color(0.30, 0.27, 0.24, 0.85)   # brazo gastado: se apaga
 const END_TURN_RECT := Rect2(1620.0, 860.0, 260.0, 78.0)
 const PLAY_CENTER := Vector2(960.0, 560.0)
 ## Por encima de esta línea, soltar una carta la juega. Por debajo, la devuelve.
@@ -54,12 +73,12 @@ var _player_view: ActorView
 var _enemy_views: Dictionary = {}   # combatant -> ActorView
 var _shake: CameraShake
 var _director: AnimDirector
-var _energy_label: Label
-var _energy_ring: Panel
+var _arms: Array = []            # TextureRect por punto de energía (3)
+var _energy_extra: Label         # "+N" cuando la energía pasa de 3
+var _energy_shown: int = -1
 var _piles_label: Label
 var _end_turn_btn: Button
-var _log_label: Label
-var _log_lines: Array = []
+var _aviso_label: Label          # el texto del panel de aviso
 var _hand_cursor: HandCursor
 var _dragging: CardView = null
 var _busy: bool = false          # hay una animación en curso: no aceptar input
@@ -93,7 +112,6 @@ func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: A
 	# La moneda vuela cuando la reproducción llega a la tirada, desde la mano.
 	_director.on_flip = _on_coin_flip
 	add_child(_director)
-	_subscribe_log()
 	_refresh(true)
 
 
@@ -152,11 +170,12 @@ func _build(background: String) -> void:
 
 	_build_hud()
 
-	# El grimorio se apoya en la esquina inferior izquierda, como un libro en el
-	# borde de la mesa. Solo existe si hay run que anotar.
+	# El grimorio se apoya en la esquina inferior DERECHA (rediseño 28 jul),
+	# debajo de Fin de turno. La x deja sitio a su panel (470 de ancho, abre
+	# hacia arriba alineado al canto izquierdo de la pestaña): no se sale.
 	if _run != null:
 		_grimoire = GrimoireView.new().setup(_run)
-		_grimoire.position = Vector2(24.0, 1080.0 - GrimoireView.TAB.y - 14.0)
+		_grimoire.position = Vector2(1450.0, 1080.0 - GrimoireView.TAB.y - 14.0)
 		add_child(_grimoire)
 
 	# La mano va ÚLTIMA: es el cursor, tiene que dibujarse encima de todo.
@@ -166,21 +185,52 @@ func _build(background: String) -> void:
 
 
 func _build_hud() -> void:
-	# Orbe de energía: círculo, no la píldora recortada por el borde de antes.
-	_energy_ring = Panel.new()
-	var ring := SymTheme.panel_style(SymTheme.BG_DEEP, SymTheme.ENERGY_YELLOW, 5, int(ENERGY_R))
-	_energy_ring.add_theme_stylebox_override("panel", ring)
-	_energy_ring.size = Vector2(ENERGY_R * 2.0, ENERGY_R * 2.0)
-	_energy_ring.position = ENERGY_POS - Vector2(ENERGY_R, ENERGY_R)
-	_energy_ring.pivot_offset = Vector2(ENERGY_R, ENERGY_R)
-	_energy_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_energy_ring)
-	_energy_label = SymTheme.title_label("3/3", 34, SymTheme.ENERGY_YELLOW)
-	_energy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_energy_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_energy_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_energy_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_energy_ring.add_child(_energy_label)
+	# LA ENERGÍA SON BRAZOS. Tres alzados en fila sobre "Fin de turno"; cada
+	# punto gastado apaga uno. Se colocan por el PIE (misma base) porque cada
+	# recorte tiene su alto: alinearlos por arriba los dejaba levitando.
+	for i in ENERGY_ARMS.size():
+		var arm := TextureRect.new()
+		if ResourceLoader.exists(ENERGY_ARMS[i]):
+			arm.texture = load(ENERGY_ARMS[i])
+		arm.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		arm.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var w := ARM_H * 0.32
+		if arm.texture != null:
+			w = ARM_H * float(arm.texture.get_width()) / float(arm.texture.get_height())
+		arm.size = Vector2(w, ARM_H)
+		arm.position = Vector2(
+			ARMS_CENTER_X + (float(i) - 1.0) * ARM_GAP - w / 2.0,
+			ARMS_BOTTOM_Y - ARM_H)
+		arm.pivot_offset = Vector2(w / 2.0, ARM_H)   # pivota desde la muñeca
+		arm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(arm)
+		_arms.append(arm)
+	_energy_extra = SymTheme.title_label("", 30, SymTheme.ENERGY_YELLOW)
+	_energy_extra.position = Vector2(ARMS_CENTER_X + ARM_GAP * 1.6, ARMS_BOTTOM_Y - 60.0)
+	_energy_extra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_energy_extra)
+
+	# EL AVISO: lo que viene, en texto que se lee. Los datos son los intents del
+	# motor — siempre visibles (pilar 4), aquí además EXPLICADOS.
+	var aviso := Panel.new()
+	aviso.add_theme_stylebox_override("panel",
+		SymTheme.panel_style(Color(SymTheme.BG_DEEP.r, SymTheme.BG_DEEP.g, SymTheme.BG_DEEP.b, 0.82),
+			SymTheme.FLESH_VIOLET, 2, 10))
+	aviso.position = AVISO_RECT.position
+	aviso.size = AVISO_RECT.size
+	aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(aviso)
+	var aviso_title := SymTheme.title_label("SE AVECINA", 24, SymTheme.DMG_RED)
+	aviso_title.position = Vector2(18.0, 10.0)
+	aviso_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aviso.add_child(aviso_title)
+	_aviso_label = SymTheme.body_label("", 18)
+	_aviso_label.position = Vector2(18.0, 52.0)
+	_aviso_label.size = AVISO_RECT.size - Vector2(36.0, 66.0)
+	_aviso_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_aviso_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_aviso_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aviso.add_child(_aviso_label)
 
 	_end_turn_btn = Button.new()
 	_end_turn_btn.text = "Fin de turno"
@@ -196,14 +246,8 @@ func _build_hud() -> void:
 	_piles_label.position = Vector2(1600.0, 956.0)
 	_piles_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_piles_label)
-
-	# El log baja a discreto: ahora la información la dan barras y números.
-	_log_label = SymTheme.body_label("", 14, SymTheme.TEXT_LIGHT.darkened(0.3))
-	_log_label.position = Vector2(48.0, 40.0)
-	_log_label.size = Vector2(460.0, 120.0)
-	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_log_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_log_label)
+	# El log de texto murió (28 jul): lo que pasaba lo cuentan los números y el
+	# director, y lo que VA a pasar lo cuenta el AVISO. Dos relojes sobraban.
 
 
 ## El jugador ya no tiene cuerpo en la arena: su cuerpo es la MANO, que sigue al
@@ -242,6 +286,7 @@ func _sync_enemies(first: bool = false) -> void:
 		if v != null:
 			v.sync(entry["enemy"], not first)
 			v.show_intent(entry["intent"])
+	_update_aviso()
 
 
 func _place_enemies(alive: Array) -> void:
@@ -281,20 +326,31 @@ func _actor_for(combatant) -> ActorView:
 
 # --- Refresco ----------------------------------------------------------------
 
-func _subscribe_log() -> void:
-	engine.bus.subscribe("damage_dealt", func(p): _log("%s recibe %d de daño" % [p["target"].display_name, p["amount"]]))
-	engine.bus.subscribe("block_gained", func(p): _log("%s gana %d de bloqueo" % [p["target"].display_name, p["amount"]]))
-	engine.bus.subscribe("power_applied", func(p): _log("%s: +%d %s" % [p["target"].display_name, p["stacks"], SymTheme.power_label(p["power"])]))
-	engine.bus.subscribe("healed", func(p): _log("%s se cura %d" % [p["target"].display_name, p["amount"]]))
-	engine.bus.subscribe("symbiosis_triggered", func(p): _log("¡SIMBIOSIS! %s" % p["card"].display_name(_db)))
-
-
-func _log(line: String) -> void:
-	_log_lines.append(line)
-	if _log_lines.size() > 4:
-		_log_lines.pop_front()
-	if _log_label != null:
-		_log_label.text = "\n".join(_log_lines)
+## EL AVISO, escrito para leerse: una línea por enemigo diciendo qué hará este
+## turno. Cuando lleguen mecánicas largas, aquí hay sitio y autowrap.
+func _update_aviso() -> void:
+	var lines: Array = []
+	for entry in engine.current_intents():
+		var enemy = entry["enemy"]
+		var it: Dictionary = entry["intent"]
+		var accion := ""
+		match it.get("move", ""):
+			"attack":
+				var amount: int = int(it["amount"]) + enemy.power_stacks("strength")
+				accion = "ATACARÁ: %d de daño" % amount
+			"block":
+				accion = "se protegerá: %d de bloqueo" % int(it["amount"])
+			"heal":
+				accion = "se curará %d" % int(it["amount"])
+			"apply_power":
+				var sobre := "sobre TI" if it.get("target", "player") == "player" else "sobre sí"
+				accion = "lanzará %d de %s %s" % [int(it["stacks"]),
+					SymTheme.power_label(String(it["power"])), sobre]
+			_:
+				accion = "trama algo que aún no sabe decir"
+		lines.append("%s — %s" % [enemy.display_name, accion])
+	if _aviso_label != null:
+		_aviso_label.text = "\n\n".join(lines)
 
 
 func _refresh(first: bool = false) -> void:
@@ -311,14 +367,23 @@ func _refresh(first: bool = false) -> void:
 	_hand.refresh_playable(engine.player.energy)
 
 
+## Gastar energía APAGA brazos de derecha a izquierda; recuperarla los enciende.
+## El que cambia da un golpe de escala — el gesto se siente hecho, no fundido.
 func _set_energy(value: int) -> void:
-	var txt := "%d/%d" % [value, CombatEngine.BASE_ENERGY]
-	if _energy_label.text == txt:
+	if value == _energy_shown:
 		return
-	_energy_label.text = txt
-	var tw := TweenKit.scale_tween(_energy_ring)
-	tw.tween_property(_energy_ring, "scale", Vector2.ONE * 1.18, 0.08)
-	tw.tween_property(_energy_ring, "scale", Vector2.ONE, 0.16)
+	_energy_shown = value
+	for i in _arms.size():
+		var arm: TextureRect = _arms[i]
+		var lit := i < mini(value, _arms.size())
+		var target := Color.WHITE if lit else ARM_OFF
+		if arm.modulate != target:
+			var tw := TweenKit.scale_tween(arm)
+			tw.set_parallel(true)
+			tw.tween_property(arm, "modulate", target, 0.22)
+			tw.tween_property(arm, "scale", Vector2.ONE * (1.06 if lit else 0.94), 0.10)
+			tw.chain().tween_property(arm, "scale", Vector2.ONE, 0.16)
+	_energy_extra.text = "+%d" % (value - _arms.size()) if value > _arms.size() else ""
 
 
 # --- Interacción -------------------------------------------------------------

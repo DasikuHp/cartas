@@ -366,7 +366,7 @@ const COIN_ORO := [
 	"res://assets/cards/art/coinflip/vfx/vfx_oro_2.png",
 ]
 const COIN_SELLO_DEUDA := "res://assets/cards/art/coinflip/vfx/sello_deuda.png"
-const COIN_SIZE := 96.0
+const COIN_SIZE := 384.0
 const COIN_RISE := 170.0
 const COIN_AIR := 0.85       # cuánto vuela; la espera ES la anticipación
 const COIN_SPINS := 5.0      # vueltas completas en el aire

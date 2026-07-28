@@ -23,19 +23,19 @@ const SIDE_SCALE := 0.55           # las no seleccionadas, a poco más de media
 const SIDE_DIM := Color(0.52, 0.5, 0.47)
 const HOVER_LIFT := 18.0
 
-## Físicas del vuelo entre huecos. FOLLOW más lento que el de las cartas (22):
-## estas manos FLOTAN, no persiguen al ratón.
-const FOLLOW_SPEED := 9.0
-const TILT_FACTOR := 0.002         # inclinación por px recorrido en el frame
-const TILT_MAX := 0.16             # radianes
-const TILT_SPEED := 6.0            # amortiguado de vuelta a la vertical
+## Físicas del vuelo entre huecos, CALMADAS a petición (28 jul): "que no se
+## mueva tanto, casi que no se mueva, y más lento". Flotan apenas.
+const FOLLOW_SPEED := 5.0
+const TILT_FACTOR := 0.0012        # inclinación por px recorrido en el frame
+const TILT_MAX := 0.09             # radianes
+const TILT_SPEED := 4.0            # amortiguado de vuelta a la vertical
 
 ## Flotación en reposo: dos ondas con periodos que no son múltiplos (bob y
-## vaivén) para que el ciclo no se lea como un bucle.
-const BOB_AMP := 11.0
-const BOB_PERIOD := 3.3
-const SWAY_AMP := 0.028            # radianes
-const SWAY_PERIOD := 4.7
+## vaivén), a amplitud mínima — presencia, no baile.
+const BOB_AMP := 3.0
+const BOB_PERIOD := 5.6
+const SWAY_AMP := 0.008            # radianes
+const SWAY_PERIOD := 7.3
 
 var _idx: int = 0
 var _chosen := false
@@ -229,7 +229,7 @@ func _process(delta: float) -> void:
 		holder.position = TweenKit.damp(holder.position, t["pos"], FOLLOW_SPEED, delta)
 		var s: float = TweenKit.damp(holder.scale.x, t["scale"], FOLLOW_SPEED, delta)
 		# Respiración sutil encima de la escala, desfasada por pareja.
-		var breath := 1.0 + sin(_time * TAU / TweenKit.BREATH_PERIOD + i * 2.1) * 0.012
+		var breath := 1.0 + sin(_time * TAU / TweenKit.BREATH_PERIOD + i * 2.1) * 0.005
 		holder.scale = Vector2(s * breath, s * breath)
 		holder.modulate = TweenKit.damp(holder.modulate, t["mod"], 10.0, delta)
 		holder.z_index = 10 if i == _idx else 0
