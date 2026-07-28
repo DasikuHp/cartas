@@ -60,6 +60,12 @@ const ALTAR_POS := Vector2(60.0, 428.0)
 ## Zona de suelta. Cubre también las ofrendas ya puestas: soltar la segunda carta
 ## "sobre la primera" cuenta como echarla al cuenco.
 const ALTAR_DROP := Rect2(46.0, 392.0, 348.0, 396.0)
+## EL ATRIL: la zona a la derecha del bicho. Soltar una carta ahí no la juega —
+## la pone en grande para leerla con calma, con el texto COMPLETO debajo por si
+## a la carta mejorada ya no le cabe en su ventana. Vale para los dos mazos: la
+## carta se dibuja con su propio marco.
+const READ_RECT := Rect2(1170.0, 140.0, 580.0, 380.0)
+const READ_SCALE := 1.5
 
 var engine: CombatEngine
 
@@ -79,6 +85,8 @@ var _energy_shown: int = -1
 var _piles_label: Label
 var _end_turn_btn: Button
 var _aviso_label: Label          # el texto del panel de aviso
+var _reader: Control = null      # el atril abierto, si hay carta puesta
+var _read_hint: Panel            # el contorno del atril; solo asoma al arrastrar
 var _hand_cursor: HandCursor
 var _dragging: CardView = null
 var _busy: bool = false          # hay una animación en curso: no aceptar input
@@ -174,7 +182,7 @@ func _build(background: String) -> void:
 	# debajo de Fin de turno. La x deja sitio a su panel (470 de ancho, abre
 	# hacia arriba alineado al canto izquierdo de la pestaña): no se sale.
 	if _run != null:
-		_grimoire = GrimoireView.new().setup(_run)
+		_grimoire = GrimoireView.new().setup(_run, _db)
 		_grimoire.position = Vector2(1450.0, 1080.0 - GrimoireView.TAB.y - 14.0)
 		add_child(_grimoire)
 
@@ -231,6 +239,24 @@ func _build_hud() -> void:
 	_aviso_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_aviso_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aviso.add_child(_aviso_label)
+
+	# El contorno del ATRIL: invisible hasta que arrastras una carta.
+	_read_hint = Panel.new()
+	_read_hint.add_theme_stylebox_override("panel", SymTheme.panel_style(
+		Color(SymTheme.BLOCK_BLUE.r, SymTheme.BLOCK_BLUE.g, SymTheme.BLOCK_BLUE.b, 0.06),
+		SymTheme.BLOCK_BLUE, 2, 12))
+	_read_hint.position = READ_RECT.position
+	_read_hint.size = READ_RECT.size
+	_read_hint.modulate.a = 0.0
+	_read_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_read_hint)
+	var hint_l := SymTheme.title_label("EL ATRIL — suelta aquí para leerla", 18,
+		SymTheme.BLOCK_BLUE.lightened(0.3))
+	hint_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_l.size = Vector2(READ_RECT.size.x, 30.0)
+	hint_l.position = Vector2(0.0, READ_RECT.size.y - 40.0)
+	hint_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_read_hint.add_child(hint_l)
 
 	_end_turn_btn = Button.new()
 	_end_turn_btn.text = "Fin de turno"
@@ -415,11 +441,17 @@ func _on_card_clicked(cv: CardView) -> void:
 	if _busy or engine.phase != CombatEngine.Phase.PLAYER_MAIN:
 		return
 	_dragging = cv
+	_close_reader()   # agarrar otra carta retira la que estaba en el atril
 	# Agarrar una carta cierra la mano en pinza.
 	_hand_cursor.set_pose("pinch")
 
 
 func _process(_delta: float) -> void:
+	# El atril asoma solo cuando llevas una carta en la mano.
+	if _read_hint != null:
+		_read_hint.modulate.a = TweenKit.damp(_read_hint.modulate.a,
+			1.0 if _dragging != null and is_instance_valid(_dragging) else 0.0,
+			10.0, _delta)
 	if _dragging == null or not is_instance_valid(_dragging):
 		return
 	# El altar se enciende en cuanto arrastras algo que puede tragar. Ese tirón es
@@ -480,6 +512,12 @@ func _resolve_drop() -> void:
 		else:
 			_altar.refuse(block)
 		return
+	# El ATRIL también gana a la línea de juego: soltar ahí es leer, no jugar.
+	if READ_RECT.has_point(mouse):
+		var card := cv.card
+		_cancel_drag()
+		_open_reader(card)
+		return
 	var aiming := _needs_target(cv) and mouse.y < PLAY_LINE_Y
 	if aiming:
 		var enemy = _enemy_under(mouse)
@@ -492,6 +530,60 @@ func _resolve_drop() -> void:
 		_play(cv, null)
 		return
 	_cancel_drag()
+
+
+## EL ATRIL abierto: la carta en grande (marco del mazo que sea) y, debajo, el
+## texto COMPLETO en placa — la carta mejorada de peldaño alto ya no se sale de
+## ningún canvas: aquí siempre cabe. Clic encima lo cierra.
+func _open_reader(ci: CardInstance) -> void:
+	_close_reader()
+	_reader = Control.new()
+	_reader.position = READ_RECT.position + Vector2(20.0, -10.0)
+	_reader.z_index = 230
+	add_child(_reader)
+	var cv := CardView.new().setup(_db, ci)
+	cv.selectable = false
+	cv.scale = Vector2.ONE * READ_SCALE
+	cv.position = CardView.CARD_SIZE * (READ_SCALE - 1.0) / 2.0
+	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reader.add_child(cv)
+	var plaque := Panel.new()
+	plaque.add_theme_stylebox_override("panel", SymTheme.panel_style(
+		Color(SymTheme.BG_DEEP.r, SymTheme.BG_DEEP.g, SymTheme.BG_DEEP.b, 0.94),
+		SymTheme.CHITIN_AMBER, 2, 10))
+	plaque.position = Vector2(0.0, CardView.CARD_SIZE.y * READ_SCALE + 14.0)
+	plaque.size = Vector2(CardView.CARD_SIZE.x * READ_SCALE + 50.0, 150.0)
+	plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reader.add_child(plaque)
+	var name_l := SymTheme.title_label(ci.display_name(_db), 24, SymTheme.ENERGY_YELLOW)
+	name_l.position = Vector2(18.0, 10.0)
+	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plaque.add_child(name_l)
+	var text_l := SymTheme.body_label(ci.display_text(_db), 19)
+	text_l.position = Vector2(18.0, 48.0)
+	text_l.size = plaque.size - Vector2(36.0, 60.0)
+	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plaque.add_child(text_l)
+	# Cerrar: cualquier clic sobre el atril.
+	var catcher := Control.new()
+	catcher.size = Vector2(CardView.CARD_SIZE.x * READ_SCALE + 50.0,
+		CardView.CARD_SIZE.y * READ_SCALE + 180.0)
+	catcher.mouse_filter = Control.MOUSE_FILTER_STOP
+	catcher.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed:
+			_close_reader())
+	_reader.add_child(catcher)
+	_reader.modulate.a = 0.0
+	var tw := _reader.create_tween()
+	tw.tween_property(_reader, "modulate:a", 1.0, 0.14)
+	Sfx.play("card_hover")
+
+
+func _close_reader() -> void:
+	if _reader != null and is_instance_valid(_reader):
+		_reader.queue_free()
+	_reader = null
 
 
 func _enemy_under(point: Vector2):

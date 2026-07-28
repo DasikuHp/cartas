@@ -89,6 +89,21 @@ func _run() -> void:
 	_check(gr.run != null and gr.run.character == "burgues",
 		"la run recuerda el personaje")
 
+	# 2c. El ATRIL con una carta puesta y el GRIMORIO en árbol, para verlos.
+	if combat != null:
+		if not combat.engine.cards.hand.is_empty():
+			combat._open_reader(combat.engine.cards.hand[0])
+			await _settle(14)
+			_shot("flow_atril")
+			combat._close_reader()
+		gr.run.record_fusion("card_letra_cambio", "card_aval", "Aval Solidario", "altar")
+		gr.run.record_fusion("card_letra_cambio", "card_cara_o_cruz", "Cláusula Viva", "amalgama")
+		gr.run.record_fusion("card_soborno", "card_aval", "Testaferro", "altar")
+		combat._grimoire.toggle()
+		await _settle(14)
+		_shot("flow_grimorio")
+		combat._grimoire.toggle()
+
 	# 2b. La moneda: cadena coin→catch y el VFX con sus dos finales, forzados
 	# para verlos en captura (el resultado real lo decide el motor en juego).
 	if combat != null:

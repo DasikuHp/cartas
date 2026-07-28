@@ -172,7 +172,7 @@ func _build() -> void:
 	add_child(_fx)
 
 	# Mismo libro que en combate, misma esquina: el grimorio es uno solo.
-	_grimoire = GrimoireView.new().setup(_run)
+	_grimoire = GrimoireView.new().setup(_run, _db)
 	_grimoire.position = Vector2(24.0, 1080.0 - GrimoireView.TAB.y - 14.0)
 	add_child(_grimoire)
 
