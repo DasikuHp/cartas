@@ -69,9 +69,9 @@ const POSES := {
 		"cast_arcano_3": Vector2(0.471, 0.0),
 		# El _3 es el DISPARO: el puñetazo del slime lanza el hechizo. Se pone
 		# por código al nacer el proyectil, no por la cadena.
-		"cast_fuego_3": Vector2(0.333, 0.0),
+		"cast_fuego_3": Vector2(0.430, 0.0),
 		"cast_escarcha_3": Vector2(0.315, 0.0),
-		"cast_hierba_3": Vector2(0.348, 0.0),
+		"cast_hierba_3": Vector2(0.469, 0.036),
 		# Fusiones: un cast por PAR de familias, en el orden de FAM_ORDER.
 		"cast_fuego_escarcha": Vector2(0.604, 0.008),
 		"cast_fuego_hierba": Vector2(0.484, 0.010),
