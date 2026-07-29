@@ -112,13 +112,17 @@ func _layout(fresh: Array, first: bool) -> void:
 			cv.set_home(pos, rot, first)
 
 
-## Marca qué cartas se pueden jugar con la energía actual.
-func refresh_playable(energy: int) -> void:
+## Marca qué cartas se pueden jugar AHORA. Ya no basta con mirar la energía: los
+## sellos y el cerrojo del bestiario prohíben por tipo y por número, así que se
+## le pregunta al motor (`engine.can_play`) mediante un Callable — la UI no
+## reimplementa ninguna regla, sólo la pinta.
+func refresh_playable(gate: Callable) -> void:
 	for uid in _order:
 		var cv: CardView = _views.get(uid, null)
 		if cv == null:
 			continue
-		cv.set_playable(cv.card.is_implemented(_db) and cv.card.effective_cost(_db) <= energy)
+		var verdict: Dictionary = gate.call(cv.card)
+		cv.set_playable(bool(verdict.get("ok", false)), String(verdict.get("reason", "")))
 
 
 ## Saca una carta de la mano sin animación de descarte: la jugada la anima ella.

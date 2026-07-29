@@ -23,9 +23,14 @@ var _hp: int = 0
 var _max_hp: int = 1
 var _ghost_ratio: float = 1.0
 var _ghost_tween: Tween
+## Con color fijo la barra deja de hacer de semáforo: es lo que quieres para el
+## ENEMIGO, cuya vida siempre es roja —bajarla es la buena noticia— mientras que
+## la tuya avisa cambiando de color. `null` = semáforo de siempre.
+var _fixed_color = null
 
 
-func setup(width: float) -> HealthBar:
+func setup(width: float, fixed_color = null) -> HealthBar:
+	_fixed_color = fixed_color
 	custom_minimum_size = Vector2(width, BAR_H)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -36,8 +41,11 @@ func setup(width: float) -> HealthBar:
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_frame)
 	_bg = _rect(SymTheme.SURFACE.darkened(0.4))
-	_ghost = _rect(SymTheme.DMG_RED.lightened(0.35))
-	_fill = _rect(SymTheme.BILE_GREEN.lightened(0.18))
+	# La franja de daño reciente tiene que CONTRASTAR con el relleno. Sobre verde
+	# se lee en rojo; sobre una barra roja hay que irse a hueso o desaparece.
+	_ghost = _rect(SymTheme.TEXT_LIGHT if _fixed_color != null
+		else SymTheme.DMG_RED.lightened(0.35))
+	_fill = _rect(_fixed_color if _fixed_color != null else SymTheme.BILE_GREEN.lightened(0.18))
 	_label = SymTheme.title_label("", 15, SymTheme.TEXT_LIGHT)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -80,9 +88,13 @@ func set_values(hp: int, max_hp: int, block: int, animated: bool = true) -> void
 	_block_box.visible = block > 0
 	_block_label.text = str(block)
 	var ratio := clampf(float(_hp) / float(_max_hp), 0.0, 1.0)
-	# El color avisa antes que el número: verde → ámbar → rojo.
-	_fill.color = SymTheme.BILE_GREEN.lightened(0.18) if ratio > 0.5 \
-		else (SymTheme.CHITIN_AMBER.lightened(0.1) if ratio > 0.25 else SymTheme.DMG_RED)
+	# El color avisa antes que el número: verde → ámbar → rojo. Con color fijo
+	# (enemigos) sólo se oscurece al bajar: sigue siendo la misma barra roja.
+	if _fixed_color != null:
+		_fill.color = (_fixed_color as Color).darkened((1.0 - ratio) * 0.3)
+	else:
+		_fill.color = SymTheme.BILE_GREEN.lightened(0.18) if ratio > 0.5 \
+			else (SymTheme.CHITIN_AMBER.lightened(0.1) if ratio > 0.25 else SymTheme.DMG_RED)
 	if not animated:
 		_ghost_ratio = ratio
 		_layout()

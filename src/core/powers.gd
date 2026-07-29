@@ -31,9 +31,25 @@ const LABEL := {
 	"deuda": "Deuda",
 	"mora": "Mora",
 	"embargo": "Embargo",
+	"hipoteca": "Hipoteca",
 	"quemadura": "Quemadura",
 	"enredo": "Enredo",
+	# LOS CANDADOS (28 jul). No hacen daño: te quitan OPCIONES, que en un juego de
+	# cartas duele más. Los ponen los enemigos, nunca tus cartas, y todos decaen
+	# al empezar tu turno — son un aprieto de dos o tres turnos, no una condena.
+	"sello_ataque": "Fauces cosidas",
+	"sello_guardia": "Caparazón roto",
+	"cerrojo": "Cerrojo",
+	# LA ORDALÍA. La única mecánica del juego que no se resuelve con cartas: al
+	# empezar tu turno tienes que superar una prueba de pulso o el turno se
+	# pierde entero. La ponen los élites y el jefe — son ellos los que pueden
+	# exigirte algo más que buenas decisiones.
+	"ordalia": "Ordalía",
 }
+
+## Cuántas cartas te deja jugar el Cerrojo por turno. Tres es la mitad larga de
+## una mano de cinco: aprieta de verdad sin dejarte mirando el turno pasar.
+const CERROJO_LIMIT := 3
 
 
 static func label_of(power_id: String) -> String:
@@ -148,6 +164,29 @@ class Deuda:
 		stacks += 1
 
 
+class Hipoteca:
+	extends Power
+	## LA DEUDA, CAMBIADA DE DUEÑO. Es la misma bestia que la Deuda —muerde al fin
+	## del turno de quien la lleva, ignora bloqueo y crece sola— sólo que ahora la
+	## lleva el bicho. Ese es todo el truco del burgués: no se quita el lastre, se
+	## lo cuelga a otro.
+	##
+	## Crece 1 igual que la Deuda: si el combate se alarga, la hipoteca lo mata
+	## sola. Por eso vale la pena acumular antes de traspasar.
+
+	func _init() -> void:
+		id = "hipoteca"
+
+	func _on_attach() -> void:
+		_listen("turn_ended", _on_turn_ended)
+
+	func _on_turn_ended(p: Dictionary) -> void:
+		if p.get("who") != owner or stacks <= 0:
+			return
+		engine.queue.enqueue(Actions.lose_hp(null, owner, stacks))
+		stacks += 1
+
+
 class Mora:
 	extends Power
 	## EL MOROSO NO ELIGE. No suma daño: le cambia la regla a la Deuda de abajo —
@@ -251,6 +290,68 @@ class Regen:
 			owner.remove_power(self)
 
 
+## Base de los tres candados: no reaccionan a nada, sólo ESTÁN, y decaen un punto
+## al empezar tu turno. Quien los consulta es la puerta de `play_card` — un
+## estado que prohíbe no puede resolverse en la cola, tiene que preguntarse ANTES
+## de que la carta salga. Es la misma forma que ya tenía la maldición sin_ataque,
+## pero con caducidad y visible en la tira de estados.
+class Candado:
+	extends Power
+
+	## Decae al ACABAR tu turno, no al empezarlo. Es la diferencia entre "te sello
+	## el turno que viene" y "te sello un turno que no llegas a jugar": el bicho
+	## te sella durante SU turno, así que si el candado menguara al empezar el
+	## tuyo se evaporaría antes de estorbarte. Con esto, además, un sello puesto
+	## al abrir el combate (LA MORDAZA de la espiral) sí muerde el primer turno.
+	func _on_attach() -> void:
+		_listen("turn_ended", _on_turn_ended)
+
+	func _on_turn_ended(p: Dictionary) -> void:
+		if p.get("who") != owner or stacks <= 0:
+			return
+		stacks -= 1
+		if stacks <= 0:
+			owner.remove_power(self)
+
+
+class SelloAtaque:
+	extends Candado
+	## FAUCES COSIDAS. Mientras dure no puedes jugar cartas de ATAQUE: te quedas
+	## con las manos y sin dientes. El escarabajo es quien te las cose.
+
+	func _init() -> void:
+		id = "sello_ataque"
+
+
+class SelloGuardia:
+	extends Candado
+	## CAPARAZÓN ROTO. Lo contrario: puedes pegar, pero no cubrirte ni curarte —
+	## ninguna carta de habilidad sale. Da turnos de carrera hacia delante.
+
+	func _init() -> void:
+		id = "sello_guardia"
+
+
+class Ordalia:
+	extends Power
+	## LA PRUEBA. No decae sola con el turno: la gasta el propio motor cada vez
+	## que resuelves una ordalía (`CombatEngine.resolve_ordeal`), pases o falles.
+	## Un stack = una prueba pendiente.
+
+	func _init() -> void:
+		id = "ordalia"
+
+
+class Cerrojo:
+	extends Candado
+	## CERROJO. No te prohíbe ningún tipo: te limita a CERRAR el turno con tres
+	## cartas. La mano sigue entera delante de ti y tienes que elegir tres —
+	## el aprieto es de decisión, no de bloqueo.
+
+	func _init() -> void:
+		id = "cerrojo"
+
+
 static func make(power_id: String) -> Power:
 	match power_id:
 		"strength":
@@ -271,9 +372,19 @@ static func make(power_id: String) -> Power:
 			return Mora.new()
 		"embargo":
 			return Embargo.new()
+		"hipoteca":
+			return Hipoteca.new()
 		"quemadura":
 			return Quemadura.new()
 		"enredo":
 			return Enredo.new()
+		"sello_ataque":
+			return SelloAtaque.new()
+		"sello_guardia":
+			return SelloGuardia.new()
+		"cerrojo":
+			return Cerrojo.new()
+		"ordalia":
+			return Ordalia.new()
 	assert(false, "power desconocido: " + power_id)
 	return null

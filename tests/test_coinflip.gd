@@ -93,14 +93,18 @@ func test_pagar_reduce_y_a_cero_quita_el_power() -> void:
 		"a cero el power se QUITA: nada de deudas fantasma")
 
 
-func test_mora_bloquea_y_el_rescate_fuerza() -> void:
+func test_mora_bloquea_el_pago_pero_la_hipoteca_traspasa() -> void:
+	# La MORA congela los pagos: mientras esté puesta, la deuda no baja pagando.
+	# Y esa es exactamente la razón de ser de LA HIPOTECA — no paga, traspasa: la
+	# deuda se le cuelga al bicho y a partir de ahí le come a él.
 	var e := _engine(["card_poliza", "card_rescate", "card_aval", "card_aval", "card_aval"])
 	e.player.add_power(e, "deuda", 4)
 	e.player.add_power(e, "mora", 1)
 	e.play_card(_find_in_hand(e, "card_poliza"))
 	assert_eq(e.player.power_stacks("deuda"), 4, "la MORA bloquea el pago")
-	e.play_card(_find_in_hand(e, "card_rescate"))
-	assert_eq(e.player.power_stacks("deuda"), 0, "EL RESCATE paga a pesar de la mora")
+	e.play_card(_find_in_hand(e, "card_rescate"), e.enemies[0])
+	assert_eq(e.player.power_stacks("deuda"), 0, "LA HIPOTECA te quita la deuda de encima")
+	assert_eq(e.enemies[0].power_stacks("hipoteca"), 4, "y se la pone entera a él")
 	assert_eq(e.player.power_stacks("mora"), 1, "y la mora se queda")
 
 
@@ -122,11 +126,11 @@ func test_embargo_salta_del_combate_a_la_run() -> void:
 	run.next_uid += 1
 	var before := run.deck.size()
 	run.apply_combat_result({"victory": true, "player_hp": 50,
-		"harvest_part_ids": [], "embargo_stacks": 2})
+		"embargo_stacks": 2})
 	assert_eq(run.deck.size(), before - 2, "el embargo quita 2 cartas de la RUN")
 	var run2 := RunState.start_new(db, 8, "burgues")
 	run2.apply_combat_result({"victory": true, "player_hp": 50,
-		"harvest_part_ids": [], "embargo_stacks": 5})
+		"embargo_stacks": 5})
 	assert_eq(run2.deck.size(), 10,
 		"suelo: el embargo nunca deja el mazo por debajo del starter")
 

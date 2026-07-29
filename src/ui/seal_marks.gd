@@ -15,8 +15,11 @@ extends Control
 ## Y al pasar el cursor por la carta se despliega la LETANÍA: qué hace cada uno,
 ## con su nombre. Un sello que no se entiende antes de jugarlo no es una decisión.
 
-const DISC := 30.0            # diámetro del disco quemado
-const GAP := 4.0              # hueco entre marcas
+## 46, no 30: a 30 el sigilo del lacre no se distinguía en la carta y los sellos
+## —que son la capa de profundidad del juego y encima se compran con dedos— no se
+## veían. La carta mide 246 de ancho, así que 46 es casi un quinto: se lee.
+const DISC := 46.0            # diámetro del disco quemado
+const GAP := 6.0              # hueco entre marcas
 const HALO := 2.1             # cuánto desborda el resplandor al disco
 const PULSE_PERIOD := 2.6     # ciclo del latido, en segundos
 const PULSE_SCALE := 0.09     # cuánto crece en el pico

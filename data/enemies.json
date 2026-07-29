@@ -1,214 +1,311 @@
 [
-  {
-    "id": "enemy_larva_acida",
-    "name": "Larva ácida",
-    "max_hp": 22,
-    "is_boss": false,
-    "intent_mode": "cycle",
-    "intents": [
-      {
-        "move": "attack",
-        "amount": 5,
-        "icon": "sword"
-      },
-      {
-        "move": "attack",
-        "amount": 5,
-        "icon": "sword"
-      },
-      {
-        "move": "apply_power",
-        "power": "pudredumbre",
-        "stacks": 2,
-        "target": "player",
-        "icon": "poison"
-      }
-    ],
-    "part_drop": "part_glandula_acida",
-    "sprite": "res://assets/ai/enemy_larva.png"
-  },
-  {
-    "id": "enemy_polilla",
-    "name": "Polilla nocturna",
-    "max_hp": 20,
-    "is_boss": false,
-    "intent_mode": "cycle",
-    "intents": [
-      {
-        "move": "attack",
-        "amount": 4,
-        "icon": "sword"
-      },
-      {
-        "move": "apply_power",
-        "power": "strength",
-        "stacks": 1,
-        "target": "self",
-        "icon": "buff"
-      },
-      {
-        "move": "attack",
-        "amount": 4,
-        "icon": "sword"
-      }
-    ],
-    "part_drop": "part_membrana_alar",
-    "sprite": "res://assets/ai/enemy_polilla.png"
-  },
-  {
-    "id": "enemy_escarabajo",
-    "name": "Escarabajo acorazado",
-    "max_hp": 30,
-    "is_boss": false,
-    "intent_mode": "cycle",
-    "intents": [
-      {
-        "move": "block",
-        "amount": 6,
-        "icon": "shield"
-      },
-      {
-        "move": "attack",
-        "amount": 8,
-        "icon": "sword"
-      }
-    ],
-    "part_drop": "part_caparazon_brunido",
-    "sprite": "res://assets/ai/cut/enemy_escarabajo.png"
-  },
-  {
-    "id": "enemy_sanguijuela",
-    "name": "Sanguijuela pálida",
-    "max_hp": 26,
-    "is_boss": false,
-    "intent_mode": "cycle",
-    "intents": [
-      {
-        "move": "attack",
-        "amount": 6,
-        "icon": "sword"
-      },
-      {
-        "move": "heal",
-        "amount": 3,
-        "icon": "heal"
-      }
-    ],
-    "part_drop": "part_ventosa",
-    "sprite": "res://assets/ai/cut/enemy_sanguijuela.png"
-  },
-  {
-    "id": "enemy_hongo_errante",
-    "name": "Hongo errante",
-    "max_hp": 28,
-    "is_boss": false,
-    "intent_mode": "cycle",
-    "intents": [
-      {
-        "move": "apply_power",
-        "power": "pudredumbre",
-        "stacks": 3,
-        "target": "player",
-        "icon": "poison"
-      },
-      {
-        "move": "attack",
-        "amount": 6,
-        "icon": "sword"
-      }
-    ],
-    "part_drop": "part_esporangio",
-    "sprite": "res://assets/ai/enemy_hongo.png"
-  },
-  {
-    "id": "enemy_caracol_blindado",
-    "name": "Caracol blindado",
-    "max_hp": 34,
-    "is_boss": false,
-    "intent_mode": "cycle",
-    "intents": [
-      {
-        "move": "block",
-        "amount": 8,
-        "icon": "shield"
-      },
-      {
-        "move": "apply_power",
-        "power": "thorns",
-        "stacks": 2,
-        "target": "self",
-        "icon": "buff"
-      },
-      {
-        "move": "attack",
-        "amount": 7,
-        "icon": "sword"
-      }
-    ],
-    "part_drop": "part_concha_espiral",
-    "sprite": "res://assets/ai/cut/enemy_caracol.png"
-  },
-  {
-    "id": "enemy_mantis_veterana",
-    "name": "Mantis veterana",
-    "max_hp": 48,
-    "is_boss": false,
-    "intent_mode": "random",
-    "intents": [
-      {
-        "move": "attack",
-        "amount": 12,
-        "icon": "sword"
-      },
-      {
-        "move": "attack",
-        "amount": 7,
-        "icon": "sword"
-      },
-      {
-        "move": "apply_power",
-        "power": "strength",
-        "stacks": 2,
-        "target": "self",
-        "icon": "buff"
-      }
-    ],
-    "part_drop": "part_garra_mantis",
-    "drops_plasma": true,
-    "sprite": "res://assets/ai/enemy_mantis.png"
-  },
-  {
-    "id": "enemy_colmena_alfa",
-    "name": "Colmena Alfa",
-    "max_hp": 110,
-    "is_boss": true,
-    "intent_mode": "cycle",
-    "intents": [
-      {
-        "move": "apply_power",
-        "power": "strength",
-        "stacks": 2,
-        "target": "self",
-        "icon": "buff"
-      },
-      {
-        "move": "attack",
-        "amount": 6,
-        "icon": "sword"
-      },
-      {
-        "move": "attack",
-        "amount": 6,
-        "icon": "sword"
-      },
-      {
-        "move": "attack",
-        "amount": 14,
-        "icon": "sword_big"
-      }
-    ],
-    "part_drop": "part_nucleo_colmena",
-    "drops_plasma": true,
-    "sprite": "res://assets/ai/boss_colmena_alfa.png"
-  }
+	{
+		"id": "enemy_larva_acida",
+		"name": "Larva ácida",
+		"max_hp": 26,
+		"is_boss": false,
+		"intent_mode": "brain",
+		"intents": [
+			{
+				"move": "attack",
+				"amount": 6,
+				"icon": "sword",
+				"w": 1.4
+			},
+			{
+				"move": "attack",
+				"amount": 6,
+				"icon": "sword",
+				"w": 1.4
+			},
+			{
+				"move": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 2,
+				"target": "player",
+				"icon": "poison",
+				"w": 1.0
+			}
+		],
+		"sprite": "res://assets/ai/enemy_larva.png"
+	},
+	{
+		"id": "enemy_polilla",
+		"name": "Polilla nocturna",
+		"max_hp": 24,
+		"is_boss": false,
+		"intent_mode": "brain",
+		"intents": [
+			{
+				"move": "attack",
+				"amount": 5,
+				"icon": "sword",
+				"w": 1.2
+			},
+			{
+				"move": "steal_cards",
+				"amount": 1,
+				"icon": "steal",
+				"w": 1.1
+			},
+			{
+				"move": "apply_power",
+				"power": "strength",
+				"stacks": 1,
+				"target": "self",
+				"icon": "buff",
+				"w": 0.7
+			},
+			{
+				"move": "attack",
+				"amount": 5,
+				"icon": "sword",
+				"w": 1.2
+			}
+		],
+		"sprite": "res://assets/ai/enemy_polilla.png"
+	},
+	{
+		"id": "enemy_escarabajo",
+		"name": "Escarabajo acorazado",
+		"max_hp": 34,
+		"is_boss": false,
+		"intent_mode": "brain",
+		"intents": [
+			{
+				"move": "block",
+				"amount": 6,
+				"icon": "shield",
+				"w": 0.9
+			},
+			{
+				"move": "seal_cards",
+				"card_type": "attack",
+				"stacks": 1,
+				"icon": "lock",
+				"w": 1.0
+			},
+			{
+				"move": "attack",
+				"amount": 10,
+				"icon": "sword",
+				"w": 1.5
+			}
+		],
+		"sprite": "res://assets/ai/cut/enemy_escarabajo.png"
+	},
+	{
+		"id": "enemy_sanguijuela",
+		"name": "Sanguijuela pálida",
+		"max_hp": 30,
+		"is_boss": false,
+		"intent_mode": "brain",
+		"intents": [
+			{
+				"move": "attack",
+				"amount": 5,
+				"icon": "sword",
+				"times": 2,
+				"w": 1.6
+			},
+			{
+				"move": "heal",
+				"amount": 3,
+				"icon": "heal",
+				"w": 0.9
+			}
+		],
+		"sprite": "res://assets/ai/cut/enemy_sanguijuela.png"
+	},
+	{
+		"id": "enemy_hongo_errante",
+		"name": "Hongo errante",
+		"max_hp": 32,
+		"is_boss": false,
+		"intent_mode": "brain",
+		"intents": [
+			{
+				"move": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 3,
+				"target": "player",
+				"icon": "poison",
+				"w": 1.2
+			},
+			{
+				"move": "apply_power",
+				"power": "cerrojo",
+				"stacks": 2,
+				"target": "player",
+				"icon": "lock",
+				"w": 1.2
+			},
+			{
+				"move": "attack",
+				"amount": 7,
+				"icon": "sword",
+				"w": 1.1
+			}
+		],
+		"sprite": "res://assets/ai/enemy_hongo.png"
+	},
+	{
+		"id": "enemy_caracol_blindado",
+		"name": "Caracol blindado",
+		"max_hp": 38,
+		"is_boss": false,
+		"intent_mode": "brain",
+		"intents": [
+			{
+				"move": "block",
+				"amount": 8,
+				"icon": "shield",
+				"w": 1.1
+			},
+			{
+				"move": "apply_power",
+				"power": "thorns",
+				"stacks": 2,
+				"target": "self",
+				"icon": "buff",
+				"w": 0.9
+			},
+			{
+				"move": "seal_cards",
+				"card_type": "skill",
+				"stacks": 1,
+				"icon": "lock",
+				"w": 1.0
+			},
+			{
+				"move": "attack",
+				"amount": 9,
+				"icon": "sword",
+				"w": 1.3
+			}
+		],
+		"sprite": "res://assets/ai/cut/enemy_caracol.png"
+	},
+	{
+		"id": "enemy_mantis_veterana",
+		"name": "Mantis veterana",
+		"max_hp": 64,
+		"is_boss": false,
+		"intent_mode": "brain",
+		"intents": [
+			{
+				"move": "attack",
+				"amount": 14,
+				"icon": "sword",
+				"w": 1.4
+			},
+			{
+				"move": "attack",
+				"amount": 7,
+				"times": 2,
+				"icon": "sword_big",
+				"w": 1.4
+			},
+			{
+				"move": "ordeal",
+				"stacks": 1,
+				"icon": "ordeal",
+				"w": 0.8
+			},
+			{
+				"move": "apply_power",
+				"power": "strength",
+				"stacks": 2,
+				"target": "self",
+				"icon": "buff",
+				"w": 0.7
+			},
+			{
+				"move": "ritual",
+				"name": "Siega ritual",
+				"amount": 8,
+				"power_by_deck": {
+					"leproso": "pudredumbre",
+					"burgues": "deuda",
+					"mago": "quemadura"
+				},
+				"stacks": 4,
+				"icon": "ritual",
+				"w": 1.1
+			}
+		],
+		"drops_plasma": true,
+		"sprite": "res://assets/ai/enemy_mantis.png"
+	},
+	{
+		"id": "enemy_colmena_alfa",
+		"name": "Colmena Alfa",
+		"max_hp": 130,
+		"is_boss": true,
+		"intent_mode": "brain",
+		"intents": [
+			{
+				"move": "apply_power",
+				"power": "strength",
+				"stacks": 2,
+				"target": "self",
+				"icon": "buff",
+				"w": 0.8
+			},
+			{
+				"move": "attack",
+				"amount": 8,
+				"icon": "sword",
+				"w": 1.3
+			},
+			{
+				"move": "steal_cards",
+				"amount": 2,
+				"icon": "steal",
+				"w": 1.0
+			},
+			{
+				"move": "ordeal",
+				"stacks": 2,
+				"icon": "ordeal",
+				"w": 0.9
+			},
+			{
+				"move": "attack",
+				"amount": 8,
+				"icon": "sword",
+				"w": 1.3
+			},
+			{
+				"move": "apply_power",
+				"power": "cerrojo",
+				"stacks": 2,
+				"target": "player",
+				"icon": "lock",
+				"w": 0.8
+			},
+			{
+				"move": "attack",
+				"amount": 16,
+				"icon": "sword_big",
+				"w": 1.3
+			},
+			{
+				"move": "ritual",
+				"name": "Enjambre",
+				"amount": 4,
+				"times": 3,
+				"power_by_deck": {
+					"leproso": "lepra",
+					"burgues": "mora",
+					"mago": "enredo"
+				},
+				"stacks": 2,
+				"icon": "ritual",
+				"w": 1.2
+			}
+		],
+		"drops_plasma": true,
+		"sprite": "res://assets/ai/boss_colmena_alfa.png"
+	}
 ]

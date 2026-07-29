@@ -120,7 +120,7 @@ func test_engine_reports_plasma_only_from_droppers() -> void:
 		"un combate normal jamás paga plasma")
 	# Y la run lo acumula:
 	var run := RunState.start_new(db, 7)
-	run.apply_combat_result({"victory": true, "player_hp": 50, "harvest_part_ids": [], "plasma_dropped": 1})
+	run.apply_combat_result({"victory": true, "player_hp": 50, "plasma_dropped": 1})
 	assert_eq(run.plasma, 1)
 
 
@@ -166,3 +166,62 @@ func _win_against(db: Db, enemy_id: String) -> Dictionary:
 				e.end_turn()
 		guard += 1
 	return e.result()
+
+
+func test_toda_fusion_tiene_cara_propia() -> void:
+	# LA FOTO TAMBIÉN CAMBIA. Cada peldaño lleva escrito un `_art` con el id de
+	# una carta que YA existe en ese mazo (no se generó ninguna ilustración), y
+	# ese arte nunca puede ser el de ninguno de los dos que entraron: enseñar la
+	# cara de un padre era lo que hacía sentir que fusionar no cambiaba nada.
+	#
+	# Se recorre el mazo del MAGO entero —29 cartas, 812 pares ordenados— porque
+	# es el que más familias mezcla.
+	var db := Db.load_all()
+	var ids: Array = []
+	for t in db.all_cards():
+		if t.deck == "mago" and t.implemented:
+			ids.append(t.id)
+	assert_true(ids.size() > 20, "el mazo del mago está entero")
+	var sin_cara := 0
+	var cara_de_padre := 0
+	for a_id in ids:
+		for b_id in ids:
+			if a_id == b_id:
+				continue
+			var born := Amalgam.make(CardInstance.create(String(a_id), 1),
+				CardInstance.create(String(b_id), 2), db, 3)
+			if born == null:
+				continue
+			if born.is_hybrid() and born.fusion_art == "":
+				sin_cara += 1
+			elif born.fusion_art == a_id or born.fusion_art == b_id:
+				cara_de_padre += 1
+	assert_eq(sin_cara, 0, "ninguna fusión se queda sin ilustración")
+	assert_eq(cara_de_padre, 0, "y ninguna enseña la cara de uno de sus padres")
+
+
+func test_fusionar_el_mismo_par_dos_veces_da_lo_mismo() -> void:
+	# La firma de la absorbida se INJERTA en los efectos de la carta que nace. Si
+	# esa lista viniera por referencia del JSON cargado (`data/rungs.json`), cada
+	# fusión iría engordando la del peldaño y la segunda vez saldría una carta más
+	# fuerte que la primera — un desbalance que se acumula durante toda la run y
+	# que no salta por ningún sitio.
+	var db := Db.load_all()
+	var pares := [["card_zarpazo", "card_caparazon"], ["card_chispazo", "card_zarza"],
+		["card_letra_cambio", "card_aval"], ["card_muda", "card_esporas"]]
+	for par in pares:
+		var primera := Amalgam.make(CardInstance.create(String(par[0]), 1),
+			CardInstance.create(String(par[1]), 2), db, 3)
+		var segunda := Amalgam.make(CardInstance.create(String(par[0]), 4),
+			CardInstance.create(String(par[1]), 5), db, 6)
+		var tercera := Amalgam.make(CardInstance.create(String(par[0]), 7),
+			CardInstance.create(String(par[1]), 8), db, 9)
+		assert_eq(segunda.display_name(db), primera.display_name(db),
+			"%s: el nombre no cambia al repetir" % String(par[0]))
+		assert_eq(segunda.display_text(db), primera.display_text(db),
+			"%s: ni las reglas" % String(par[0]))
+		assert_eq(tercera.display_text(db), primera.display_text(db),
+			"%s: ni a la tercera" % String(par[0]))
+		assert_eq(segunda.effective_effects(db).size(),
+			primera.effective_effects(db).size(),
+			"%s: ni el número de efectos crece" % String(par[0]))

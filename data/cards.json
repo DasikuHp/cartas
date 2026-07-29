@@ -1,1306 +1,2505 @@
 [
-  {
-    "id": "card_zarpazo",
-    "name": "Dentellada",
-    "type": "attack",
-    "family": "fauces",
-    "cost": 1,
-    "rarity": "starter",
-    "text": "Inflige 6 de daño.",
-    "effects": [
-      {
-        "op": "damage",
-        "amount": 6,
-        "target": "enemy"
-      }
-    ],
-    "tags": [
-      "fisico"
-    ],
-    "upgrade": {
-      "text": "Inflige 9 de daño.",
-      "effects": [
-        {
-          "op": "damage",
-          "amount": 9,
-          "target": "enemy"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_caparazon",
-    "name": "Vendas",
-    "type": "skill",
-    "family": "caparazon",
-    "cost": 1,
-    "rarity": "starter",
-    "text": "Gana 5 de bloqueo.",
-    "effects": [
-      {
-        "op": "block",
-        "amount": 5,
-        "target": "self"
-      }
-    ],
-    "tags": [
-      "defensa"
-    ],
-    "upgrade": {
-      "text": "Gana 8 de bloqueo.",
-      "effects": [
-        {
-          "op": "block",
-          "amount": 8,
-          "target": "self"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_secrecion",
-    "name": "Socorro",
-    "type": "skill",
-    "family": "membranas",
-    "cost": 1,
-    "rarity": "starter",
-    "text": "Roba 2 cartas.",
-    "effects": [
-      {
-        "op": "draw",
-        "amount": 2
-      }
-    ],
-    "tags": [
-      "motor"
-    ],
-    "upgrade": {
-      "text": "Roba 3 cartas.",
-      "effects": [
-        {
-          "op": "draw",
-          "amount": 3
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_mordisco_doble",
-    "name": "Muñones",
-    "type": "attack",
-    "family": "fauces",
-    "cost": 1,
-    "rarity": "common",
-    "text": "Inflige 3 de daño dos veces.",
-    "effects": [
-      {
-        "op": "damage",
-        "amount": 3,
-        "target": "enemy"
-      },
-      {
-        "op": "damage",
-        "amount": 3,
-        "target": "enemy"
-      }
-    ],
-    "tags": [
-      "fisico",
-      "multigolpe"
-    ],
-    "upgrade": {
-      "text": "Inflige 4 de daño dos veces.",
-      "effects": [
-        {
-          "op": "damage",
-          "amount": 4,
-          "target": "enemy"
-        },
-        {
-          "op": "damage",
-          "amount": 4,
-          "target": "enemy"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_embestida",
-    "name": "Acometida",
-    "type": "attack",
-    "family": "fauces",
-    "cost": 2,
-    "rarity": "common",
-    "text": "Inflige 12 de daño.",
-    "effects": [
-      {
-        "op": "damage",
-        "amount": 12,
-        "target": "enemy"
-      }
-    ],
-    "tags": [
-      "fisico"
-    ],
-    "upgrade": {
-      "text": "Inflige 16 de daño.",
-      "effects": [
-        {
-          "op": "damage",
-          "amount": 16,
-          "target": "enemy"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_placas_reactivas",
-    "name": "Costras",
-    "type": "skill",
-    "family": "caparazon",
-    "cost": 1,
-    "rarity": "common",
-    "text": "Gana 4 de bloqueo y 1 de Espinas.",
-    "effects": [
-      {
-        "op": "block",
-        "amount": 4,
-        "target": "self"
-      },
-      {
-        "op": "apply_power",
-        "power": "thorns",
-        "stacks": 1,
-        "target": "self"
-      }
-    ],
-    "tags": [
-      "defensa",
-      "reactivo"
-    ],
-    "upgrade": {
-      "text": "Gana 6 de bloqueo y 2 de Espinas.",
-      "effects": [
-        {
-          "op": "block",
-          "amount": 6,
-          "target": "self"
-        },
-        {
-          "op": "apply_power",
-          "power": "thorns",
-          "stacks": 2,
-          "target": "self"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_muda",
-    "name": "Mortaja",
-    "type": "skill",
-    "family": "caparazon",
-    "cost": 2,
-    "rarity": "common",
-    "text": "Gana 11 de bloqueo.",
-    "effects": [
-      {
-        "op": "block",
-        "amount": 11,
-        "target": "self"
-      }
-    ],
-    "tags": [
-      "defensa"
-    ],
-    "upgrade": {
-      "text": "Gana 15 de bloqueo.",
-      "effects": [
-        {
-          "op": "block",
-          "amount": 15,
-          "target": "self"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_esporas",
-    "name": "Miasma",
-    "type": "attack",
-    "family": "glandulas",
-    "cost": 1,
-    "rarity": "common",
-    "text": "Inflige 3 de daño y aplica 3 de Pudredumbre.",
-    "effects": [
-      {
-        "op": "damage",
-        "amount": 3,
-        "target": "enemy"
-      },
-      {
-        "op": "apply_power",
-        "power": "pudredumbre",
-        "stacks": 3,
-        "target": "enemy"
-      }
-    ],
-    "tags": [
-      "veneno"
-    ],
-    "upgrade": {
-      "text": "Inflige 4 de daño y aplica 4 de Pudredumbre.",
-      "effects": [
-        {
-          "op": "damage",
-          "amount": 4,
-          "target": "enemy"
-        },
-        {
-          "op": "apply_power",
-          "power": "pudredumbre",
-          "stacks": 4,
-          "target": "enemy"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_nube_acida",
-    "name": "Aliento podrido",
-    "type": "skill",
-    "family": "glandulas",
-    "cost": 1,
-    "rarity": "common",
-    "text": "Aplica 4 de Pudredumbre a TODOS los enemigos.",
-    "effects": [
-      {
-        "op": "apply_power",
-        "power": "pudredumbre",
-        "stacks": 4,
-        "target": "all_enemies"
-      }
-    ],
-    "tags": [
-      "veneno",
-      "area"
-    ],
-    "upgrade": {
-      "text": "Aplica 6 de Pudredumbre a TODOS los enemigos.",
-      "effects": [
-        {
-          "op": "apply_power",
-          "power": "pudredumbre",
-          "stacks": 6,
-          "target": "all_enemies"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_regeneracion",
-    "name": "Milagro menor",
-    "type": "skill",
-    "family": "glandulas",
-    "cost": 1,
-    "rarity": "common",
-    "text": "Gana 3 de Regeneración. Consumir.",
-    "effects": [
-      {
-        "op": "apply_power",
-        "power": "regen",
-        "stacks": 3,
-        "target": "self"
-      },
-      {
-        "op": "exhaust_self"
-      }
-    ],
-    "tags": [
-      "curacion",
-      "consumir"
-    ],
-    "upgrade": {
-      "text": "Gana 5 de Regeneración. Consumir.",
-      "effects": [
-        {
-          "op": "apply_power",
-          "power": "regen",
-          "stacks": 5,
-          "target": "self"
-        },
-        {
-          "op": "exhaust_self"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_aleteo",
-    "name": "Limosna",
-    "type": "skill",
-    "family": "membranas",
-    "cost": 0,
-    "rarity": "common",
-    "text": "Roba 1 carta.",
-    "effects": [
-      {
-        "op": "draw",
-        "amount": 1
-      }
-    ],
-    "tags": [
-      "motor"
-    ],
-    "upgrade": {
-      "text": "Roba 2 cartas.",
-      "effects": [
-        {
-          "op": "draw",
-          "amount": 2
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_bolsa_aerea",
-    "name": "Diezmo",
-    "type": "skill",
-    "family": "membranas",
-    "cost": 1,
-    "rarity": "common",
-    "text": "Gana 1 de energía y roba 1 carta.",
-    "effects": [
-      {
-        "op": "energy",
-        "amount": 1
-      },
-      {
-        "op": "draw",
-        "amount": 1
-      }
-    ],
-    "tags": [
-      "motor"
-    ],
-    "upgrade": {
-      "text": "Gana 2 de energía y roba 1 carta.",
-      "effects": [
-        {
-          "op": "energy",
-          "amount": 2
-        },
-        {
-          "op": "draw",
-          "amount": 1
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_frenesi_simbiotico",
-    "name": "Frenesí de Lázaro",
-    "type": "attack",
-    "family": "fauces",
-    "cost": 2,
-    "rarity": "rare",
-    "text": "Inflige 5 de daño tres veces.",
-    "effects": [
-      {
-        "op": "damage",
-        "amount": 5,
-        "target": "enemy"
-      },
-      {
-        "op": "damage",
-        "amount": 5,
-        "target": "enemy"
-      },
-      {
-        "op": "damage",
-        "amount": 5,
-        "target": "enemy"
-      }
-    ],
-    "tags": [
-      "fisico",
-      "multigolpe"
-    ],
-    "upgrade": {
-      "text": "Inflige 7 de daño tres veces.",
-      "effects": [
-        {
-          "op": "damage",
-          "amount": 7,
-          "target": "enemy"
-        },
-        {
-          "op": "damage",
-          "amount": 7,
-          "target": "enemy"
-        },
-        {
-          "op": "damage",
-          "amount": 7,
-          "target": "enemy"
-        }
-      ]
-    },
-    "tier": 2
-  },
-  {
-    "id": "card_bastion_quitinoso",
-    "name": "Relicario óseo",
-    "type": "skill",
-    "family": "caparazon",
-    "cost": 2,
-    "rarity": "rare",
-    "text": "Gana 8 de bloqueo y 3 de Espinas.",
-    "effects": [
-      {
-        "op": "block",
-        "amount": 8,
-        "target": "self"
-      },
-      {
-        "op": "apply_power",
-        "power": "thorns",
-        "stacks": 3,
-        "target": "self"
-      }
-    ],
-    "tags": [
-      "defensa",
-      "reactivo"
-    ],
-    "upgrade": {
-      "text": "Gana 11 de bloqueo y 4 de Espinas.",
-      "effects": [
-        {
-          "op": "block",
-          "amount": 11,
-          "target": "self"
-        },
-        {
-          "op": "apply_power",
-          "power": "thorns",
-          "stacks": 4,
-          "target": "self"
-        }
-      ]
-    },
-    "tier": 2
-  },
-  {
-    "id": "card_metabolismo",
-    "name": "Fiebre",
-    "type": "skill",
-    "family": "membranas",
-    "cost": 1,
-    "rarity": "rare",
-    "text": "Roba 2 cartas y gana 1 de energía.",
-    "effects": [
-      {
-        "op": "draw",
-        "amount": 2
-      },
-      {
-        "op": "energy",
-        "amount": 1
-      }
-    ],
-    "tags": [
-      "motor"
-    ],
-    "upgrade": {
-      "text": "Roba 3 cartas y gana 1 de energía.",
-      "effects": [
-        {
-          "op": "draw",
-          "amount": 3
-        },
-        {
-          "op": "energy",
-          "amount": 1
-        }
-      ]
-    },
-    "tier": 2
-  },
-  {
-    "id": "card_vaina_espinosa",
-    "name": "Cilicio",
-    "type": "skill",
-    "family": "caparazon",
-    "cost": 1,
-    "rarity": "common",
-    "text": "Gana 4 de bloqueo. Simbiosis — si jugaste una carta de fauces este combate: gana 2 de Espinas.",
-    "effects": [
-      {
-        "op": "block",
-        "amount": 4,
-        "target": "self"
-      }
-    ],
-    "symbiosis": {
-      "host": "family:fauces",
-      "zone": "played_this_combat",
-      "effects": [
-        {
-          "op": "apply_power",
-          "power": "thorns",
-          "stacks": 2,
-          "target": "self"
-        }
-      ]
-    },
-    "tags": [
-      "defensa",
-      "reactivo",
-      "simbiosis"
-    ],
-    "upgrade": {
-      "text": "Gana 6 de bloqueo. Simbiosis — si jugaste una carta de fauces este combate: gana 2 de Espinas.",
-      "effects": [
-        {
-          "op": "block",
-          "amount": 6,
-          "target": "self"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_nectar_simbiotico",
-    "name": "Óleo",
-    "type": "attack",
-    "family": "glandulas",
-    "cost": 1,
-    "rarity": "common",
-    "text": "Inflige 3 de daño y aplica 2 de Pudredumbre. Simbiosis — si tienes Socorro en la mano: roba 1 carta.",
-    "effects": [
-      {
-        "op": "damage",
-        "amount": 3,
-        "target": "enemy"
-      },
-      {
-        "op": "apply_power",
-        "power": "pudredumbre",
-        "stacks": 2,
-        "target": "enemy"
-      }
-    ],
-    "symbiosis": {
-      "host": "card_secrecion",
-      "zone": "in_hand",
-      "effects": [
-        {
-          "op": "draw",
-          "amount": 1
-        }
-      ]
-    },
-    "tags": [
-      "veneno",
-      "simbiosis"
-    ],
-    "upgrade": {
-      "text": "Inflige 4 de daño y aplica 3 de Pudredumbre. Simbiosis — si tienes Secreción en la mano: roba 1 carta.",
-      "effects": [
-        {
-          "op": "damage",
-          "amount": 4,
-          "target": "enemy"
-        },
-        {
-          "op": "apply_power",
-          "power": "pudredumbre",
-          "stacks": 3,
-          "target": "enemy"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_ala_portadora",
-    "name": "Sudario",
-    "type": "skill",
-    "family": "membranas",
-    "cost": 1,
-    "rarity": "common",
-    "text": "Gana 3 de bloqueo. Simbiosis — si tienes una carta de glándulas en la mano: roba 1 carta.",
-    "effects": [
-      {
-        "op": "block",
-        "amount": 3,
-        "target": "self"
-      }
-    ],
-    "symbiosis": {
-      "host": "family:glandulas",
-      "zone": "in_hand",
-      "effects": [
-        {
-          "op": "draw",
-          "amount": 1
-        }
-      ]
-    },
-    "tags": [
-      "motor",
-      "simbiosis"
-    ],
-    "upgrade": {
-      "text": "Gana 5 de bloqueo. Simbiosis — si tienes una carta de glándulas en la mano: roba 1 carta.",
-      "effects": [
-        {
-          "op": "block",
-          "amount": 5,
-          "target": "self"
-        }
-      ]
-    },
-    "tier": 1
-  },
-  {
-    "id": "card_celula_madre",
-    "name": "Lengua madre",
-    "type": "skill",
-    "family": "glandulas",
-    "cost": 1,
-    "rarity": "legendary",
-    "text": "SPEC (fase 3, GDD §4.4): duplica UNA vez un contador aditivo de combate propio, con cap. Consumir.",
-    "effects": [],
-    "tags": [
-      "spec",
-      "duplicadora"
-    ],
-    "upgrade": {},
-    "implemented": false,
-    "tier": 3
-  },
-  {
-    "id": "card_santo_mutilado",
-    "name": "El Santo Mutilado",
-    "type": "attack",
-    "family": "fauces",
-    "cost": 2,
-    "rarity": "legendary",
-    "text": "Inflige 14 de daño y gana 10 de bloqueo. Consumir.",
-    "effects": [
-      {
-        "op": "damage",
-        "amount": 14,
-        "target": "enemy"
-      },
-      {
-        "op": "block",
-        "amount": 10,
-        "target": "self"
-      },
-      {
-        "op": "exhaust_self"
-      }
-    ],
-    "tags": [
-      "legendaria",
-      "fusion"
-    ],
-    "upgrade": {},
-    "tier": 3
-  },
-  {
-    "id": "card_procesion",
-    "name": "La Procesión",
-    "type": "skill",
-    "family": "glandulas",
-    "cost": 2,
-    "rarity": "legendary",
-    "text": "Aplica 6 de Pudredumbre a TODOS los enemigos y roba 3 cartas. Consumir.",
-    "effects": [
-      {
-        "op": "apply_power",
-        "power": "pudredumbre",
-        "stacks": 6,
-        "target": "all_enemies"
-      },
-      {
-        "op": "draw",
-        "amount": 3
-      },
-      {
-        "op": "exhaust_self"
-      }
-    ],
-    "tags": [
-      "legendaria",
-      "fusion"
-    ],
-    "upgrade": {},
-    "tier": 3
-  },
-  {
-    "id": "card_relicario",
-    "name": "El Relicario",
-    "type": "skill",
-    "family": "caparazon",
-    "cost": 2,
-    "rarity": "legendary",
-    "text": "Gana 20 de bloqueo y 5 de Espinas. Consumir.",
-    "effects": [
-      {
-        "op": "block",
-        "amount": 20,
-        "target": "self"
-      },
-      {
-        "op": "apply_power",
-        "power": "thorns",
-        "stacks": 5,
-        "target": "self"
-      },
-      {
-        "op": "exhaust_self"
-      }
-    ],
-    "tags": [
-      "legendaria",
-      "fusion"
-    ],
-    "upgrade": {},
-    "tier": 3
-  },
-  {
-    "id": "card_milagro_podrido",
-    "name": "El Milagro Podrido",
-    "type": "skill",
-    "family": "glandulas",
-    "cost": 1,
-    "rarity": "legendary",
-    "text": "Gana 5 de Regeneración y aplica 5 de Pudredumbre. Consumir.",
-    "effects": [
-      {
-        "op": "apply_power",
-        "power": "regen",
-        "stacks": 5,
-        "target": "self"
-      },
-      {
-        "op": "apply_power",
-        "power": "pudredumbre",
-        "stacks": 5,
-        "target": "enemy"
-      },
-      {
-        "op": "exhaust_self"
-      }
-    ],
-    "tags": [
-      "legendaria",
-      "fusion"
-    ],
-    "upgrade": {},
-    "tier": 3
-  },
-  {
-    "id": "card_mano_vendada",
-    "name": "La Mano Vendada",
-    "type": "skill",
-    "family": "caparazon",
-    "cost": 2,
-    "rarity": "legendary",
-    "tier": 3,
-    "text": "Gana 16 de bloqueo y 3 de Fuerza. Consumir.",
-    "effects": [
-      {
-        "op": "block",
-        "amount": 16,
-        "target": "self"
-      },
-      {
-        "op": "apply_power",
-        "power": "strength",
-        "stacks": 3,
-        "target": "self"
-      },
-      {
-        "op": "exhaust_self"
-      }
-    ],
-    "tags": [
-      "legendaria",
-      "fusion"
-    ],
-    "upgrade": {}
-  },
-  {
-    "id": "card_vaho",
-    "name": "Vaho",
-    "type": "skill",
-    "family": "glandulas",
-    "cost": 1,
-    "rarity": "legendary",
-    "tier": 3,
-    "text": "Aplica 9 de Pudredumbre a un enemigo y roba 1 carta. Consumir.",
-    "effects": [
-      {
-        "op": "apply_power",
-        "power": "pudredumbre",
-        "stacks": 9,
-        "target": "enemy"
-      },
-      {
-        "op": "draw",
-        "amount": 1
-      },
-      {
-        "op": "exhaust_self"
-      }
-    ],
-    "tags": [
-      "legendaria",
-      "fusion"
-    ],
-    "upgrade": {}
-  },
-  {
-    "id": "card_sudario_espinas",
-    "name": "Sudario de Espinas",
-    "type": "skill",
-    "family": "caparazon",
-    "cost": 2,
-    "rarity": "legendary",
-    "tier": 3,
-    "text": "Gana 14 de bloqueo y 7 de Espinas. Consumir.",
-    "effects": [
-      {
-        "op": "block",
-        "amount": 14,
-        "target": "self"
-      },
-      {
-        "op": "apply_power",
-        "power": "thorns",
-        "stacks": 7,
-        "target": "self"
-      },
-      {
-        "op": "exhaust_self"
-      }
-    ],
-    "tags": [
-      "legendaria",
-      "fusion"
-    ],
-    "upgrade": {}
-  },
-  {
-    "id": "card_carne_que_vuelve",
-    "name": "La Carne Que Vuelve",
-    "type": "attack",
-    "family": "glandulas",
-    "cost": 1,
-    "rarity": "legendary",
-    "tier": 3,
-    "text": "Inflige 8 de dano, aplica 4 de Pudredumbre y gana 4 de Regeneracion. Consumir.",
-    "effects": [
-      {
-        "op": "damage",
-        "amount": 8,
-        "target": "enemy"
-      },
-      {
-        "op": "apply_power",
-        "power": "pudredumbre",
-        "stacks": 4,
-        "target": "enemy"
-      },
-      {
-        "op": "apply_power",
-        "power": "regen",
-        "stacks": 4,
-        "target": "self"
-      },
-      {
-        "op": "exhaust_self"
-      }
-    ],
-    "tags": [
-      "legendaria",
-      "fusion"
-    ],
-    "upgrade": {}
-  },
-
-  { "id": "card_letra_cambio", "name": "Letra de Cambio", "type": "attack", "family": "contrato", "deck": "coinflip", "cost": 1, "rarity": "starter", "tier": 1,
-    "text": "Inflige 6 de daño.",
-    "effects": [ { "op": "damage", "amount": 6, "target": "enemy" } ] },
-
-  { "id": "card_aval", "name": "Aval", "type": "skill", "family": "patrimonio", "deck": "coinflip", "cost": 1, "rarity": "starter", "tier": 1,
-    "text": "Gana 5 de bloqueo.",
-    "effects": [ { "op": "block", "amount": 5, "target": "self" } ] },
-
-  { "id": "card_soborno", "name": "Soborno", "type": "skill", "family": "influencia", "deck": "coinflip", "cost": 1, "rarity": "starter", "tier": 1,
-    "text": "Roba 2 cartas.",
-    "effects": [ { "op": "draw", "amount": 2 } ] },
-
-  { "id": "card_doble_cobro", "name": "Doble Cobro", "type": "attack", "family": "contrato", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Inflige 3 de daño dos veces.",
-    "effects": [
-      { "op": "damage", "amount": 3, "target": "enemy" },
-      { "op": "damage", "amount": 3, "target": "enemy" } ] },
-
-  { "id": "card_cara_o_cruz", "name": "Cara o Cruz", "type": "attack", "family": "interes", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "TIRADA — cara: inflige 10 de daño. Cruz: ganas 2 de DEUDA.",
-    "effects": [ { "op": "flip",
-      "win": [ { "op": "damage", "amount": 10, "target": "enemy" } ],
-      "lose": [ { "op": "apply_power", "power": "deuda", "stacks": 2, "target": "self" } ] } ] },
-
-  { "id": "card_cobro_ejecutivo", "name": "Cobro Ejecutivo", "type": "attack", "family": "contrato", "deck": "coinflip", "cost": 2, "rarity": "common", "tier": 1,
-    "text": "Inflige 12 de daño.",
-    "effects": [ { "op": "damage", "amount": 12, "target": "enemy" } ] },
-
-  { "id": "card_clausula_abusiva", "name": "Cláusula Abusiva", "type": "attack", "family": "contrato", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "TIRADA — cara: 9 de daño. Cruz: 4 de daño y 1 DEUDA.",
-    "effects": [ { "op": "flip",
-      "win": [ { "op": "damage", "amount": 9, "target": "enemy" } ],
-      "lose": [
-        { "op": "damage", "amount": 4, "target": "enemy" },
-        { "op": "apply_power", "power": "deuda", "stacks": 1, "target": "self" } ] } ] },
-
-  { "id": "card_caja_fuerte", "name": "Caja Fuerte", "type": "skill", "family": "patrimonio", "deck": "coinflip", "cost": 2, "rarity": "common", "tier": 1,
-    "text": "Gana 11 de bloqueo.",
-    "effects": [ { "op": "block", "amount": 11, "target": "self" } ] },
-
-  { "id": "card_poliza", "name": "Póliza", "type": "skill", "family": "patrimonio", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Gana 4 de bloqueo y paga 1 DEUDA.",
-    "effects": [
-      { "op": "block", "amount": 4, "target": "self" },
-      { "op": "pay_debt", "amount": 1 } ] },
-
-  { "id": "card_interes_compuesto", "name": "Interés Compuesto", "type": "skill", "family": "interes", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "TIRADA — cara: roba 2 y paga 1 DEUDA. Cruz: 2 DEUDA.",
-    "effects": [ { "op": "flip",
-      "win": [ { "op": "draw", "amount": 2 }, { "op": "pay_debt", "amount": 1 } ],
-      "lose": [ { "op": "apply_power", "power": "deuda", "stacks": 2, "target": "self" } ] } ] },
-
-  { "id": "card_refinanciacion", "name": "Refinanciación", "type": "skill", "family": "interes", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Paga 3 DEUDA. Consumir.",
-    "effects": [ { "op": "pay_debt", "amount": 3 }, { "op": "exhaust_self" } ] },
-
-  { "id": "card_propina", "name": "Propina", "type": "skill", "family": "influencia", "deck": "coinflip", "cost": 0, "rarity": "common", "tier": 1,
-    "text": "Roba 1 carta.",
-    "effects": [ { "op": "draw", "amount": 1 } ] },
-
-  { "id": "card_untar_la_mano", "name": "Untar la Mano", "type": "skill", "family": "influencia", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Gana 1 de energía y roba 1 carta.",
-    "effects": [ { "op": "energy", "amount": 1 }, { "op": "draw", "amount": 1 } ] },
-
-  { "id": "card_a_sueldo", "name": "A Sueldo", "type": "skill", "family": "influencia", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "TIRADA — cara: 2 de energía. Cruz: 1 DEUDA.",
-    "effects": [ { "op": "flip",
-      "win": [ { "op": "energy", "amount": 2 } ],
-      "lose": [ { "op": "apply_power", "power": "deuda", "stacks": 1, "target": "self" } ] } ] },
-
-  { "id": "card_aval_solidario", "name": "Aval Solidario", "type": "skill", "family": "patrimonio", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Gana 4 de bloqueo. Simbiosis — si jugaste una carta de CONTRATO este combate: +2 de bloqueo y paga 1 DEUDA.",
-    "effects": [ { "op": "block", "amount": 4, "target": "self" } ],
-    "symbiosis": { "host": "family:contrato", "zone": "played_this_combat", "effects": [
-      { "op": "block", "amount": 2, "target": "self" },
-      { "op": "pay_debt", "amount": 1 } ] } },
-
-  { "id": "card_comision", "name": "Comisión", "type": "attack", "family": "contrato", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Inflige 5 de daño. Simbiosis — si tienes Soborno en la mano: roba 1 carta.",
-    "effects": [ { "op": "damage", "amount": 5, "target": "enemy" } ],
-    "symbiosis": { "host": "card_soborno", "zone": "in_hand", "effects": [
-      { "op": "draw", "amount": 1 } ] } },
-
-  { "id": "card_testaferro", "name": "Testaferro", "type": "skill", "family": "influencia", "deck": "coinflip", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Gana 3 de bloqueo. Simbiosis — si tienes una carta de INTERÉS en la mano: roba 1 carta.",
-    "effects": [ { "op": "block", "amount": 3, "target": "self" } ],
-    "symbiosis": { "host": "family:interes", "zone": "in_hand", "effects": [
-      { "op": "draw", "amount": 1 } ] } },
-
-  { "id": "card_triple_cobro", "name": "Triple Cobro", "type": "attack", "family": "contrato", "deck": "coinflip", "cost": 2, "rarity": "rare", "tier": 2,
-    "text": "Inflige 5 de daño tres veces.",
-    "effects": [
-      { "op": "damage", "amount": 5, "target": "enemy" },
-      { "op": "damage", "amount": 5, "target": "enemy" },
-      { "op": "damage", "amount": 5, "target": "enemy" } ] },
-
-  { "id": "card_fondo_blindado", "name": "Fondo Blindado", "type": "skill", "family": "patrimonio", "deck": "coinflip", "cost": 2, "rarity": "rare", "tier": 2,
-    "text": "Gana 8 de bloqueo y paga 2 DEUDA.",
-    "effects": [
-      { "op": "block", "amount": 8, "target": "self" },
-      { "op": "pay_debt", "amount": 2 } ] },
-
-  { "id": "card_nomina", "name": "Nómina", "type": "skill", "family": "influencia", "deck": "coinflip", "cost": 1, "rarity": "rare", "tier": 2,
-    "text": "Roba 2 cartas y gana 1 de energía.",
-    "effects": [ { "op": "draw", "amount": 2 }, { "op": "energy", "amount": 1 } ] },
-
-  { "id": "card_monopolio", "name": "EL MONOPOLIO", "type": "attack", "family": "contrato", "deck": "coinflip", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Inflige 14 de daño y gana 10 de bloqueo. Consumir.",
-    "effects": [
-      { "op": "damage", "amount": 14, "target": "enemy" },
-      { "op": "block", "amount": 10, "target": "self" },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_subasta", "name": "LA SUBASTA", "type": "attack", "family": "interes", "deck": "coinflip", "cost": 2, "rarity": "legendary", "tier": 3, "doble_max": 99,
-    "text": "TIRADA, DOBLE O NADA — bote: 10 de daño. Cada relance dobla el bote; si cae cruz pierdes el bote y ganas 2 DEUDA por relance. Consumir.",
-    "effects": [ { "op": "flip",
-      "win": [ { "op": "damage", "amount": 10, "target": "enemy" } ],
-      "lose": [ { "op": "apply_power", "power": "deuda", "stacks": 2, "target": "self" } ] },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_patron_oro", "name": "EL PATRÓN ORO", "type": "skill", "family": "patrimonio", "deck": "coinflip", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Gana 20 de bloqueo y paga 3 DEUDA. Consumir.",
-    "effects": [
-      { "op": "block", "amount": 20, "target": "self" },
-      { "op": "pay_debt", "amount": 3 },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_usura", "name": "LA USURA", "type": "attack", "family": "interes", "deck": "coinflip", "cost": 1, "rarity": "legendary", "tier": 3,
-    "text": "TIRADA — cara: 9 de daño y paga 2 DEUDA. Cruz: 3 DEUDA y 1 MORA. Consumir.",
-    "effects": [ { "op": "flip",
-      "win": [ { "op": "damage", "amount": 9, "target": "enemy" }, { "op": "pay_debt", "amount": 2 } ],
-      "lose": [
-        { "op": "apply_power", "power": "deuda", "stacks": 3, "target": "self" },
-        { "op": "apply_power", "power": "mora", "stacks": 1, "target": "self" } ] },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_mano_que_mece", "name": "LA MANO QUE MECE", "type": "skill", "family": "influencia", "deck": "coinflip", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Gana 16 de bloqueo y 3 de Fuerza. Consumir.",
-    "effects": [
-      { "op": "block", "amount": 16, "target": "self" },
-      { "op": "apply_power", "power": "strength", "stacks": 3, "target": "self" },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_dividendo", "name": "EL DIVIDENDO", "type": "skill", "family": "interes", "deck": "coinflip", "cost": 1, "rarity": "legendary", "tier": 3,
-    "text": "TIRADA — cara: roba 3 y 2 de energía. Cruz: 2 DEUDA. Consumir.",
-    "effects": [ { "op": "flip",
-      "win": [ { "op": "draw", "amount": 3 }, { "op": "energy", "amount": 2 } ],
-      "lose": [ { "op": "apply_power", "power": "deuda", "stacks": 2, "target": "self" } ] },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_rescate", "name": "EL RESCATE", "type": "skill", "family": "patrimonio", "deck": "coinflip", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Gana 14 de bloqueo y paga TODA la DEUDA, aunque haya MORA (la MORA se queda). Consumir.",
-    "effects": [
-      { "op": "block", "amount": 14, "target": "self" },
-      { "op": "pay_debt", "amount": 999, "force": true },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_a_doble_o_nada", "name": "A DOBLE O NADA", "type": "attack", "family": "interes", "deck": "coinflip", "cost": 1, "rarity": "legendary", "tier": 3, "doble_max": 3,
-    "text": "TIRADA, DOBLE O NADA — bote: 6 de daño. Relanzable hasta 3 veces; si cae cruz pierdes el bote y ganas 2 DEUDA por relance. Consumir.",
-    "effects": [ { "op": "flip",
-      "win": [ { "op": "damage", "amount": 6, "target": "enemy" } ],
-      "lose": [ { "op": "apply_power", "power": "deuda", "stacks": 2, "target": "self" } ] },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_embargo", "name": "EL EMBARGO", "type": "attack", "family": "contrato", "deck": "coinflip", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Inflige 18 de daño. Ganas 1 EMBARGO: al acabar el combate pierdes 1 carta del mazo. Consumir.",
-    "effects": [
-      { "op": "damage", "amount": 18, "target": "enemy" },
-      { "op": "apply_power", "power": "embargo", "stacks": 1, "target": "self" },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_chispazo", "name": "Chispazo", "type": "attack", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "starter", "tier": 1,
-    "text": "Inflige 6 de daño.",
-    "effects": [ { "op": "damage", "amount": 6, "target": "enemy" } ] },
-
-  { "id": "card_muro_escarcha", "name": "Muro de Escarcha", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 1, "rarity": "starter", "tier": 1,
-    "text": "Gana 5 de bloqueo.",
-    "effects": [ { "op": "block", "amount": 5, "target": "self" } ] },
-
-  { "id": "card_sifon", "name": "Sifón Arcano", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "starter", "tier": 1,
-    "text": "Roba 2 cartas.",
-    "effects": [ { "op": "draw", "amount": 2 } ] },
-
-  { "id": "card_doble_llama", "name": "Doble Llama", "type": "attack", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Inflige 3 de daño dos veces.",
-    "effects": [
-      { "op": "damage", "amount": 3, "target": "enemy" },
-      { "op": "damage", "amount": 3, "target": "enemy" } ] },
-
-  { "id": "card_zarza", "name": "Zarza", "type": "skill", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Inflige 3 de daño y aplica 3 de Enredo: la mala hierba no se va sola.",
-    "effects": [
-      { "op": "damage", "amount": 3, "target": "enemy" },
-      { "op": "apply_power", "power": "enredo", "stacks": 3, "target": "enemy" } ] },
-
-  { "id": "card_pira", "name": "Pira", "type": "attack", "family": "fuego", "deck": "mago", "cost": 2, "rarity": "common", "tier": 1,
-    "text": "Inflige 12 de daño.",
-    "effects": [ { "op": "damage", "amount": 12, "target": "enemy" } ] },
-
-  { "id": "card_brasas", "name": "Brasas", "type": "attack", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Inflige 3 de daño y aplica 3 de Quemadura.",
-    "effects": [
-      { "op": "damage", "amount": 3, "target": "enemy" },
-      { "op": "apply_power", "power": "quemadura", "stacks": 3, "target": "enemy" } ] },
-
-  { "id": "card_glaciar", "name": "Glaciar", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 2, "rarity": "common", "tier": 1,
-    "text": "Gana 11 de bloqueo.",
-    "effects": [ { "op": "block", "amount": 11, "target": "self" } ] },
-
-  { "id": "card_escudo_hielo", "name": "Escudo de Hielo", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Gana 4 de bloqueo y 1 de Espinas.",
-    "effects": [
-      { "op": "block", "amount": 4, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 1, "target": "self" } ] },
-
-  { "id": "card_savia_negra", "name": "Savia Negra", "type": "skill", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Aplica 2 de Enredo a TODOS los enemigos.",
-    "effects": [ { "op": "apply_power", "power": "enredo", "stacks": 2, "target": "all_enemies" } ] },
-
-  { "id": "card_fotosintesis", "name": "Fotosíntesis", "type": "skill", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Gana 3 de Regeneración. Consumir.",
-    "effects": [
-      { "op": "apply_power", "power": "regen", "stacks": 3, "target": "self" },
-      { "op": "exhaust_self" } ] },
-
-  { "id": "card_chispa", "name": "Chispa", "type": "skill", "family": "arcano", "deck": "mago", "cost": 0, "rarity": "common", "tier": 1,
-    "text": "Roba 1 carta.",
-    "effects": [ { "op": "draw", "amount": 1 } ] },
-
-  { "id": "card_conducto", "name": "Conducto", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Gana 1 de energía y roba 1 carta.",
-    "effects": [ { "op": "energy", "amount": 1 }, { "op": "draw", "amount": 1 } ] },
-
-  { "id": "card_niebla", "name": "Niebla Helada", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Gana 4 de bloqueo. Simbiosis — si jugaste una carta de FUEGO este combate: gana 2 de Espinas (el vapor corta).",
-    "effects": [ { "op": "block", "amount": 4, "target": "self" } ],
-    "symbiosis": { "host": "family:fuego", "zone": "played_this_combat", "effects": [
-      { "op": "apply_power", "power": "thorns", "stacks": 2, "target": "self" } ] } },
-
-  { "id": "card_polen", "name": "Polen Ardiente", "type": "attack", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Inflige 3 de daño y aplica 2 de Enredo. Simbiosis — si tienes Sifón Arcano en la mano: roba 1 carta.",
-    "effects": [
-      { "op": "damage", "amount": 3, "target": "enemy" },
-      { "op": "apply_power", "power": "enredo", "stacks": 2, "target": "enemy" } ],
-    "symbiosis": { "host": "card_sifon", "zone": "in_hand", "effects": [
-      { "op": "draw", "amount": 1 } ] } },
-
-  { "id": "card_espejismo", "name": "Espejismo", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Gana 3 de bloqueo. Simbiosis — si tienes una carta de ESCARCHA en la mano: roba 1 carta.",
-    "effects": [ { "op": "block", "amount": 3, "target": "self" } ],
-    "symbiosis": { "host": "family:escarcha", "zone": "in_hand", "effects": [
-      { "op": "draw", "amount": 1 } ] } },
-
-  { "id": "card_rescoldo", "name": "Rescoldo", "type": "skill", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "common", "tier": 1,
-    "text": "Aplica 6 de Quemadura.",
-    "effects": [ { "op": "apply_power", "power": "quemadura", "stacks": 6, "target": "enemy" } ] },
-
-  { "id": "card_tridente_igneo", "name": "Tridente Ígneo", "type": "attack", "family": "fuego", "deck": "mago", "cost": 2, "rarity": "rare", "tier": 2,
-    "text": "Inflige 5 de daño tres veces.",
-    "effects": [
-      { "op": "damage", "amount": 5, "target": "enemy" },
-      { "op": "damage", "amount": 5, "target": "enemy" },
-      { "op": "damage", "amount": 5, "target": "enemy" } ] },
-
-  { "id": "card_fortaleza", "name": "Fortaleza Boreal", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 2, "rarity": "rare", "tier": 2,
-    "text": "Gana 8 de bloqueo y 3 de Espinas.",
-    "effects": [
-      { "op": "block", "amount": 8, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 3, "target": "self" } ] },
-
-  { "id": "card_clorofila", "name": "Clorofila", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "rare", "tier": 2,
-    "text": "Roba 2 cartas y gana 1 de energía.",
-    "effects": [ { "op": "draw", "amount": 2 }, { "op": "energy", "amount": 1 } ] },
-
-  { "id": "card_supernova", "name": "LA SUPERNOVA", "type": "attack", "family": "fuego", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Inflige 14 de daño y gana 10 de bloqueo. Consumir.",
-    "effects": [
-      { "op": "damage", "amount": 14, "target": "enemy" },
-      { "op": "block", "amount": 10, "target": "self" },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_invierno", "name": "EL INVIERNO", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Gana 20 de bloqueo y 5 de Espinas. Consumir.",
-    "effects": [
-      { "op": "block", "amount": 20, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 5, "target": "self" },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_selva", "name": "LA SELVA", "type": "skill", "family": "hierba", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Aplica 5 de Enredo a TODOS los enemigos y roba 2 cartas. Consumir.",
-    "effects": [
-      { "op": "apply_power", "power": "enredo", "stacks": 5, "target": "all_enemies" },
-      { "op": "draw", "amount": 2 },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_piromancia", "name": "LA PIROMANCIA", "type": "attack", "family": "fuego", "deck": "mago", "cost": 1, "rarity": "legendary", "tier": 3,
-    "text": "Inflige 9 de daño y aplica 4 de Quemadura. Consumir.",
-    "effects": [
-      { "op": "damage", "amount": 9, "target": "enemy" },
-      { "op": "apply_power", "power": "quemadura", "stacks": 4, "target": "enemy" },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_avatar", "name": "EL AVATAR DE MUSGO", "type": "skill", "family": "hierba", "deck": "mago", "cost": 1, "rarity": "legendary", "tier": 3,
-    "text": "Gana 5 de Regeneración y aplica 4 de Enredo. Consumir.",
-    "effects": [
-      { "op": "apply_power", "power": "regen", "stacks": 5, "target": "self" },
-      { "op": "apply_power", "power": "enredo", "stacks": 4, "target": "enemy" },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_tormenta", "name": "LA TORMENTA ARCANA", "type": "skill", "family": "arcano", "deck": "mago", "cost": 1, "rarity": "legendary", "tier": 3,
-    "text": "Roba 3 cartas y gana 2 de energía. Consumir.",
-    "effects": [
-      { "op": "draw", "amount": 3 },
-      { "op": "energy", "amount": 2 },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_cero_absoluto", "name": "EL CERO ABSOLUTO", "type": "skill", "family": "escarcha", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Gana 16 de bloqueo y 3 de Fuerza. Consumir.",
-    "effects": [
-      { "op": "block", "amount": 16, "target": "self" },
-      { "op": "apply_power", "power": "strength", "stacks": 3, "target": "self" },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_erupcion", "name": "LA ERUPCIÓN", "type": "attack", "family": "fuego", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Inflige 11 de daño dos veces y aplica 4 de Quemadura. Consumir.",
-    "effects": [
-      { "op": "damage", "amount": 11, "target": "enemy" },
-      { "op": "damage", "amount": 11, "target": "enemy" },
-      { "op": "apply_power", "power": "quemadura", "stacks": 4, "target": "enemy" },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] },
-
-  { "id": "card_bosque", "name": "EL BOSQUE HAMBRIENTO", "type": "attack", "family": "hierba", "deck": "mago", "cost": 2, "rarity": "legendary", "tier": 3,
-    "text": "Inflige 8 de daño, aplica 6 de Enredo y roba 1 carta. Consumir.",
-    "effects": [
-      { "op": "damage", "amount": 8, "target": "enemy" },
-      { "op": "apply_power", "power": "enredo", "stacks": 6, "target": "enemy" },
-      { "op": "draw", "amount": 1 },
-      { "op": "exhaust_self" } ],
-    "tags": [ "legendaria" ] }
+	{
+		"id": "card_zarpazo",
+		"name": "Dentellada",
+		"type": "attack",
+		"family": "fauces",
+		"cost": 1,
+		"rarity": "starter",
+		"text": "Inflige 6 de daño.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 6,
+				"target": "enemy"
+			}
+		],
+		"tags": [
+			"fisico"
+		],
+		"upgrade": {
+			"text": "Inflige 9 de daño.",
+			"effects": [
+				{
+					"op": "damage",
+					"amount": 9,
+					"target": "enemy"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_caparazon",
+		"name": "Vendas",
+		"type": "skill",
+		"family": "caparazon",
+		"cost": 1,
+		"rarity": "starter",
+		"text": "Gana 5 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 5,
+				"target": "self"
+			}
+		],
+		"tags": [
+			"defensa"
+		],
+		"upgrade": {
+			"text": "Gana 8 de bloqueo.",
+			"effects": [
+				{
+					"op": "block",
+					"amount": 8,
+					"target": "self"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_secrecion",
+		"name": "Socorro",
+		"type": "skill",
+		"family": "membranas",
+		"cost": 1,
+		"rarity": "starter",
+		"text": "Roba 2 cartas.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			}
+		],
+		"tags": [
+			"motor"
+		],
+		"upgrade": {
+			"text": "Roba 3 cartas.",
+			"effects": [
+				{
+					"op": "draw",
+					"amount": 3
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_mordisco_doble",
+		"name": "Muñones",
+		"type": "attack",
+		"family": "fauces",
+		"cost": 1,
+		"rarity": "common",
+		"text": "Inflige 3 de daño dos veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy"
+			}
+		],
+		"tags": [
+			"fisico",
+			"multigolpe"
+		],
+		"upgrade": {
+			"text": "Inflige 4 de daño dos veces.",
+			"effects": [
+				{
+					"op": "damage",
+					"amount": 4,
+					"target": "enemy"
+				},
+				{
+					"op": "damage",
+					"amount": 4,
+					"target": "enemy"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_embestida",
+		"name": "Acometida",
+		"type": "attack",
+		"family": "fauces",
+		"cost": 2,
+		"rarity": "common",
+		"text": "Inflige 12 de daño.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 12,
+				"target": "enemy"
+			}
+		],
+		"tags": [
+			"fisico"
+		],
+		"upgrade": {
+			"text": "Inflige 16 de daño.",
+			"effects": [
+				{
+					"op": "damage",
+					"amount": 16,
+					"target": "enemy"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_placas_reactivas",
+		"name": "Costras",
+		"type": "skill",
+		"family": "caparazon",
+		"cost": 1,
+		"rarity": "common",
+		"text": "Gana 4 de bloqueo y 1 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 4,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 1,
+				"target": "self"
+			}
+		],
+		"tags": [
+			"defensa",
+			"reactivo"
+		],
+		"upgrade": {
+			"text": "Gana 6 de bloqueo y 2 de Espinas.",
+			"effects": [
+				{
+					"op": "block",
+					"amount": 6,
+					"target": "self"
+				},
+				{
+					"op": "apply_power",
+					"power": "thorns",
+					"stacks": 2,
+					"target": "self"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_muda",
+		"name": "Mortaja",
+		"type": "skill",
+		"family": "caparazon",
+		"cost": 2,
+		"rarity": "common",
+		"text": "Gana 11 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 11,
+				"target": "self"
+			}
+		],
+		"tags": [
+			"defensa"
+		],
+		"upgrade": {
+			"text": "Gana 15 de bloqueo.",
+			"effects": [
+				{
+					"op": "block",
+					"amount": 15,
+					"target": "self"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_esporas",
+		"name": "Miasma",
+		"type": "attack",
+		"family": "glandulas",
+		"cost": 1,
+		"rarity": "common",
+		"text": "Inflige 3 de daño y aplica 3 de Pudredumbre.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 3,
+				"target": "enemy"
+			}
+		],
+		"tags": [
+			"veneno"
+		],
+		"upgrade": {
+			"text": "Inflige 4 de daño y aplica 4 de Pudredumbre.",
+			"effects": [
+				{
+					"op": "damage",
+					"amount": 4,
+					"target": "enemy"
+				},
+				{
+					"op": "apply_power",
+					"power": "pudredumbre",
+					"stacks": 4,
+					"target": "enemy"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_nube_acida",
+		"name": "Aliento podrido",
+		"type": "skill",
+		"family": "glandulas",
+		"cost": 1,
+		"rarity": "common",
+		"text": "Aplica 4 de Pudredumbre a TODOS los enemigos.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 4,
+				"target": "all_enemies"
+			}
+		],
+		"tags": [
+			"veneno",
+			"area"
+		],
+		"upgrade": {
+			"text": "Aplica 6 de Pudredumbre a TODOS los enemigos.",
+			"effects": [
+				{
+					"op": "apply_power",
+					"power": "pudredumbre",
+					"stacks": 6,
+					"target": "all_enemies"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_regeneracion",
+		"name": "Milagro menor",
+		"type": "skill",
+		"family": "glandulas",
+		"cost": 1,
+		"rarity": "common",
+		"text": "Gana 3 de Regeneración. Consumir.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "regen",
+				"stacks": 3,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"curacion",
+			"consumir"
+		],
+		"upgrade": {
+			"text": "Gana 5 de Regeneración. Consumir.",
+			"effects": [
+				{
+					"op": "apply_power",
+					"power": "regen",
+					"stacks": 5,
+					"target": "self"
+				},
+				{
+					"op": "exhaust_self"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_aleteo",
+		"name": "Limosna",
+		"type": "skill",
+		"family": "membranas",
+		"cost": 0,
+		"rarity": "common",
+		"text": "Roba 1 carta.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 1
+			}
+		],
+		"tags": [
+			"motor"
+		],
+		"upgrade": {
+			"text": "Roba 2 cartas.",
+			"effects": [
+				{
+					"op": "draw",
+					"amount": 2
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_bolsa_aerea",
+		"name": "Diezmo",
+		"type": "skill",
+		"family": "membranas",
+		"cost": 1,
+		"rarity": "common",
+		"text": "Gana 1 de energía y roba 1 carta.",
+		"effects": [
+			{
+				"op": "energy",
+				"amount": 1
+			},
+			{
+				"op": "draw",
+				"amount": 1
+			}
+		],
+		"tags": [
+			"motor"
+		],
+		"upgrade": {
+			"text": "Gana 2 de energía y roba 1 carta.",
+			"effects": [
+				{
+					"op": "energy",
+					"amount": 2
+				},
+				{
+					"op": "draw",
+					"amount": 1
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_frenesi_simbiotico",
+		"name": "Frenesí de Lázaro",
+		"type": "attack",
+		"family": "fauces",
+		"cost": 2,
+		"rarity": "rare",
+		"text": "Inflige 5 de daño tres veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy"
+			}
+		],
+		"tags": [
+			"fisico",
+			"multigolpe"
+		],
+		"upgrade": {
+			"text": "Inflige 7 de daño tres veces.",
+			"effects": [
+				{
+					"op": "damage",
+					"amount": 7,
+					"target": "enemy"
+				},
+				{
+					"op": "damage",
+					"amount": 7,
+					"target": "enemy"
+				},
+				{
+					"op": "damage",
+					"amount": 7,
+					"target": "enemy"
+				}
+			]
+		},
+		"tier": 2
+	},
+	{
+		"id": "card_bastion_quitinoso",
+		"name": "Relicario óseo",
+		"type": "skill",
+		"family": "caparazon",
+		"cost": 2,
+		"rarity": "rare",
+		"text": "Gana 8 de bloqueo y 3 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 8,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 3,
+				"target": "self"
+			}
+		],
+		"tags": [
+			"defensa",
+			"reactivo"
+		],
+		"upgrade": {
+			"text": "Gana 11 de bloqueo y 4 de Espinas.",
+			"effects": [
+				{
+					"op": "block",
+					"amount": 11,
+					"target": "self"
+				},
+				{
+					"op": "apply_power",
+					"power": "thorns",
+					"stacks": 4,
+					"target": "self"
+				}
+			]
+		},
+		"tier": 2
+	},
+	{
+		"id": "card_metabolismo",
+		"name": "Fiebre",
+		"type": "skill",
+		"family": "membranas",
+		"cost": 1,
+		"rarity": "rare",
+		"text": "Roba 2 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		],
+		"tags": [
+			"motor"
+		],
+		"upgrade": {
+			"text": "Roba 3 cartas y gana 1 de energía.",
+			"effects": [
+				{
+					"op": "draw",
+					"amount": 3
+				},
+				{
+					"op": "energy",
+					"amount": 1
+				}
+			]
+		},
+		"tier": 2
+	},
+	{
+		"id": "card_vaina_espinosa",
+		"name": "Cilicio",
+		"type": "skill",
+		"family": "caparazon",
+		"cost": 1,
+		"rarity": "common",
+		"text": "Gana 4 de bloqueo. Simbiosis con fauces jugado: +2 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 4,
+				"target": "self"
+			}
+		],
+		"symbiosis": {
+			"host": "family:fauces",
+			"zone": "played_this_combat",
+			"effects": [
+				{
+					"op": "apply_power",
+					"power": "thorns",
+					"stacks": 2,
+					"target": "self"
+				}
+			]
+		},
+		"tags": [
+			"defensa",
+			"reactivo",
+			"simbiosis"
+		],
+		"upgrade": {
+			"text": "Gana 6 de bloqueo. Simbiosis con fauces jugado: +2 de Espinas.",
+			"effects": [
+				{
+					"op": "block",
+					"amount": 6,
+					"target": "self"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_nectar_simbiotico",
+		"name": "Óleo",
+		"type": "attack",
+		"family": "glandulas",
+		"cost": 1,
+		"rarity": "common",
+		"text": "Inflige 3 de daño y aplica 2 de Pudredumbre. Simbiosis con Socorro en mano: roba 1.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 2,
+				"target": "enemy"
+			}
+		],
+		"symbiosis": {
+			"host": "card_secrecion",
+			"zone": "in_hand",
+			"effects": [
+				{
+					"op": "draw",
+					"amount": 1
+				}
+			]
+		},
+		"tags": [
+			"veneno",
+			"simbiosis"
+		],
+		"upgrade": {
+			"text": "Inflige 4 de daño y aplica 3 de Pudredumbre. Simbiosis con Socorro en mano: roba 1.",
+			"effects": [
+				{
+					"op": "damage",
+					"amount": 4,
+					"target": "enemy"
+				},
+				{
+					"op": "apply_power",
+					"power": "pudredumbre",
+					"stacks": 3,
+					"target": "enemy"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_ala_portadora",
+		"name": "Sudario",
+		"type": "skill",
+		"family": "membranas",
+		"cost": 1,
+		"rarity": "common",
+		"text": "Gana 3 de bloqueo. Simbiosis con glándulas en mano: roba 1 carta.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 3,
+				"target": "self"
+			}
+		],
+		"symbiosis": {
+			"host": "family:glandulas",
+			"zone": "in_hand",
+			"effects": [
+				{
+					"op": "draw",
+					"amount": 1
+				}
+			]
+		},
+		"tags": [
+			"motor",
+			"simbiosis"
+		],
+		"upgrade": {
+			"text": "Gana 5 de bloqueo. Simbiosis con glándulas en mano: roba 1 carta.",
+			"effects": [
+				{
+					"op": "block",
+					"amount": 5,
+					"target": "self"
+				}
+			]
+		},
+		"tier": 1
+	},
+	{
+		"id": "card_celula_madre",
+		"name": "Lengua madre",
+		"type": "skill",
+		"family": "glandulas",
+		"cost": 1,
+		"rarity": "legendary",
+		"text": "Duplica una vez un contador de combate, con tope. Consumir.",
+		"effects": [],
+		"tags": [
+			"spec",
+			"duplicadora"
+		],
+		"upgrade": {},
+		"implemented": false,
+		"tier": 3
+	},
+	{
+		"id": "card_santo_mutilado",
+		"name": "El Santo Mutilado",
+		"type": "attack",
+		"family": "fauces",
+		"cost": 1,
+		"rarity": "legendary",
+		"text": "Inflige 14 de daño y gana 10 de bloqueo. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 14,
+				"target": "enemy"
+			},
+			{
+				"op": "block",
+				"amount": 10,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			}
+		],
+		"tags": [
+			"legendaria",
+			"fusion"
+		],
+		"upgrade": {},
+		"tier": 3
+	},
+	{
+		"id": "card_procesion",
+		"name": "La Procesión",
+		"type": "skill",
+		"family": "glandulas",
+		"cost": 1,
+		"rarity": "legendary",
+		"text": "Aplica 6 de Pudredumbre a TODOS los enemigos y roba 3 cartas. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 6,
+				"target": "all_enemies"
+			},
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "exhaust_self"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			}
+		],
+		"tags": [
+			"legendaria",
+			"fusion"
+		],
+		"upgrade": {},
+		"tier": 3
+	},
+	{
+		"id": "card_relicario",
+		"name": "El Relicario",
+		"type": "skill",
+		"family": "caparazon",
+		"cost": 1,
+		"rarity": "legendary",
+		"text": "Gana 20 de bloqueo y 5 de Espinas. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 20,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 5,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			}
+		],
+		"tags": [
+			"legendaria",
+			"fusion"
+		],
+		"upgrade": {},
+		"tier": 3
+	},
+	{
+		"id": "card_milagro_podrido",
+		"name": "El Milagro Podrido",
+		"type": "skill",
+		"family": "glandulas",
+		"cost": 1,
+		"rarity": "legendary",
+		"text": "Gana 5 de Regeneración y aplica 5 de Pudredumbre. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "regen",
+				"stacks": 5,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 5,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			}
+		],
+		"tags": [
+			"legendaria",
+			"fusion"
+		],
+		"upgrade": {},
+		"tier": 3
+	},
+	{
+		"id": "card_mano_vendada",
+		"name": "La Mano Vendada",
+		"type": "skill",
+		"family": "caparazon",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Gana 16 de bloqueo y 3 de Fuerza. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 16,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "strength",
+				"stacks": 3,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			}
+		],
+		"tags": [
+			"legendaria",
+			"fusion"
+		],
+		"upgrade": {}
+	},
+	{
+		"id": "card_vaho",
+		"name": "Vaho",
+		"type": "skill",
+		"family": "glandulas",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Aplica 9 de Pudredumbre a un enemigo y roba 1 carta. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 9,
+				"target": "enemy"
+			},
+			{
+				"op": "draw",
+				"amount": 1
+			},
+			{
+				"op": "exhaust_self"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			}
+		],
+		"tags": [
+			"legendaria",
+			"fusion"
+		],
+		"upgrade": {}
+	},
+	{
+		"id": "card_sudario_espinas",
+		"name": "Sudario de Espinas",
+		"type": "skill",
+		"family": "caparazon",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Gana 14 de bloqueo y 7 de Espinas. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 14,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 7,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			}
+		],
+		"tags": [
+			"legendaria",
+			"fusion"
+		],
+		"upgrade": {}
+	},
+	{
+		"id": "card_carne_que_vuelve",
+		"name": "La Carne Que Vuelve",
+		"type": "attack",
+		"family": "glandulas",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Inflige 8 de daño, aplica 4 de Pudredumbre y gana 4 de Regeneración. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 4,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "regen",
+				"stacks": 4,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			}
+		],
+		"tags": [
+			"legendaria",
+			"fusion"
+		],
+		"upgrade": {}
+	},
+	{
+		"id": "card_letra_cambio",
+		"name": "Letra de Cambio",
+		"type": "attack",
+		"family": "contrato",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "starter",
+		"tier": 1,
+		"text": "Inflige 6 de daño.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 6,
+				"target": "enemy"
+			}
+		]
+	},
+	{
+		"id": "card_aval",
+		"name": "Aval",
+		"type": "skill",
+		"family": "patrimonio",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "starter",
+		"tier": 1,
+		"text": "Gana 5 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 5,
+				"target": "self"
+			}
+		]
+	},
+	{
+		"id": "card_soborno",
+		"name": "Soborno",
+		"type": "skill",
+		"family": "influencia",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "starter",
+		"tier": 1,
+		"text": "Roba 2 cartas.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			}
+		]
+	},
+	{
+		"id": "card_doble_cobro",
+		"name": "Doble Cobro",
+		"type": "attack",
+		"family": "contrato",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Inflige 3 de daño dos veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy"
+			}
+		]
+	},
+	{
+		"id": "card_cara_o_cruz",
+		"name": "Cara o Cruz",
+		"type": "attack",
+		"family": "interes",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "TIRADA — cara: inflige 10 de daño. Cruz: ganas 2 de DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 10,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 2,
+						"target": "self"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "card_cobro_ejecutivo",
+		"name": "Cobro Ejecutivo",
+		"type": "attack",
+		"family": "contrato",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Inflige 12 de daño.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 12,
+				"target": "enemy"
+			}
+		]
+	},
+	{
+		"id": "card_clausula_abusiva",
+		"name": "Cláusula Abusiva",
+		"type": "attack",
+		"family": "contrato",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "TIRADA — cara: 9 de daño. Cruz: 4 de daño y 1 DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 9,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "damage",
+						"amount": 4,
+						"target": "enemy"
+					},
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 1,
+						"target": "self"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "card_caja_fuerte",
+		"name": "Caja Fuerte",
+		"type": "skill",
+		"family": "patrimonio",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 11 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 11,
+				"target": "self"
+			}
+		]
+	},
+	{
+		"id": "card_poliza",
+		"name": "Póliza",
+		"type": "skill",
+		"family": "patrimonio",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 4 de bloqueo y paga 1 DEUDA.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 4,
+				"target": "self"
+			},
+			{
+				"op": "pay_debt",
+				"amount": 1
+			}
+		]
+	},
+	{
+		"id": "card_interes_compuesto",
+		"name": "Interés Compuesto",
+		"type": "skill",
+		"family": "interes",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "TIRADA — cara: roba 2 y paga 1 DEUDA. Cruz: 2 DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "draw",
+						"amount": 2
+					},
+					{
+						"op": "pay_debt",
+						"amount": 1
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 2,
+						"target": "self"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "card_refinanciacion",
+		"name": "Refinanciación",
+		"type": "skill",
+		"family": "interes",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Paga 3 DEUDA. Consumir.",
+		"effects": [
+			{
+				"op": "pay_debt",
+				"amount": 3
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	{
+		"id": "card_propina",
+		"name": "Propina",
+		"type": "skill",
+		"family": "influencia",
+		"deck": "coinflip",
+		"cost": 0,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Roba 1 carta.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 1
+			}
+		]
+	},
+	{
+		"id": "card_untar_la_mano",
+		"name": "Untar la Mano",
+		"type": "skill",
+		"family": "influencia",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 1 de energía y roba 1 carta.",
+		"effects": [
+			{
+				"op": "energy",
+				"amount": 1
+			},
+			{
+				"op": "draw",
+				"amount": 1
+			}
+		]
+	},
+	{
+		"id": "card_a_sueldo",
+		"name": "A Sueldo",
+		"type": "skill",
+		"family": "influencia",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "TIRADA — cara: 2 de energía. Cruz: 1 DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "energy",
+						"amount": 2
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 1,
+						"target": "self"
+					}
+				]
+			}
+		]
+	},
+	{
+		"id": "card_aval_solidario",
+		"name": "Aval Solidario",
+		"type": "skill",
+		"family": "patrimonio",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 4 de bloqueo. Simbiosis con CONTRATO jugado: +2 bloqueo y paga 1 DEUDA.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 4,
+				"target": "self"
+			}
+		],
+		"symbiosis": {
+			"host": "family:contrato",
+			"zone": "played_this_combat",
+			"effects": [
+				{
+					"op": "block",
+					"amount": 2,
+					"target": "self"
+				},
+				{
+					"op": "pay_debt",
+					"amount": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "card_comision",
+		"name": "Comisión",
+		"type": "attack",
+		"family": "contrato",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Inflige 5 de daño. Simbiosis — si tienes Soborno en la mano: roba 1 carta.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy"
+			}
+		],
+		"symbiosis": {
+			"host": "card_soborno",
+			"zone": "in_hand",
+			"effects": [
+				{
+					"op": "draw",
+					"amount": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "card_testaferro",
+		"name": "Testaferro",
+		"type": "skill",
+		"family": "influencia",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 3 de bloqueo. Simbiosis con INTERÉS en mano: roba 1 carta.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 3,
+				"target": "self"
+			}
+		],
+		"symbiosis": {
+			"host": "family:interes",
+			"zone": "in_hand",
+			"effects": [
+				{
+					"op": "draw",
+					"amount": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "card_triple_cobro",
+		"name": "Triple Cobro",
+		"type": "attack",
+		"family": "contrato",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "rare",
+		"tier": 2,
+		"text": "Inflige 5 de daño tres veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy"
+			}
+		]
+	},
+	{
+		"id": "card_fondo_blindado",
+		"name": "Fondo Blindado",
+		"type": "skill",
+		"family": "patrimonio",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "rare",
+		"tier": 2,
+		"text": "Gana 8 de bloqueo y paga 2 DEUDA.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 8,
+				"target": "self"
+			},
+			{
+				"op": "pay_debt",
+				"amount": 2
+			}
+		]
+	},
+	{
+		"id": "card_nomina",
+		"name": "Nómina",
+		"type": "skill",
+		"family": "influencia",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "rare",
+		"tier": 2,
+		"text": "Roba 2 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		]
+	},
+	{
+		"id": "card_monopolio",
+		"name": "EL MONOPOLIO",
+		"type": "attack",
+		"family": "contrato",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Inflige 14 de daño y gana 10 de bloqueo. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 14,
+				"target": "enemy"
+			},
+			{
+				"op": "block",
+				"amount": 10,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_subasta",
+		"name": "LA SUBASTA",
+		"type": "attack",
+		"family": "interes",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"doble_max": 99,
+		"text": "TIRADA, DOBLE O NADA — bote 10. Cada relance lo dobla; cruz: lo pierdes y ganas 2 DEUDA. Consumir.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 10,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 2,
+						"target": "self"
+					}
+				]
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_patron_oro",
+		"name": "EL PATRÓN ORO",
+		"type": "skill",
+		"family": "patrimonio",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Gana 20 de bloqueo y paga 3 DEUDA. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 20,
+				"target": "self"
+			},
+			{
+				"op": "pay_debt",
+				"amount": 3
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_usura",
+		"name": "LA USURA",
+		"type": "attack",
+		"family": "interes",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "TIRADA — cara: 9 de daño y paga 2 DEUDA. Cruz: 3 DEUDA y 1 MORA. Consumir.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 9,
+						"target": "enemy"
+					},
+					{
+						"op": "pay_debt",
+						"amount": 2
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 3,
+						"target": "self"
+					},
+					{
+						"op": "apply_power",
+						"power": "mora",
+						"stacks": 1,
+						"target": "self"
+					}
+				]
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_mano_que_mece",
+		"name": "LA MANO QUE MECE",
+		"type": "skill",
+		"family": "influencia",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Gana 16 de bloqueo y 3 de Fuerza. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 16,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "strength",
+				"stacks": 3,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_dividendo",
+		"name": "EL DIVIDENDO",
+		"type": "skill",
+		"family": "interes",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "TIRADA — cara: roba 3 y 2 de energía. Cruz: 2 DEUDA. Consumir.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "draw",
+						"amount": 3
+					},
+					{
+						"op": "energy",
+						"amount": 2
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 2,
+						"target": "self"
+					}
+				]
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_rescate",
+		"name": "LA HIPOTECA",
+		"type": "skill",
+		"family": "patrimonio",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Gana 14 de bloqueo y le traspasa toda tu Deuda como Hipoteca.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 14
+			},
+			{
+				"op": "traspasar_deuda",
+				"target": "enemy"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_a_doble_o_nada",
+		"name": "A DOBLE O NADA",
+		"type": "attack",
+		"family": "interes",
+		"deck": "coinflip",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"doble_max": 3,
+		"text": "TIRADA, DOBLE O NADA — bote 6. Hasta 3 relances; cruz: lo pierdes y ganas 2 DEUDA. Consumir.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 6,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 2,
+						"target": "self"
+					}
+				]
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_embargo",
+		"name": "EL EMBARGO",
+		"type": "attack",
+		"family": "contrato",
+		"deck": "coinflip",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Inflige 18 de daño. 1 EMBARGO: al acabar pierdes 1 carta del mazo. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 18,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "embargo",
+				"stacks": 1,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_chispazo",
+		"name": "Chispazo",
+		"type": "attack",
+		"family": "fuego",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "starter",
+		"tier": 1,
+		"text": "Inflige 6 de daño.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 6,
+				"target": "enemy",
+				"element": "fuego"
+			}
+		]
+	},
+	{
+		"id": "card_muro_escarcha",
+		"name": "Muro de Escarcha",
+		"type": "skill",
+		"family": "escarcha",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "starter",
+		"tier": 1,
+		"text": "Gana 5 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 5,
+				"target": "self"
+			}
+		]
+	},
+	{
+		"id": "card_sifon",
+		"name": "Sifón Arcano",
+		"type": "skill",
+		"family": "arcano",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "starter",
+		"tier": 1,
+		"text": "Roba 2 cartas.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			}
+		]
+	},
+	{
+		"id": "card_doble_llama",
+		"name": "Doble Llama",
+		"type": "attack",
+		"family": "fuego",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Inflige 3 de daño dos veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy",
+				"element": "fuego"
+			}
+		]
+	},
+	{
+		"id": "card_zarza",
+		"name": "Zarza",
+		"type": "skill",
+		"family": "hierba",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Inflige 3 de daño y aplica 3 de Enredo: la mala hierba no se va sola.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy",
+				"element": "hierba"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 3,
+				"target": "enemy"
+			}
+		]
+	},
+	{
+		"id": "card_pira",
+		"name": "Pira",
+		"type": "attack",
+		"family": "fuego",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Inflige 12 de daño.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 12,
+				"target": "enemy",
+				"element": "fuego"
+			}
+		]
+	},
+	{
+		"id": "card_brasas",
+		"name": "Brasas",
+		"type": "attack",
+		"family": "fuego",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Inflige 3 de daño y aplica 3 de Quemadura.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 3,
+				"target": "enemy"
+			}
+		]
+	},
+	{
+		"id": "card_glaciar",
+		"name": "Glaciar",
+		"type": "skill",
+		"family": "escarcha",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 11 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 11,
+				"target": "self"
+			}
+		]
+	},
+	{
+		"id": "card_escudo_hielo",
+		"name": "Escudo de Hielo",
+		"type": "skill",
+		"family": "escarcha",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 4 de bloqueo y 1 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 4,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 1,
+				"target": "self"
+			}
+		]
+	},
+	{
+		"id": "card_savia_negra",
+		"name": "Savia Negra",
+		"type": "skill",
+		"family": "hierba",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Aplica 2 de Enredo a TODOS los enemigos.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 2,
+				"target": "all_enemies"
+			}
+		]
+	},
+	{
+		"id": "card_fotosintesis",
+		"name": "Fotosíntesis",
+		"type": "skill",
+		"family": "hierba",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 3 de Regeneración. Consumir.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "regen",
+				"stacks": 3,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	{
+		"id": "card_chispa",
+		"name": "Chispa",
+		"type": "skill",
+		"family": "arcano",
+		"deck": "mago",
+		"cost": 0,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Roba 1 carta.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 1
+			}
+		]
+	},
+	{
+		"id": "card_conducto",
+		"name": "Conducto",
+		"type": "skill",
+		"family": "arcano",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 1 de energía y roba 1 carta.",
+		"effects": [
+			{
+				"op": "energy",
+				"amount": 1
+			},
+			{
+				"op": "draw",
+				"amount": 1
+			}
+		]
+	},
+	{
+		"id": "card_niebla",
+		"name": "Niebla Helada",
+		"type": "skill",
+		"family": "escarcha",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 4 de bloqueo. Simbiosis con FUEGO jugado: +2 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 4,
+				"target": "self"
+			}
+		],
+		"symbiosis": {
+			"host": "family:fuego",
+			"zone": "played_this_combat",
+			"effects": [
+				{
+					"op": "apply_power",
+					"power": "thorns",
+					"stacks": 2,
+					"target": "self"
+				}
+			]
+		}
+	},
+	{
+		"id": "card_polen",
+		"name": "Polen Ardiente",
+		"type": "attack",
+		"family": "hierba",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Inflige 3 de daño y aplica 2 de Enredo. Simbiosis con Sifón en mano: roba 1.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 3,
+				"target": "enemy",
+				"element": "hierba"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 2,
+				"target": "enemy"
+			}
+		],
+		"symbiosis": {
+			"host": "card_sifon",
+			"zone": "in_hand",
+			"effects": [
+				{
+					"op": "draw",
+					"amount": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "card_espejismo",
+		"name": "Espejismo",
+		"type": "skill",
+		"family": "arcano",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Gana 3 de bloqueo. Simbiosis con ESCARCHA en mano: roba 1 carta.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 3,
+				"target": "self"
+			}
+		],
+		"symbiosis": {
+			"host": "family:escarcha",
+			"zone": "in_hand",
+			"effects": [
+				{
+					"op": "draw",
+					"amount": 1
+				}
+			]
+		}
+	},
+	{
+		"id": "card_rescoldo",
+		"name": "Rescoldo",
+		"type": "skill",
+		"family": "fuego",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "common",
+		"tier": 1,
+		"text": "Aplica 6 de Quemadura.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 6,
+				"target": "enemy"
+			}
+		]
+	},
+	{
+		"id": "card_tridente_igneo",
+		"name": "Tridente Ígneo",
+		"type": "attack",
+		"family": "fuego",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "rare",
+		"tier": 2,
+		"text": "Inflige 5 de daño tres veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "damage",
+				"amount": 5,
+				"target": "enemy",
+				"element": "fuego"
+			}
+		]
+	},
+	{
+		"id": "card_fortaleza",
+		"name": "Fortaleza Boreal",
+		"type": "skill",
+		"family": "escarcha",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "rare",
+		"tier": 2,
+		"text": "Gana 8 de bloqueo y 3 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 8,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 3,
+				"target": "self"
+			}
+		]
+	},
+	{
+		"id": "card_clorofila",
+		"name": "Clorofila",
+		"type": "skill",
+		"family": "arcano",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "rare",
+		"tier": 2,
+		"text": "Roba 2 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		]
+	},
+	{
+		"id": "card_supernova",
+		"name": "LA SUPERNOVA",
+		"type": "attack",
+		"family": "fuego",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Inflige 14 de daño y gana 10 de bloqueo. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 14,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "block",
+				"amount": 10,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_invierno",
+		"name": "EL INVIERNO",
+		"type": "skill",
+		"family": "escarcha",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Gana 20 de bloqueo y 5 de Espinas. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 20,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 5,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_selva",
+		"name": "LA SELVA",
+		"type": "skill",
+		"family": "hierba",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Aplica 5 de Enredo a TODOS los enemigos y roba 2 cartas. Consumir.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 5,
+				"target": "all_enemies"
+			},
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_piromancia",
+		"name": "LA PIROMANCIA",
+		"type": "attack",
+		"family": "fuego",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Inflige 9 de daño y aplica 4 de Quemadura. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 9,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 4,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_avatar",
+		"name": "EL AVATAR DE MUSGO",
+		"type": "skill",
+		"family": "hierba",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Gana 5 de Regeneración y aplica 4 de Enredo. Consumir.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "regen",
+				"stacks": 5,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 4,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_tormenta",
+		"name": "LA TORMENTA ARCANA",
+		"type": "skill",
+		"family": "arcano",
+		"deck": "mago",
+		"cost": 1,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Roba 3 cartas y gana 2 de energía. Consumir.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_cero_absoluto",
+		"name": "EL CERO ABSOLUTO",
+		"type": "skill",
+		"family": "escarcha",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Gana 16 de bloqueo y 3 de Fuerza. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 16,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "strength",
+				"stacks": 3,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_erupcion",
+		"name": "LA ERUPCIÓN",
+		"type": "attack",
+		"family": "fuego",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Inflige 11 de daño dos veces y aplica 4 de Quemadura. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 11,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "damage",
+				"amount": 11,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 4,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	},
+	{
+		"id": "card_bosque",
+		"name": "EL BOSQUE HAMBRIENTO",
+		"type": "attack",
+		"family": "hierba",
+		"deck": "mago",
+		"cost": 2,
+		"rarity": "legendary",
+		"tier": 3,
+		"text": "Inflige 8 de daño, aplica 6 de Enredo y roba 1 carta. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 8,
+				"target": "enemy",
+				"element": "hierba"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 6,
+				"target": "enemy"
+			},
+			{
+				"op": "draw",
+				"amount": 1
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"tags": [
+			"legendaria"
+		]
+	}
 ]

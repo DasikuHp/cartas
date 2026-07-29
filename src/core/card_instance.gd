@@ -35,6 +35,13 @@ var curses: Array = []
 ## SELLOS pegados a esta carta. Cambian lo que HACE y sobreviven a cualquier
 ## fusion: lo nacido hereda los de sus dos padres. Ver seals.gd.
 var seals: Array = []
+## FIADA POR EL TENDERO. Solo las prestadas pagan alquiler cada ronda, y solo las
+## que NO lo están dejan pústula al consumirse: lo que debes no te deja residuo,
+## te deja factura.
+var prestada: bool = false
+## PÚSTULA: lo que queda de una carta que se desvaneció. Coste 0 y una tirada al
+## jugarla — o pincha por 2, o se pudre y se va.
+var pustula: bool = false
 
 
 static func create(p_template_id: String, p_uid: int) -> CardInstance:
@@ -57,12 +64,21 @@ func counts_as_ids() -> Array:
 
 
 func effective_cost(db: Db) -> int:
+	if pustula:
+		return 0          # una pústula no cuesta: lo que cuesta es ocupar sitio
 	if is_hybrid():
 		return fusion_cost
 	return db.card(template_id).cost
 
 
+## La PÚSTULA no hace lo que hacía su carta: hace la tirada. El motor la traduce
+## en `_enqueue_effect` con la op `pustula`.
+const PUSTULA_EFFECTS := [{"op": "pustula", "amount": 2, "target": "enemy"}]
+
+
 func effective_effects(db: Db) -> Array:
+	if pustula:
+		return PUSTULA_EFFECTS.duplicate(true)
 	if is_hybrid():
 		return fusion_effects.duplicate(true)
 	var t := db.card(template_id)
@@ -72,6 +88,8 @@ func effective_effects(db: Db) -> Array:
 
 
 func effective_type(db: Db) -> String:
+	if pustula:
+		return "attack"
 	if is_hybrid():
 		return fusion_type
 	return db.card(template_id).type
@@ -94,12 +112,16 @@ func effective_symbiosis(db: Db) -> Array:
 
 
 func is_implemented(db: Db) -> bool:
+	if pustula:
+		return true
 	if is_hybrid():
 		return true
 	return db.card(template_id).implemented
 
 
 func display_name(db: Db) -> String:
+	if pustula:
+		return "Pústula de " + db.card(template_id).name
 	if is_hybrid():
 		return fusion_name
 	var t := db.card(template_id)
@@ -107,12 +129,55 @@ func display_name(db: Db) -> String:
 
 
 func display_text(db: Db) -> String:
+	if pustula:
+		return "Mitad de las veces inflige 2 de daño. La otra mitad se pudre y se va."
 	if is_hybrid():
 		return fusion_text
 	var t := db.card(template_id)
 	if upgraded and t.upgrade.has("text"):
 		return t.upgrade["text"]
 	return t.text
+
+
+## RESUMEN TELEGRÁFICO de lo que hace la carta, sin una palabra de más:
+## "10 daño · 5 Pudredumbre · Consumir". Lo usa la CARTA cuando su texto escrito
+## no cabe en el marco (`CardView._fit_rules`) — el texto largo se sigue leyendo
+## entero en el atril. Se genera de los EFECTOS, no del texto, así que no puede
+## desincronizarse de lo que la carta hace de verdad.
+func summary_text(db: Db) -> String:
+	var partes: Array = []
+	for eff in effective_effects(db):
+		var trozo := _summary_of(eff as Dictionary)
+		if trozo != "":
+			partes.append(trozo)
+	if not curses.is_empty():
+		partes.append("MALDITA")
+	return " · ".join(partes)
+
+
+static func _summary_of(eff: Dictionary) -> String:
+	var todos := " a todos" if String(eff.get("target", "")) == "all_enemies" else ""
+	match String(eff.get("op", "")):
+		"damage":
+			return "%d daño%s" % [int(eff.get("amount", 0)), todos]
+		"block":
+			return "%d bloqueo" % int(eff.get("amount", 0))
+		"heal":
+			return "cura %d" % int(eff.get("amount", 0))
+		"draw":
+			return "roba %d" % int(eff.get("amount", 0))
+		"energy":
+			return "+%d energía" % int(eff.get("amount", 0))
+		"pay_debt":
+			return "paga deuda"
+		"exhaust_self":
+			return "Consumir"
+		"flip":
+			return "TIRADA"
+		"apply_power":
+			return "%d %s%s" % [int(eff.get("stacks", 0)),
+				Powers.label_of(String(eff.get("power", ""))), todos]
+	return ""
 
 
 func upgrade() -> void:
@@ -133,10 +198,16 @@ func to_dict() -> Dictionary:
 		"fusion_effects": fusion_effects.duplicate(true),
 		"fusion_symbiosis": fusion_symbiosis.duplicate(true),
 		"fusion_text": fusion_text,
+		# Se leía en `from_dict` pero NO se escribía aquí: toda carta amalgamada
+		# perdía su ilustración propia en el primer guardado y volvía a enseñar la
+		# del principal. Ese era medio "la fusión no cambia la foto".
+		"fusion_art": fusion_art,
 		"ephemeral": ephemeral,
 		"tier_override": tier_override,
 		"curses": curses.duplicate(),
 		"seals": seals.duplicate(),
+		"prestada": prestada,
+		"pustula": pustula,
 	}
 
 
@@ -159,4 +230,6 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	ci.tier_override = float(d.get("tier_override", 0.0))
 	ci.curses = (d.get("curses", []) as Array).duplicate()
 	ci.seals = (d.get("seals", []) as Array).duplicate()
+	ci.prestada = bool(d.get("prestada", false))
+	ci.pustula = bool(d.get("pustula", false))
 	return ci

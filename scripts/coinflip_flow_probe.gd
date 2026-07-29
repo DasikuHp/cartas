@@ -128,7 +128,7 @@ func _run() -> void:
 	var run_mago := RunState.start_new(db2, 99, "mago")
 	var cs := CombatScreen.new()
 	cs.setup(db2, run_mago.make_combat(), "res://assets/ai/bg_cienaga.png",
-		run_mago.creature_parts, run_mago)
+		run_mago)
 	root.add_child(cs)
 	cs.hand_cursor().override_target = Vector2(1010.0, 700.0)
 	await _settle(20)

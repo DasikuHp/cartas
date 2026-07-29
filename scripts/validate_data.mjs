@@ -11,22 +11,30 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => JSON.parse(readFileSync(join(root, "data", f), "utf8"));
 
 const cards = read("cards.json");
-const parts = read("parts.json");
 const enemies = read("enemies.json");
 const encounters = read("encounters.json");
 const fusionRules = read("fusion_rules.json");
 const rungs = read("rungs.json");
+const archetypes = read("fusion_archetypes.json");
 
 const errors = [];
 const err = (msg) => errors.push(msg);
 
-const OPS = new Set(["damage", "block", "draw", "energy", "apply_power", "heal", "exhaust_self", "flip", "pay_debt"]);
+// Las tres mecánicas propias (29 jul): el leproso paga con TECHO de vida, el
+// burgués TRASPASA su deuda como hipoteca, y el mago marca sus daños con un
+// ELEMENTO — el que coincide con la grieta del bicho atraviesa el bloqueo.
+const OPS = new Set(["damage", "block", "draw", "energy", "apply_power", "heal", "exhaust_self",
+  "flip", "pay_debt", "pagar_vida_max", "traspasar_deuda"]);
+const ELEMENTOS = new Set(["fuego", "escarcha", "hierba", "arcano"]);
 const TARGETS = new Set(["enemy", "self", "all_enemies"]);
 // La escalera de la carne (pudredumbre → gangrena → lepra), la del oro
 // (deuda → mora → embargo, sobre el JUGADOR), los elementales del mago
 // (quemadura muerde y mengua; enredo muerde y NO se va solo) y los de siempre.
+// Los CANDADOS (sello_ataque, sello_guardia, cerrojo) los pone el bestiario,
+// nunca una carta: prohíben jugar por tipo o por número y decaen solos.
 const POWERS = new Set(["strength", "pudredumbre", "gangrena", "lepra", "thorns", "regen",
-  "deuda", "mora", "embargo", "quemadura", "enredo"]);
+  "deuda", "mora", "embargo", "quemadura", "enredo",
+  "sello_ataque", "sello_guardia", "cerrojo", "ordalia", "hipoteca"]);
 // DoTs que cuentan 1:1 como daño en las bandas de balance (diferidos y se
 // pierden al matar: valoración conservadora, la misma del veneno).
 const DOT_POWERS = new Set(["pudredumbre", "quemadura", "enredo"]);
@@ -42,9 +50,15 @@ const DECK_FAMILIES = {
 };
 const CARD_FAMILIES = new Set(Object.values(DECK_FAMILIES).flatMap((s) => [...s]));
 const DECKS = new Set(Object.keys(DECK_FAMILIES));
-const STATS = new Set(["damage_bonus", "block_bonus", "pudredumbre_bonus", "block_on_turn_start", "heal_on_turn_start", "max_hp_bonus"]);
 const KEYWORDS = new Set(["colmillos", "colmillos_por_nivel", "espinas_1", "espinas_por_nivel", "digestion", "digestion_por_nivel", "planeo", "planeo_por_nivel"]);
-const MOVES = new Set(["attack", "block", "apply_power", "heal"]);
+// Las tres armas nuevas del bestiario (28 jul): robar cartas del mazo, sellar un
+// tipo de carta durante N turnos, y el RITUAL — el especial que pega fuerte y
+// encima clava el estado que castiga a la baraja con la que estés jugando.
+const MOVES = new Set(["attack", "block", "apply_power", "heal",
+  "steal_cards", "seal_cards", "ritual", "ordeal"]);
+const CARD_TYPES = new Set(["attack", "skill"]);
+// Tope duro de texto de carta. Sale de medir la caja de reglas del marco.
+const TEXT_MAX = 100;
 
 const uniq = (arr, what) => {
   const seen = new Set();
@@ -56,7 +70,6 @@ const uniq = (arr, what) => {
 };
 
 const cardIds = uniq(cards, "cards");
-const partIds = uniq(parts, "parts");
 const enemyIds = uniq(enemies, "enemies");
 
 // ---- cartas ----
@@ -74,7 +87,15 @@ const checkEffects = (effects, ctx) => {
       }
       continue;
     }
-    if (e.op !== "exhaust_self" && e.op !== "apply_power" && typeof e.amount !== "number")
+    // El elemento sólo tiene sentido en un golpe, y sólo si es uno de los cuatro:
+    // un dedazo aquí daría una carta que nunca atraviesa nada y nadie lo notaría.
+    if (e.element !== undefined) {
+      if (e.op !== "damage") err(`${ctx}: element en una op que no es damage`);
+      else if (!ELEMENTOS.has(e.element)) err(`${ctx}: elemento desconocido "${e.element}"`);
+    }
+    // `traspasar_deuda` no lleva importe: lo que traspasa es TODO lo que lleves.
+    if (!["exhaust_self", "apply_power", "traspasar_deuda"].includes(e.op)
+        && typeof e.amount !== "number")
       err(`${ctx}: amount ausente en op ${e.op}`);
   }
 };
@@ -102,6 +123,11 @@ for (const c of cards) {
     err(`${ctx}: familia "${c.family}" no casa con deck "${deckOf}"`);
   if (!["attack", "skill"].includes(c.type)) err(`${ctx}: type "${c.type}"`);
   if (c.cost < 0 || c.cost > 3) err(`${ctx}: coste ${c.cost} fuera de banda 0-3`);
+  // EL TEXTO NO PUEDE SALIRSE DE LA CARTA. La caja de reglas da para ~100
+  // caracteres al cuerpo mínimo; CardView además recorta y resume, pero el tope
+  // aquí es lo que obliga a escribir corto en vez de fiarlo al recorte.
+  if ((c.text ?? "").length > TEXT_MAX) err(`${ctx}: texto de ${c.text.length} caracteres (máx ${TEXT_MAX})`);
+  if ((c.upgrade?.text ?? "").length > TEXT_MAX) err(`${ctx}: upgrade.text de ${c.upgrade.text.length} caracteres (máx ${TEXT_MAX})`);
   checkEffects(c.effects, ctx);
   if (c.upgrade?.effects) checkEffects(c.upgrade.effects, ctx + " (upgrade)");
   // Simbionte(X) (GDD §4.2): host carta o family:<familia>, zona declarada, efectos válidos.
@@ -128,31 +154,55 @@ for (const c of cards) {
   }
 }
 
-// ---- partes ----
-for (const p of parts) {
-  const ctx = `part ${p.id}`;
-  if (!FAMILIES.has(p.family) || p.family === "ninguna") err(`${ctx}: familia "${p.family}"`);
-  for (const [stat, v] of Object.entries(p.per_level)) {
-    if (!STATS.has(stat)) err(`${ctx}: stat desconocido "${stat}"`);
-    if (typeof v !== "number" || v < 0 || v > 2) err(`${ctx}: per_level.${stat}=${v} fuera de banda 0-2`);
-  }
-  for (const k of ["keyword_level_3", "keyword_level_5"]) {
-    if (p[k] && !KEYWORDS.has(p[k])) err(`${ctx}: keyword desconocida "${p[k]}"`);
-  }
-}
-
 // ---- enemigos ----
 const starterAvgDmgPerTurn = 13; // ~2 zarpazos (12) y pico con 3; referencia del GDD §6
 const normals = enemies.filter((e) => !e.is_boss && e.id !== "enemy_mantis_veterana");
 for (const e of enemies) {
   const ctx = `enemy ${e.id}`;
-  if (!partIds.has(e.part_drop)) err(`${ctx}: part_drop "${e.part_drop}" no existe`);
-  if (!["cycle", "random"].includes(e.intent_mode)) err(`${ctx}: intent_mode "${e.intent_mode}"`);
+  // "brain" = lo elige EnemyBrain por probabilidad mirando el combate; cycle y
+  // random siguen valiendo (los usan tests y harness).
+  if (!["cycle", "random", "brain"].includes(e.intent_mode)) err(`${ctx}: intent_mode "${e.intent_mode}"`);
   if (!Array.isArray(e.intents) || e.intents.length === 0) err(`${ctx}: sin intents (el pilar 4 exige información completa)`);
   for (const it of e.intents) {
     if (!MOVES.has(it.move)) err(`${ctx}: move "${it.move}"`);
     if (it.move === "apply_power" && !POWERS.has(it.power)) err(`${ctx}: power "${it.power}"`);
     if (!it.icon) err(`${ctx}: intent sin icono (los intents son visibles SIEMPRE)`);
+    // Multigolpe: se encola una acción por golpe, así que pasarse aquí es
+    // congelar la pantalla en una cascada eterna.
+    if (it.times !== undefined && (!Number.isInteger(it.times) || it.times < 1 || it.times > 5))
+      err(`${ctx}: times ${it.times} fuera de 1..5`);
+    // Robar como mucho 2 por turno: más y el mazo deja de ser tuyo.
+    if (it.move === "steal_cards" && (!Number.isInteger(it.amount) || it.amount < 1 || it.amount > 2))
+      err(`${ctx}: steal_cards amount ${it.amount} fuera de 1..2`);
+    if (it.move === "seal_cards") {
+      if (!CARD_TYPES.has(it.card_type)) err(`${ctx}: seal_cards card_type "${it.card_type}"`);
+      // Tres turnos sin poder atacar (o sin poder cubrirte) ya no es un aprieto.
+      if (!Number.isInteger(it.stacks) || it.stacks < 1 || it.stacks > 2)
+        err(`${ctx}: seal_cards stacks ${it.stacks} fuera de 1..2`);
+    }
+    // LA ORDALÍA: como mucho 2 pruebas encadenadas; 3 seguidas es quitarle el
+    // juego al jugador en vez de ponérselo difícil.
+    // Peso del cerebro: 0 sería un movimiento que el bicho no usa jamás, y eso
+    // se borra del JSON en vez de dejarlo muerto.
+    if (it.w !== undefined && (typeof it.w !== "number" || it.w <= 0 || it.w > 3))
+      err(`${ctx}: w ${it.w} fuera de (0, 3]`);
+    if (e.intent_mode === "brain" && it.w === undefined)
+      err(`${ctx}: intent sin peso "w" y el bicho piensa por pesos`);
+    if (it.move === "ordeal" && (!Number.isInteger(it.stacks) || it.stacks < 1 || it.stacks > 2))
+      err(`${ctx}: ordeal stacks ${it.stacks} fuera de 1..2`);
+    // Sólo los élites y el jefe pueden exigir pulso: en un normal sería ruido.
+    if (it.move === "ordeal" && !e.is_boss && !e.drops_plasma)
+      err(`${ctx}: la ordalía es cosa de élites y jefes, no de un enemigo normal`);
+    if (it.move === "ritual") {
+      if (!it.name) err(`${ctx}: ritual sin nombre (el aviso lo canta en grande)`);
+      const byDeck = it.power_by_deck || {};
+      const decks = Object.keys(byDeck);
+      if (decks.length === 0) err(`${ctx}: ritual sin power_by_deck (el especial castiga a TU baraja)`);
+      for (const d of decks) {
+        if (!["leproso", "burgues", "mago"].includes(d)) err(`${ctx}: ritual baraja "${d}"`);
+        if (!POWERS.has(byDeck[d])) err(`${ctx}: ritual power "${byDeck[d]}"`);
+      }
+    }
   }
   // Banda: un normal muere en 3-6 turnos contra el deck starter.
   if (normals.includes(e)) {
@@ -213,7 +263,9 @@ for (const [key, card] of Object.entries(rungs)) {
   const tiers = pair.split("+");
   if (tiers.length !== 2 || !tiers.every((t) => RUNG_NUM.test(t)))
     err(`${ctx}: par de rangos "${pair}" (se espera algo como 1+2 o 2+2.5)`);
-  if (!FAMILIES.has(fam) || fam === "ninguna") err(`${ctx}: familia "${fam}"`);
+  // CARD_FAMILIES, no FAMILIES: los peldaños ya no son solo del leproso — el
+  // mago y el burgués tienen los suyos, con sus familias.
+  if (!CARD_FAMILIES.has(fam) || fam === "ninguna") err(`${ctx}: familia "${fam}"`);
   if (typeof card.name !== "string" || !card.name) err(`${ctx}: sin nombre`);
   if (!["attack", "skill"].includes(card.type)) err(`${ctx}: type "${card.type}"`);
   if (typeof card.cost !== "number" || card.cost < 0 || card.cost > 3)
@@ -228,4 +280,16 @@ if (errors.length) {
   for (const e of errors) console.error("  - " + e);
   process.exit(1);
 }
-console.log(`VERDE: ${cards.length} cartas, ${rungCount} peldaños, ${parts.length} partes, ${enemies.length} enemigos, ${Object.values(encounters).flat().length} nodos — datos válidos y en banda.`);
+// Mismo tope para lo autorado de fusión: un peldaño con cuatro efectos y un
+// párrafo era exactamente lo que se salía del marco.
+for (const [k, v] of Object.entries(rungs)) {
+  if (k === "_doc") continue;
+  if ((v.text ?? "").length > TEXT_MAX) err(`rung ${k}: texto de ${v.text.length} caracteres (máx ${TEXT_MAX})`);
+}
+for (const arm of ["ascenso", "aberracion", "vestigio"]) {
+  for (const [k, v] of Object.entries(archetypes[arm] ?? {})) {
+    if ((v.text ?? "").length > TEXT_MAX) err(`${arm}/${k}: texto de ${v.text.length} caracteres (máx ${TEXT_MAX})`);
+  }
+}
+
+console.log(`VERDE: ${cards.length} cartas, ${rungCount} peldaños, ${enemies.length} enemigos, ${Object.values(encounters).flat().length} nodos — datos válidos y en banda.`);

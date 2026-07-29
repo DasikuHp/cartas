@@ -49,6 +49,13 @@ const MODE_COLOR := {
 }
 
 const BADGE := 34.0
+## LA MESA (izquierda) y EL MAZO (derecha). La mesa es fija; el mazo se lleva
+## todo lo que sobra, que es lo que deja ver las cartas a tamaño real.
+const MESA_W := 560.0
+## Cuánto se ve la carta que va a nacer, en el hueco bajo la mesa.
+const SALIDA_ZOOM := 0.92
+const SLOT_W := 258.0
+const GRID_COLS := 4
 
 var _db: Db
 var _run: RunState
@@ -56,12 +63,13 @@ var _principal: CardView = null      # el primero que eliges: manda
 var _secundaria: CardView = null     # el segundo: se disuelve dentro
 var _grid: GridContainer
 var _status: Label
-var _slot_p: Label
-var _slot_s: Label
+var _slot_p: Control        # la ranura I, con la carta puesta dentro
+var _slot_s: Control        # la ranura II
 var _swap_btn: Button
 var _fuse_btn: Button
 var _plasma_label: Label
 var _fx: Control                     # capa de nacimiento, por encima de todo
+var _salida: Control                 # la carta que saldría, pintada antes de pagar
 var _fork: ForkPanel = null
 var _grimoire: GrimoireView = null
 var _busy: bool = false
@@ -93,77 +101,95 @@ func _build() -> void:
 	main.add_theme_constant_override("separation", 28)
 	pad.add_child(main)
 
-	# Izquierda: el mazo en rejilla.
+	# IZQUIERDA: LA MESA. Las dos ranuras de verdad —con la carta puesta dentro,
+	# no su nombre en una lista— y los mandos. Rediseño 28 jul: antes el mazo
+	# ocupaba la izquierda y esto era una columna de texto a la derecha; se leía
+	# como un formulario y no como una mesa de operaciones.
 	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 12)
+	left.custom_minimum_size = Vector2(MESA_W, 0.0)
+	left.add_theme_constant_override("separation", 10)
 	main.add_child(left)
+
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 20)
+	head.add_theme_constant_override("separation", 16)
 	left.add_child(head)
-	head.add_child(SymTheme.title_label("CÁMARA DE AMALGAMA", 34,
+	head.add_child(SymTheme.title_label("CÁMARA", 34,
 		SymTheme.FLESH_VIOLET.lightened(0.34)))
 	_plasma_label = SymTheme.title_label("", 22, SymTheme.ENERGY_YELLOW)
 	_plasma_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	head.add_child(_plasma_label)
-	var rule_top := ColorRect.new()
-	rule_top.color = SymTheme.FLESH_VIOLET
-	rule_top.custom_minimum_size = Vector2(0.0, 2.0)
-	left.add_child(rule_top)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(scroll)
-	_grid = GridContainer.new()
-	# Cinco columnas: con cuatro sobraban 400 px de vacío a la derecha del mazo.
-	_grid.columns = 5
-	_grid.add_theme_constant_override("h_separation", 12)
-	_grid.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(_grid)
 
-	# Derecha: quién manda, qué bloquea, y el botón. Va dentro de un panel para
-	# que se lea como el instrumental de la cámara y no como texto flotando.
-	var right_panel := PanelContainer.new()
-	right_panel.add_theme_stylebox_override("panel",
-		SymTheme.panel_style(Color(SymTheme.SURFACE.r, SymTheme.SURFACE.g,
-			SymTheme.SURFACE.b, 0.92), SymTheme.CHITIN_AMBER, 2, 8))
-	right_panel.custom_minimum_size = Vector2(360, 0)
-	right_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	main.add_child(right_panel)
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 12)
-	right_panel.add_child(right)
-
-	right.add_child(SymTheme.title_label("EL ORDEN IMPORTA", 21, SymTheme.TEXT_LIGHT))
 	var rule := SymTheme.body_label(
-		"El primero que elijas MANDA: su identidad es la que sobrevive. Invertirlos da otra carta.",
-		14, SymTheme.TEXT_LIGHT.darkened(0.3))
+		"El primero MANDA. Invertirlos da otra carta.", 15,
+		SymTheme.TEXT_LIGHT.darkened(0.3))
 	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right.add_child(rule)
+	left.add_child(rule)
 
-	_slot_p = _slot_label(right, "I · PRINCIPAL", SymTheme.ENERGY_YELLOW)
-	_slot_s = _slot_label(right, "II · ABSORBIDA", SymTheme.FLESH_VIOLET.lightened(0.35))
+	# Las dos ranuras, en fila y del tamaño de una carta: lo que va a entrar en la
+	# cámara se ve, no se lee.
+	var slots := HBoxContainer.new()
+	slots.add_theme_constant_override("separation", 14)
+	left.add_child(slots)
+	_slot_p = _build_slot(slots, "I · PRINCIPAL", SymTheme.ENERGY_YELLOW)
+	_slot_s = _build_slot(slots, "II · ABSORBIDA", SymTheme.FLESH_VIOLET.lightened(0.35))
 
 	_swap_btn = Button.new()
 	_swap_btn.text = "INVERTIR"
 	_swap_btn.disabled = true
+	_swap_btn.custom_minimum_size = Vector2(0.0, 44.0)
 	_swap_btn.pressed.connect(_on_swap)
-	right.add_child(_swap_btn)
+	left.add_child(_swap_btn)
 
 	_status = SymTheme.body_label("Elige dos cartas del mazo.", 15)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right.add_child(_status)
+	_status.custom_minimum_size = Vector2(MESA_W, 44.0)
+	left.add_child(_status)
+
+	# LO QUE SALE. Debajo de la mesa había medio metro de cueva vacía y la
+	# decisión se tomaba a ciegas: se elegían dos cartas y se pagaba el plasma sin
+	# ver el resultado. Ahora la carta que va a nacer se pinta AQUÍ, a tamaño
+	# real, y se actualiza al cambiar cualquiera de las dos ranuras o el orden.
+	var salida_head := SymTheme.title_label("LO QUE SALE", 18, SymTheme.ENERGY_YELLOW)
+	salida_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	salida_head.custom_minimum_size = Vector2(MESA_W, 0.0)
+	left.add_child(salida_head)
+	_salida = Control.new()
+	_salida.custom_minimum_size = Vector2(MESA_W, CardView.CARD_SIZE.y * SALIDA_ZOOM)
+	_salida.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.add_child(_salida)
 
 	_fuse_btn = Button.new()
 	_fuse_btn.text = "AMALGAMAR"
 	_fuse_btn.disabled = true
+	_fuse_btn.custom_minimum_size = Vector2(0.0, 52.0)
 	_fuse_btn.pressed.connect(_on_amalgamate)
-	right.add_child(_fuse_btn)
+	left.add_child(_fuse_btn)
 
 	var leave := Button.new()
 	leave.text = "Volver"
 	leave.pressed.connect(func(): fusion_done.emit())
-	right.add_child(leave)
+	left.add_child(leave)
+
+	# DERECHA: EL MAZO ENTERO, grande y ordenado por coste. Se lleva todo el ancho
+	# que sobra, que es lo que permite que las cartas se vean a tamaño real.
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 8)
+	main.add_child(right)
+	right.add_child(SymTheme.title_label("TU MAZO", 22, SymTheme.CHITIN_AMBER))
+	var rule_top := ColorRect.new()
+	rule_top.color = SymTheme.FLESH_VIOLET
+	rule_top.custom_minimum_size = Vector2(0.0, 2.0)
+	right.add_child(rule_top)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(scroll)
+	_grid = GridContainer.new()
+	_grid.columns = GRID_COLS
+	_grid.add_theme_constant_override("h_separation", 14)
+	_grid.add_theme_constant_override("v_separation", 14)
+	scroll.add_child(_grid)
 
 	_fx = Control.new()
 	_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -177,17 +203,41 @@ func _build() -> void:
 	add_child(_grimoire)
 
 
-## Una ranura del tenedor: el rótulo del papel y, debajo, qué carta lo ocupa.
-func _slot_label(parent: Control, role: String, color: Color) -> Label:
+## Una RANURA de la mesa: el rótulo del papel y, debajo, un hueco del tamaño de
+## una carta donde se pone la carta elegida. Vacía es un marco punteado con su
+## numeral: se ve que falta algo y qué papel tiene.
+func _build_slot(parent: Control, role: String, color: Color) -> Control:
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", 4)
 	parent.add_child(box)
 	var head := SymTheme.title_label(role, 16, color)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.custom_minimum_size = Vector2(SLOT_W, 0.0)
 	box.add_child(head)
-	var value := SymTheme.body_label("—", 15, SymTheme.TEXT_LIGHT.darkened(0.2))
-	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(value)
-	return value
+	var hueco := Panel.new()
+	hueco.add_theme_stylebox_override("panel", SymTheme.panel_style(
+		Color(SymTheme.BG_DEEP.r, SymTheme.BG_DEEP.g, SymTheme.BG_DEEP.b, 0.7),
+		Color(color.r, color.g, color.b, 0.55), 2, 10))
+	hueco.custom_minimum_size = Vector2(SLOT_W, SLOT_W * CardView.CARD_SIZE.y
+		/ CardView.CARD_SIZE.x)
+	box.add_child(hueco)
+	return hueco
+
+
+## Pinta (o vacía) una ranura. La carta se dibuja DENTRO, a escala, con su marco
+## y su arte: es la única manera de ver de verdad qué estás metiendo en la cámara.
+func _fill_slot(hueco: Control, cv: CardView) -> void:
+	for c in hueco.get_children():
+		c.queue_free()
+	if cv == null:
+		return
+	var mini := CardView.new().setup(_db, cv.card)
+	mini.selectable = false
+	mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var k := SLOT_W / CardView.CARD_SIZE.x
+	mini.scale = Vector2(k, k)
+	mini.position = Vector2.ZERO
+	hueco.add_child(mini)
 
 
 func _refresh() -> void:
@@ -196,7 +246,16 @@ func _refresh() -> void:
 	_plasma_label.text = "Plasma: %d" % _run.plasma
 	for c in _grid.get_children():
 		c.queue_free()
-	for ci in _run.deck:
+	# ORDENADO por coste y luego por nombre: un mazo en el orden en que se metió
+	# es un montón, no una mano de cartas.
+	var mazo: Array = _run.deck.duplicate()
+	mazo.sort_custom(func(a, b) -> bool:
+		var ca: int = a.effective_cost(_db)
+		var cb: int = b.effective_cost(_db)
+		if ca != cb:
+			return ca < cb
+		return a.display_name(_db) < b.display_name(_db))
+	for ci in mazo:
 		var cv := CardView.new().setup(_db, ci)
 		cv.card_clicked.connect(_on_card_clicked)
 		_grid.add_child(cv)
@@ -247,28 +306,49 @@ func _update_state() -> void:
 			role = "II"
 		_mark(cv, role)
 
-	_slot_p.text = _principal.card.display_name(_db) if _principal != null else "—"
-	_slot_s.text = _secundaria.card.display_name(_db) if _secundaria != null else "—"
+	_fill_slot(_slot_p, _principal)
+	_fill_slot(_slot_s, _secundaria)
 	_swap_btn.disabled = _principal == null or _secundaria == null
 	_fuse_btn.disabled = true
 
 	if _principal == null or _secundaria == null:
+		_pintar_salida(null)
 		_status.text = "Elige dos cartas del mazo." if _run.plasma > 0 else REASON_TEXT["sin_plasma"]
 		return
 	var chk := _run.can_amalgamate(_principal.card.uid, _secundaria.card.uid)
 	if not chk["ok"]:
+		_pintar_salida(null)
 		_status.text = REASON_TEXT.get(chk["reason"], chk["reason"])
 		return
 	var pv: Dictionary = chk["preview"]
-	var modes: Array = pv["modes"]
-	if modes.size() == 1:
-		_status.text = "%s absorbe a %s: ASCENSO limpio a rango %d." % [
-			_principal.card.display_name(_db), _secundaria.card.display_name(_db),
-			int(pv["tier"])]
-	else:
-		_status.text = "%s es de rango inferior: no puede contener lo que absorbe. Se abrirá el TENEDOR — aberración o vestigio." % \
-			_principal.card.display_name(_db)
+	_pintar_salida(Amalgam.make(_principal.card, _secundaria.card, _db, -1))
+	_status.text = "%s absorbe a %s y sube a rango %d." % [
+		_principal.card.display_name(_db), _secundaria.card.display_name(_db),
+		int(pv["tier"])]
+	var veces := _run.grimoire_count(_principal.card.template_id, _secundaria.card.template_id)
+	if veces > 0:
+		_status.text += "  Ya la has forjado %d ×." % veces
 	_fuse_btn.disabled = false
+
+
+## Pinta (o borra) la carta que saldría. Con `null` deja el hueco marcado pero
+## vacío: se ve que ahí va a aparecer algo, que es media explicación de la
+## pantalla. Sin esto se elegían dos cartas y se pagaba el plasma A CIEGAS.
+func _pintar_salida(born: CardInstance) -> void:
+	for c in _salida.get_children():
+		c.queue_free()
+	if born == null:
+		return
+	var lupa := Control.new()
+	lupa.size = CardView.CARD_SIZE
+	lupa.scale = Vector2.ONE * SALIDA_ZOOM
+	lupa.position = Vector2((MESA_W - CardView.CARD_SIZE.x * SALIDA_ZOOM) * 0.5, 0.0)
+	lupa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cv := CardView.new().setup(_db, born)
+	cv.selectable = false
+	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lupa.add_child(cv)
+	_salida.add_child(lupa)
 
 
 ## Numeral sobre la carta. El tinte del marco solo dice "elegida"; el papel —quién
@@ -301,8 +381,12 @@ func _mark(cv: CardView, role: String) -> void:
 	cv.add_child(badge)
 
 
-# --- El tenedor ---------------------------------------------------------------
+# --- Amalgamar ----------------------------------------------------------------
 
+## UNA SOLA SALIDA. Antes esto abría un tenedor de tres brazos donde dos eran
+## castigos —una carta peor y una carta maldita—; ahora A+B da C y se funde de
+## una. Lo que había que decidir ya está decidido arriba: qué dos cartas, y en
+## qué orden.
 func _on_amalgamate() -> void:
 	if _busy or _principal == null or _secundaria == null:
 		return
@@ -312,33 +396,11 @@ func _on_amalgamate() -> void:
 		return
 	var a: CardInstance = _principal.card
 	var b: CardInstance = _secundaria.card
-	var modes: Array = (chk["preview"] as Dictionary)["modes"]
 	var known := _run.grimoire_count(a.template_id, b.template_id)
-	var paths: Array = []
-	var offered: Array = []
-	for mode in modes:
-		var born := Amalgam.make(a, b, _db, 0, mode)
-		if born == null:
-			continue
-		var p := mode_path(_db, String(mode), born)
-		# Lo ya forjado se avisa ANTES de gastar el plasma.
-		if known > 0:
-			p["warn"] = ("YA FORJADO ×%d  ·  " % known) + String(p.get("warn", ""))
-		paths.append(p)
-		offered.append(mode)
 	if known > 0 and _grimoire != null:
 		_grimoire.warn_known(known)
-	if offered.is_empty():
-		_status.text = REASON_TEXT["modo_no_ofrecido"]
-		return
 	_busy = true
-	_fork = ForkPanel.new().setup(_db, "AMALGAMA",
-		"%s manda · %s se disuelve dentro. Cuesta 1 de plasma." % [
-			a.display_name(_db), b.display_name(_db)],
-		paths, "NO TOCAR NADA")
-	_fork.chosen.connect(_on_mode_chosen.bind(offered, a.uid, b.uid))
-	_fork.cancelled.connect(_on_fork_cancelled)
-	add_child(_fork)
+	_fundir(a.uid, b.uid)
 
 
 ## Cómo se cuenta un brazo del tenedor. Estático porque el harness de capturas
@@ -363,12 +425,11 @@ static func mode_path(db: Db, mode: String, born: CardInstance) -> Dictionary:
 	}
 
 
-func _on_mode_chosen(index: int, offered: Array, uid_a: int, uid_b: int) -> void:
-	_close_fork()
+func _fundir(uid_a: int, uid_b: int) -> void:
 	# Los templates de los padres se leen ANTES: `amalgamate` los saca del mazo.
 	var ta := _card_template(uid_a)
 	var tb := _card_template(uid_b)
-	var r := _run.amalgamate(uid_a, uid_b, String(offered[index]))
+	var r := _run.amalgamate(uid_a, uid_b, Amalgam.MODE_ASCENSO)
 	if not r["ok"]:
 		_status.text = REASON_TEXT.get(r["reason"], r["reason"])
 		_busy = false
@@ -390,9 +451,7 @@ func _card_template(uid: int) -> String:
 ## hito. Sin esto, amalgamar sería rellenar un formulario y ver otra rejilla.
 func _birth(born: CardInstance) -> void:
 	var center := get_viewport_rect().size / 2.0
-	Vfx.milestone(_fx, center, MODE_COLOR.get(
-		Amalgam.MODE_ABERRACION if not born.curses.is_empty() else Amalgam.MODE_ASCENSO,
-		SymTheme.ENERGY_YELLOW))
+	Vfx.milestone(_fx, center, SymTheme.ENERGY_YELLOW)
 	Sfx.play("milestone")
 	var cv := CardView.new().setup(_db, born)
 	cv.selectable = false

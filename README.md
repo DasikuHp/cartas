@@ -56,7 +56,10 @@ extracción del zip:
 - `docs/ART_DIRECTION.md` — paleta, outline, composición de la criatura por slots, tipografía.
 - `data/*.json` — TODO el contenido (cartas/partes/enemigos/encuentros) es data, sin código.
 - `src/core/` — lógica pura. Puntos de entrada: `RunState` (run) y `CombatEngine` (combate).
-- `tests/` — 66 tests / 263 asserts. `run_tests.gd` es el runner (sin dependencias).
+- `tests/` — 195 tests / 9786 asserts. `run_tests.gd` es el runner (sin dependencias).
+  Incluye `test_partida_entera.gd`: juega actos COMPLETOS de los tres personajes
+  con un mono determinista, para que un cuelgue del bucle largo salte aquí y no
+  jugando.
 - `assets/` — Kenney CC0 podado, iconos game-icons (CC BY 3.0), fuentes OFL, arte IA en
   `ai/`; atribuciones en `assets/CREDITS.md`, pendientes de Blender/Meshy en `assets/PENDING.md`.
 

@@ -1,279 +1,3079 @@
 {
-  "_doc": [
-    "LA ESCALERA. Cartas autoradas por PELDAÑO, con clave plana:",
-    "    <brazo>/<rango_principal>+<rango_secundaria>/<familia_del_principal>",
-    "",
-    "El PELDAÑO manda: decide qué carta sale. La familia solo elige CUÁL de las de",
-    "ese peldaño, o sea el sabor. Por eso son ~4 cartas por peldaño y no 16 pares de",
-    "familias: es lo único que escala cuando entren más mazos.",
-    "",
-    "LA DIRECCIÓN CAMBIA LA CARTA, y no por un multiplicador. 2+1 es el veterano",
-    "comiéndose al novato: sale limpio, barato y enfocado. 1+2 es el novato",
-    "tragándose algo que le viene grande: sale caro y deforme, con más efecto del que",
-    "le corresponde. Misma altura de peldaño, dos cartas que se juegan distinto.",
-    "",
-    "LA ESCALERA DE LA CARNE, que es el tema de este mazo y se lee sola:",
-    "    PUDREDUMBRE  la carne se pudre     te muerde cada turno, y va a menos",
-    "    GANGRENA     la carne muerta no vuelve   la Pudredumbre deja de menguar",
-    "    LEPRA        la lepra contagia     la Pudredumbre CRECE y salta a los demás",
-    "",
-    "Subir de peldaño NUNCA es el mismo efecto con más número: es el efecto de abajo",
-    "más una regla nueva que lo cambia. Ver src/core/rung.gd y src/core/powers.gd."
-  ],
-
-  "ascenso/1+1/fauces": {
-    "name": "Boca Podrida",
-    "type": "attack",
-    "cost": 1,
-    "text": "Inflige 9 de daño y aplica 3 de Pudredumbre.",
-    "effects": [
-      { "op": "damage", "amount": 9, "target": "enemy" },
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 3, "target": "enemy" }
-    ]
-  },
-  "ascenso/1+1/caparazon": {
-    "name": "Costra Viva",
-    "type": "skill",
-    "cost": 1,
-    "text": "Gana 9 de bloqueo y 2 de Espinas.",
-    "effects": [
-      { "op": "block", "amount": 9, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 2, "target": "self" }
-    ]
-  },
-  "ascenso/1+1/glandulas": {
-    "name": "Absceso",
-    "type": "skill",
-    "cost": 1,
-    "text": "Aplica 7 de Pudredumbre.",
-    "effects": [
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 7, "target": "enemy" }
-    ]
-  },
-  "ascenso/1+1/membranas": {
-    "name": "Doble Sudario",
-    "type": "skill",
-    "cost": 1,
-    "text": "Roba 2 cartas y gana 5 de bloqueo.",
-    "effects": [
-      { "op": "draw", "amount": 2 },
-      { "op": "block", "amount": 5, "target": "self" }
-    ]
-  },
-
-  "ascenso/2+1/fauces": {
-    "name": "Mandíbula Séptica",
-    "type": "attack",
-    "cost": 1,
-    "text": "Inflige 12 de daño y aplica 4 de Pudredumbre.",
-    "effects": [
-      { "op": "damage", "amount": 12, "target": "enemy" },
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 4, "target": "enemy" }
-    ]
-  },
-  "ascenso/2+1/caparazon": {
-    "name": "Placa Endurecida",
-    "type": "skill",
-    "cost": 1,
-    "text": "Gana 13 de bloqueo y 3 de Espinas.",
-    "effects": [
-      { "op": "block", "amount": 13, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 3, "target": "self" }
-    ]
-  },
-  "ascenso/2+1/glandulas": {
-    "name": "Fístula",
-    "type": "skill",
-    "cost": 1,
-    "text": "Aplica 5 de Pudredumbre y 1 de Gangrena: la Pudredumbre deja de menguar.",
-    "effects": [
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 5, "target": "enemy" },
-      { "op": "apply_power", "power": "gangrena", "stacks": 1, "target": "enemy" }
-    ]
-  },
-  "ascenso/2+1/membranas": {
-    "name": "Fiebre Doble",
-    "type": "skill",
-    "cost": 1,
-    "text": "Roba 3 cartas y gana 1 de energía.",
-    "effects": [
-      { "op": "draw", "amount": 3 },
-      { "op": "energy", "amount": 1 }
-    ]
-  },
-
-  "ascenso/1+2/fauces": {
-    "name": "Bocado Que No Cabe",
-    "type": "attack",
-    "cost": 2,
-    "text": "Inflige 8 de daño dos veces y aplica 5 de Pudredumbre.",
-    "effects": [
-      { "op": "damage", "amount": 8, "target": "enemy" },
-      { "op": "damage", "amount": 8, "target": "enemy" },
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 5, "target": "enemy" }
-    ]
-  },
-  "ascenso/1+2/caparazon": {
-    "name": "Coraza Mal Puesta",
-    "type": "skill",
-    "cost": 2,
-    "text": "Gana 18 de bloqueo y 4 de Espinas.",
-    "effects": [
-      { "op": "block", "amount": 18, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 4, "target": "self" }
-    ]
-  },
-  "ascenso/1+2/glandulas": {
-    "name": "Glándula Reventada",
-    "type": "skill",
-    "cost": 2,
-    "text": "Aplica 6 de Pudredumbre a TODOS los enemigos y 1 de Gangrena.",
-    "effects": [
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 6, "target": "all_enemies" },
-      { "op": "apply_power", "power": "gangrena", "stacks": 1, "target": "enemy" }
-    ]
-  },
-  "ascenso/1+2/membranas": {
-    "name": "Ahogo",
-    "type": "skill",
-    "cost": 2,
-    "text": "Roba 4 cartas y gana 8 de bloqueo.",
-    "effects": [
-      { "op": "draw", "amount": 4 },
-      { "op": "block", "amount": 8, "target": "self" }
-    ]
-  },
-
-  "ascenso/2+2/fauces": {
-    "name": "El Hambre",
-    "type": "attack",
-    "cost": 2,
-    "text": "Inflige 11 de daño dos veces, aplica 4 de Pudredumbre y 1 de Gangrena.",
-    "effects": [
-      { "op": "damage", "amount": 11, "target": "enemy" },
-      { "op": "damage", "amount": 11, "target": "enemy" },
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 4, "target": "enemy" },
-      { "op": "apply_power", "power": "gangrena", "stacks": 1, "target": "enemy" }
-    ]
-  },
-  "ascenso/2+2/caparazon": {
-    "name": "Sepulcro",
-    "type": "skill",
-    "cost": 2,
-    "text": "Gana 22 de bloqueo y 6 de Espinas.",
-    "effects": [
-      { "op": "block", "amount": 22, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 6, "target": "self" }
-    ]
-  },
-  "ascenso/2+2/glandulas": {
-    "name": "LA LEPRA",
-    "type": "skill",
-    "cost": 2,
-    "text": "Aplica 5 de Pudredumbre a TODOS y 1 de Lepra: la Pudredumbre crece cada turno y salta a todo lo que siga vivo, tú incluido. Consumir.",
-    "effects": [
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 5, "target": "all_enemies" },
-      { "op": "apply_power", "power": "lepra", "stacks": 1, "target": "enemy" },
-      { "op": "exhaust_self" }
-    ]
-  },
-  "ascenso/2+2/membranas": {
-    "name": "Estertor",
-    "type": "skill",
-    "cost": 1,
-    "text": "Roba 4 cartas y gana 1 de energía.",
-    "effects": [
-      { "op": "draw", "amount": 4 },
-      { "op": "energy", "amount": 1 }
-    ]
-  },
-
-  "aberracion/1+1/fauces": {
-    "name": "Boca Sin Labios",
-    "type": "attack",
-    "cost": 1,
-    "text": "Inflige 15 de daño y aplica 5 de Pudredumbre.",
-    "effects": [
-      { "op": "damage", "amount": 15, "target": "enemy" },
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 5, "target": "enemy" }
-    ]
-  },
-  "aberracion/1+1/caparazon": {
-    "name": "Costra Que Muerde",
-    "type": "skill",
-    "cost": 1,
-    "text": "Gana 14 de bloqueo y 5 de Espinas.",
-    "effects": [
-      { "op": "block", "amount": 14, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 5, "target": "self" }
-    ]
-  },
-  "aberracion/1+1/glandulas": {
-    "name": "Supuración",
-    "type": "skill",
-    "cost": 1,
-    "text": "Aplica 8 de Pudredumbre y 1 de Gangrena: ya no menguará.",
-    "effects": [
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 8, "target": "enemy" },
-      { "op": "apply_power", "power": "gangrena", "stacks": 1, "target": "enemy" }
-    ]
-  },
-  "aberracion/1+1/membranas": {
-    "name": "Boqueada",
-    "type": "skill",
-    "cost": 0,
-    "text": "Roba 3 cartas y gana 1 de energía. Consumir.",
-    "effects": [
-      { "op": "draw", "amount": 3 },
-      { "op": "energy", "amount": 1 },
-      { "op": "exhaust_self" }
-    ]
-  },
-
-  "aberracion/2+2/fauces": {
-    "name": "Las Fauces Abiertas",
-    "type": "attack",
-    "cost": 2,
-    "text": "Inflige 13 de daño dos veces, aplica 6 de Pudredumbre y 1 de Lepra. Consumir.",
-    "effects": [
-      { "op": "damage", "amount": 13, "target": "enemy" },
-      { "op": "damage", "amount": 13, "target": "enemy" },
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 6, "target": "enemy" },
-      { "op": "apply_power", "power": "lepra", "stacks": 1, "target": "enemy" },
-      { "op": "exhaust_self" }
-    ]
-  },
-  "aberracion/2+2/caparazon": {
-    "name": "El Osario",
-    "type": "skill",
-    "cost": 2,
-    "text": "Gana 26 de bloqueo y 8 de Espinas. Consumir.",
-    "effects": [
-      { "op": "block", "amount": 26, "target": "self" },
-      { "op": "apply_power", "power": "thorns", "stacks": 8, "target": "self" },
-      { "op": "exhaust_self" }
-    ]
-  },
-  "aberracion/2+2/glandulas": {
-    "name": "EL LAZARETO",
-    "type": "skill",
-    "cost": 2,
-    "text": "Aplica 7 de Pudredumbre a TODOS y 1 de Lepra a TODOS. Nadie sale de aquí limpio. Consumir.",
-    "effects": [
-      { "op": "apply_power", "power": "pudredumbre", "stacks": 7, "target": "all_enemies" },
-      { "op": "apply_power", "power": "lepra", "stacks": 1, "target": "all_enemies" },
-      { "op": "exhaust_self" }
-    ]
-  },
-  "aberracion/2+2/membranas": {
-    "name": "El Último Aliento",
-    "type": "skill",
-    "cost": 1,
-    "text": "Roba 5 cartas y gana 2 de energía. Consumir.",
-    "effects": [
-      { "op": "draw", "amount": 5 },
-      { "op": "energy", "amount": 2 },
-      { "op": "exhaust_self" }
-    ]
-  }
+	"_doc": [
+		"LA ESCALERA. Cartas autoradas por PELDAÑO, con clave plana:",
+		"    <brazo>/<rango_principal>+<rango_secundaria>/<familia_del_principal>",
+		"",
+		"El PELDAÑO manda: decide qué carta sale. La familia solo elige CUÁL de las de",
+		"ese peldaño, o sea el sabor. Por eso son ~4 cartas por peldaño y no 16 pares de",
+		"familias: es lo único que escala cuando entren más mazos.",
+		"",
+		"LA DIRECCIÓN CAMBIA LA CARTA, y no por un multiplicador. 2+1 es el veterano",
+		"comiéndose al novato: sale limpio, barato y enfocado. 1+2 es el novato",
+		"tragándose algo que le viene grande: sale caro y deforme, con más efecto del que",
+		"le corresponde. Misma altura de peldaño, dos cartas que se juegan distinto.",
+		"",
+		"LA ESCALERA DE LA CARNE, que es el tema de este mazo y se lee sola:",
+		"    PUDREDUMBRE  la carne se pudre     te muerde cada turno, y va a menos",
+		"    GANGRENA     la carne muerta no vuelve   la Pudredumbre deja de menguar",
+		"    LEPRA        la lepra contagia     la Pudredumbre CRECE y salta a los demás",
+		"",
+		"Subir de peldaño NUNCA es el mismo efecto con más número: es el efecto de abajo",
+		"más una regla nueva que lo cambia. Ver src/core/rung.gd y src/core/powers.gd.",
+		"28 jul: entran los peldaños de EL MAGO (fuego/escarcha/hierba/arcano) y",
+		"EL BURGUÉS (contrato/patrimonio/interes/influencia). Antes solo estaba el",
+		"leproso, así que toda amalgama de los otros dos mazos caía a la suma",
+		"aritmética y salía con el nombre y la CARA de uno de sus padres."
+	],
+	"ascenso/1+1/fauces": {
+		"name": "Boca Podrida",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 9 de daño y aplica 3 de Pudredumbre.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 9,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 3,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_embestida",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_esporas"
+	},
+	"ascenso/1+1/caparazon": {
+		"name": "Costra Viva",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 9 de bloqueo y 2 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 9,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 2,
+				"target": "self"
+			}
+		],
+		"_art": "card_placas_reactivas",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/1+1/glandulas": {
+		"name": "Absceso",
+		"type": "skill",
+		"cost": 1,
+		"text": "Aplica 7 de Pudredumbre.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 7,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_carne_que_vuelve",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/1+1/membranas": {
+		"name": "Doble Sudario",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 2 cartas y gana 5 de bloqueo.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "block",
+				"amount": 5,
+				"target": "self"
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/2+1/fauces": {
+		"name": "Mandíbula Séptica",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 12 de daño y aplica 4 de Pudredumbre.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 12,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 4,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_frenesi_simbiotico",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_esporas"
+	},
+	"ascenso/2+1/caparazon": {
+		"name": "Placa Endurecida",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 13 de bloqueo y 3 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 13,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 3,
+				"target": "self"
+			}
+		],
+		"_art": "card_bastion_quitinoso",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/2+1/glandulas": {
+		"name": "Fístula",
+		"type": "skill",
+		"cost": 1,
+		"text": "Aplica 5 de Pudredumbre y 1 de Gangrena: la Pudredumbre deja de menguar.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 5,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "gangrena",
+				"stacks": 1,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_milagro_podrido",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/2+1/membranas": {
+		"name": "Fiebre Doble",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 3 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/1+2/fauces": {
+		"name": "Bocado Que No Cabe",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 8 de daño dos veces y aplica 5 de Pudredumbre.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 5,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_mordisco_doble",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_esporas"
+	},
+	"ascenso/1+2/caparazon": {
+		"name": "Coraza Mal Puesta",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 18 de bloqueo y 4 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 18,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 4,
+				"target": "self"
+			}
+		],
+		"_art": "card_vaina_espinosa",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/1+2/glandulas": {
+		"name": "Glándula Reventada",
+		"type": "skill",
+		"cost": 2,
+		"text": "Aplica 6 de Pudredumbre a TODOS los enemigos y 1 de Gangrena.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 6,
+				"target": "all_enemies"
+			},
+			{
+				"op": "apply_power",
+				"power": "gangrena",
+				"stacks": 1,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_celula_madre",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/1+2/membranas": {
+		"name": "Ahogo",
+		"type": "skill",
+		"cost": 2,
+		"text": "Roba 4 cartas y gana 8 de bloqueo.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 4
+			},
+			{
+				"op": "block",
+				"amount": 8,
+				"target": "self"
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/2+2/fauces": {
+		"name": "El Hambre",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 11 de daño dos veces, aplica 4 de Pudredumbre y 1 de Gangrena.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 11,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 11,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 4,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "gangrena",
+				"stacks": 1,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_santo_mutilado",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_esporas"
+	},
+	"ascenso/2+2/caparazon": {
+		"name": "Sepulcro",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 22 de bloqueo y 6 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 22,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 6,
+				"target": "self"
+			}
+		],
+		"_art": "card_mano_vendada",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/2+2/glandulas": {
+		"name": "LA LEPRA",
+		"type": "skill",
+		"cost": 2,
+		"text": "Aplica 5 de Pudredumbre a TODOS y 1 de Lepra. Contagia a todo lo vivo. Consumir.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 5,
+				"target": "all_enemies"
+			},
+			{
+				"op": "apply_power",
+				"power": "lepra",
+				"stacks": 1,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_procesion",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/2+2/membranas": {
+		"name": "Estertor",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 4 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 4
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"aberracion/1+1/fauces": {
+		"name": "Boca Sin Labios",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 15 de daño y aplica 5 de Pudredumbre.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 15,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 5,
+				"target": "enemy"
+			}
+		]
+	},
+	"aberracion/1+1/caparazon": {
+		"name": "Costra Que Muerde",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 14 de bloqueo y 5 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 14,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 5,
+				"target": "self"
+			}
+		]
+	},
+	"aberracion/1+1/glandulas": {
+		"name": "Supuración",
+		"type": "skill",
+		"cost": 1,
+		"text": "Aplica 8 de Pudredumbre y 1 de Gangrena: ya no menguará.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "gangrena",
+				"stacks": 1,
+				"target": "enemy"
+			}
+		]
+	},
+	"aberracion/1+1/membranas": {
+		"name": "Boqueada",
+		"type": "skill",
+		"cost": 0,
+		"text": "Roba 3 cartas y gana 1 de energía. Consumir.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/fauces": {
+		"name": "Las Fauces Abiertas",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 13 de daño dos veces, aplica 6 de Pudredumbre y 1 de Lepra. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 6,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "lepra",
+				"stacks": 1,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/caparazon": {
+		"name": "El Osario",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 26 de bloqueo y 8 de Espinas. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 26,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 8,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/glandulas": {
+		"name": "EL LAZARETO",
+		"type": "skill",
+		"cost": 2,
+		"text": "Aplica 7 de Pudredumbre a TODOS y 1 de Lepra a TODOS. Nadie sale de aquí limpio. Consumir.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 7,
+				"target": "all_enemies"
+			},
+			{
+				"op": "apply_power",
+				"power": "lepra",
+				"stacks": 1,
+				"target": "all_enemies"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/membranas": {
+		"name": "El Último Aliento",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 5 cartas y gana 2 de energía. Consumir.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 5
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"ascenso/1+1/fuego": {
+		"name": "Llamarada",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 10 de daño y aplica 3 de Quemadura.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 10,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 3,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_brasas",
+		"_art2": "card_chispa",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/1+1/escarcha": {
+		"name": "Costra de Hielo",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 10 de bloqueo y 2 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 10,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 2,
+				"target": "self"
+			}
+		],
+		"_art": "card_escudo_hielo",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/1+1/hierba": {
+		"name": "Zarzal",
+		"type": "skill",
+		"cost": 1,
+		"text": "Aplica 5 de Enredo y gana 3 de Regeneración.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 5,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "regen",
+				"stacks": 3,
+				"target": "self"
+			}
+		],
+		"_art": "card_polen",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/1+1/arcano": {
+		"name": "Circuito",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 2 cartas y gana 6 de bloqueo.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "block",
+				"amount": 6,
+				"target": "self"
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/2+1/fuego": {
+		"name": "Vapor",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 13 de daño y gana 6 de bloqueo.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "enemy"
+			},
+			{
+				"op": "block",
+				"amount": 6,
+				"target": "self"
+			}
+		],
+		"_art": "card_pira",
+		"_art2": "card_chispa",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/2+1/escarcha": {
+		"name": "Hielo Negro",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 8 de bloqueo y aplica 5 de Enredo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 8,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 5,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_niebla",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/2+1/hierba": {
+		"name": "Ceniza Fértil",
+		"type": "skill",
+		"cost": 1,
+		"text": "Aplica 4 de Enredo a TODOS los enemigos.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 4,
+				"target": "all_enemies"
+			}
+		],
+		"_art": "card_zarza",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/2+1/arcano": {
+		"name": "Vena de Maná",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 3 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/1+2/fuego": {
+		"name": "Incendio Descontrolado",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 9 de daño a TODOS. Ganas 4 de Quemadura.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 9,
+				"target": "all_enemies"
+			},
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 4,
+				"target": "self"
+			}
+		],
+		"_art": "card_doble_llama",
+		"_art2": "card_chispa",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/1+2/escarcha": {
+		"name": "Congelación",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 20 de bloqueo y 7 de Espinas. Ganas 2 de Enredo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 20,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 7,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 2,
+				"target": "self"
+			}
+		],
+		"_art": "card_glaciar",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/1+2/hierba": {
+		"name": "Vástago Voraz",
+		"type": "skill",
+		"cost": 2,
+		"text": "Aplica 9 de Enredo, cura 6 y gana 4 de Regeneración. Consumir.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 9,
+				"target": "enemy"
+			},
+			{
+				"op": "heal",
+				"amount": 6
+			},
+			{
+				"op": "apply_power",
+				"power": "regen",
+				"stacks": 4,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_savia_negra",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/1+2/arcano": {
+		"name": "Sobrecarga",
+		"type": "skill",
+		"cost": 2,
+		"text": "Roba 5 cartas y gana 2 de energía. Consumir.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 5
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/2+2/fuego": {
+		"name": "LA COMBUSTIÓN",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 12 de daño dos veces y aplica 5 de Enredo. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 12,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 12,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 5,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_rescoldo",
+		"_art2": "card_chispa",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/2+2/escarcha": {
+		"name": "EL SILENCIO BLANCO",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 16 de bloqueo y 10 de Espinas. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 16,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 10,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_fortaleza",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/2+2/hierba": {
+		"name": "LA MALEZA",
+		"type": "skill",
+		"cost": 2,
+		"text": "Aplica 6 de Enredo a TODOS y gana 6 de Espinas. Consumir.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 6,
+				"target": "all_enemies"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 6,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_avatar",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/2+2/arcano": {
+		"name": "LA SINGULARIDAD",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 3 de energía y roba 2 cartas. Consumir.",
+		"effects": [
+			{
+				"op": "energy",
+				"amount": 3
+			},
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	},
+	"aberracion/1+1/fuego": {
+		"name": "Llama Sin Dueño",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 13 de daño y aplica 5 de Quemadura a TODOS.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 5,
+				"target": "all_enemies"
+			}
+		]
+	},
+	"aberracion/1+1/escarcha": {
+		"name": "Escarcha Voraz",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 13 de bloqueo, 4 de Espinas y aplica 2 de Enredo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 13,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 4,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 2,
+				"target": "enemy"
+			}
+		]
+	},
+	"aberracion/1+1/hierba": {
+		"name": "Muérdago",
+		"type": "skill",
+		"cost": 1,
+		"text": "Aplica 7 de Enredo y cura 5.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 7,
+				"target": "enemy"
+			},
+			{
+				"op": "heal",
+				"amount": 5
+			}
+		]
+	},
+	"aberracion/1+1/arcano": {
+		"name": "Espejo Roto",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 4 cartas y gana 2 de Fuerza.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 4
+			},
+			{
+				"op": "apply_power",
+				"power": "strength",
+				"stacks": 2,
+				"target": "self"
+			}
+		]
+	},
+	"aberracion/2+2/fuego": {
+		"name": "EL SOL PARTIDO",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 13 de daño a TODOS y aplica 7 de Enredo. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "all_enemies"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 7,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/escarcha": {
+		"name": "LA GLACIACIÓN",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 22 de bloqueo, 12 de Espinas y 2 de Fuerza. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 22,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 12,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "strength",
+				"stacks": 2,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/hierba": {
+		"name": "LA RAÍZ MADRE",
+		"type": "skill",
+		"cost": 2,
+		"text": "Aplica 7 de Enredo a TODOS, gana 8 de Regeneración y 5 de Fuerza. Consumir.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 7,
+				"target": "all_enemies"
+			},
+			{
+				"op": "apply_power",
+				"power": "regen",
+				"stacks": 8,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "strength",
+				"stacks": 5,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/arcano": {
+		"name": "EL VACÍO",
+		"type": "skill",
+		"cost": 2,
+		"text": "Roba 4 cartas, gana 3 de energía y 3 de Fuerza. Consumir.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 4
+			},
+			{
+				"op": "energy",
+				"amount": 3
+			},
+			{
+				"op": "apply_power",
+				"power": "strength",
+				"stacks": 3,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"ascenso/1+1/contrato": {
+		"name": "Pagaré",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 11 de daño. Ganas 1 de DEUDA.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 11,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "deuda",
+				"stacks": 1,
+				"target": "self"
+			}
+		],
+		"_art": "card_clausula_abusiva",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/1+1/patrimonio": {
+		"name": "Fianza",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 10 de bloqueo y paga 1 de DEUDA.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 10,
+				"target": "self"
+			},
+			{
+				"op": "pay_debt",
+				"amount": 1
+			}
+		],
+		"_art": "card_caja_fuerte",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/1+1/interes": {
+		"name": "Letra Aceptada",
+		"type": "attack",
+		"cost": 1,
+		"text": "TIRADA — cara: 12 de daño. Cruz: 2 de DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 12,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 2,
+						"target": "self"
+					}
+				]
+			}
+		],
+		"_art": "card_a_doble_o_nada",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/1+1/influencia": {
+		"name": "Mordida",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 2 cartas y gana 6 de bloqueo.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "block",
+				"amount": 6,
+				"target": "self"
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/2+1/contrato": {
+		"name": "Cobro en Firme",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 13 de daño y paga 1 de DEUDA.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "enemy"
+			},
+			{
+				"op": "pay_debt",
+				"amount": 1
+			}
+		],
+		"_art": "card_comision",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/2+1/patrimonio": {
+		"name": "Capital Fijo",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 9 de bloqueo y 2 de Fuerza.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 9,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "strength",
+				"stacks": 2,
+				"target": "self"
+			}
+		],
+		"_art": "card_fondo_blindado",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/2+1/interes": {
+		"name": "Quita",
+		"type": "skill",
+		"cost": 1,
+		"text": "Paga 4 de DEUDA y gana 6 de bloqueo.",
+		"effects": [
+			{
+				"op": "pay_debt",
+				"amount": 4
+			},
+			{
+				"op": "block",
+				"amount": 6,
+				"target": "self"
+			}
+		],
+		"_art": "card_subasta",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/2+1/influencia": {
+		"name": "Puertas Giratorias",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 3 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/1+2/contrato": {
+		"name": "Cláusula Leonina",
+		"type": "attack",
+		"cost": 2,
+		"text": "TIRADA — cara: 22 de daño. Cruz: 9 de daño y 3 de DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 22,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "damage",
+						"amount": 9,
+						"target": "enemy"
+					},
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 3,
+						"target": "self"
+					}
+				]
+			}
+		],
+		"_art": "card_cobro_ejecutivo",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/1+2/patrimonio": {
+		"name": "Hipoteca",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 22 de bloqueo. Ganas 3 de DEUDA.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 22,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "deuda",
+				"stacks": 3,
+				"target": "self"
+			}
+		],
+		"_art": "card_poliza",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/1+2/interes": {
+		"name": "Rédito Compuesto",
+		"type": "attack",
+		"cost": 2,
+		"text": "TIRADA — cara: 20 de daño y paga 2 DEUDA. Cruz: 4 DEUDA y 1 MORA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 20,
+						"target": "enemy"
+					},
+					{
+						"op": "pay_debt",
+						"amount": 2
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 4,
+						"target": "self"
+					},
+					{
+						"op": "apply_power",
+						"power": "mora",
+						"stacks": 1,
+						"target": "self"
+					}
+				]
+			}
+		],
+		"_art": "card_dividendo",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/1+2/influencia": {
+		"name": "Tráfico de Influencias",
+		"type": "skill",
+		"cost": 2,
+		"text": "TIRADA — cara: roba 4 y 2 de energía. Cruz: roba 2 y 3 de DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "draw",
+						"amount": 4
+					},
+					{
+						"op": "energy",
+						"amount": 2
+					}
+				],
+				"lose": [
+					{
+						"op": "draw",
+						"amount": 2
+					},
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 3,
+						"target": "self"
+					}
+				]
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/2+2/contrato": {
+		"name": "LA EJECUCIÓN",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 20 de daño y paga 3 de DEUDA. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 20,
+				"target": "enemy"
+			},
+			{
+				"op": "pay_debt",
+				"amount": 3
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_doble_cobro",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/2+2/patrimonio": {
+		"name": "EL FIDEICOMISO",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 20 de bloqueo y 6 de Espinas. Paga 3 de DEUDA. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 20,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 6,
+				"target": "self"
+			},
+			{
+				"op": "pay_debt",
+				"amount": 3
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_patron_oro",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/2+2/interes": {
+		"name": "EL APALANCAMIENTO",
+		"type": "attack",
+		"cost": 2,
+		"text": "TIRADA — cara: 24 de daño. Cruz: 5 de DEUDA y 1 MORA. Consumir.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 24,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 5,
+						"target": "self"
+					},
+					{
+						"op": "apply_power",
+						"power": "mora",
+						"stacks": 1,
+						"target": "self"
+					}
+				]
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_usura",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/2+2/influencia": {
+		"name": "EL CONSEJO",
+		"type": "skill",
+		"cost": 2,
+		"text": "Roba 4 cartas, gana 2 de energía y 3 de Fuerza. Consumir.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 4
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			},
+			{
+				"op": "apply_power",
+				"power": "strength",
+				"stacks": 3,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"aberracion/1+1/contrato": {
+		"name": "Apremio",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 8 de daño dos veces. Ganas 2 de DEUDA.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "deuda",
+				"stacks": 2,
+				"target": "self"
+			}
+		]
+	},
+	"aberracion/1+1/patrimonio": {
+		"name": "Aval Cruzado",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 14 de bloqueo, 3 de Espinas y paga 2 de DEUDA.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 14,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 3,
+				"target": "self"
+			},
+			{
+				"op": "pay_debt",
+				"amount": 2
+			}
+		]
+	},
+	"aberracion/1+1/interes": {
+		"name": "Interés de Demora",
+		"type": "attack",
+		"cost": 1,
+		"text": "TIRADA — cara: 17 de daño y 2 de Fuerza. Cruz: 3 de DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 17,
+						"target": "enemy"
+					},
+					{
+						"op": "apply_power",
+						"power": "strength",
+						"stacks": 2,
+						"target": "self"
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 3,
+						"target": "self"
+					}
+				]
+			}
+		]
+	},
+	"aberracion/1+1/influencia": {
+		"name": "Sobre en Mano",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 4 cartas y gana 1 de energía. Ganas 1 de DEUDA.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 4
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			},
+			{
+				"op": "apply_power",
+				"power": "deuda",
+				"stacks": 1,
+				"target": "self"
+			}
+		]
+	},
+	"aberracion/2+2/contrato": {
+		"name": "EL DESAHUCIO",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 15 de daño a TODOS. Ganas 1 EMBARGO. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 15,
+				"target": "all_enemies"
+			},
+			{
+				"op": "apply_power",
+				"power": "embargo",
+				"stacks": 1,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/patrimonio": {
+		"name": "EL PARAÍSO FISCAL",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 24 de bloqueo. Paga TODA la DEUDA, aun con MORA. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 24,
+				"target": "self"
+			},
+			{
+				"op": "pay_debt",
+				"amount": 999,
+				"force": true
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/interes": {
+		"name": "LA DEUDA PERPETUA",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 24 de daño. Ganas 4 de DEUDA y 1 MORA. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 24,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "deuda",
+				"stacks": 4,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "mora",
+				"stacks": 1,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"aberracion/2+2/influencia": {
+		"name": "EL LOBBY",
+		"type": "skill",
+		"cost": 2,
+		"text": "Roba 5 cartas y gana 3 de energía. Ganas 1 EMBARGO. Consumir.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 5
+			},
+			{
+				"op": "energy",
+				"amount": 3
+			},
+			{
+				"op": "apply_power",
+				"power": "embargo",
+				"stacks": 1,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		]
+	},
+	"ascenso/1+3/fauces": {
+		"name": "Fauces Múltiples",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 8 de daño dos veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 8,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/3+1/fauces": {
+		"name": "Mandíbula Rota",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 14 de daño y aplica 2 de Gangrena.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 14,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "gangrena",
+				"stacks": 2,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_aleteo",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/2+3/fauces": {
+		"name": "El Bocado",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 10 de daño tres veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 10,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 10,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 10,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_bolsa_aerea",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/3+2/fauces": {
+		"name": "Dentadura Santa",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 16 de daño y aplica 3 de Pudredumbre.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 16,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 3,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_esporas",
+		"_art2": "card_embestida",
+		"_art3": "card_ala_portadora"
+	},
+	"ascenso/3+3/fauces": {
+		"name": "LA BOCA DEL MUNDO",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 12 de daño tres veces y 2 de Gangrena. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 12,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 12,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 12,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "gangrena",
+				"stacks": 2,
+				"target": "enemy"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_muda",
+		"_art2": "card_embestida",
+		"_art3": "card_ala_portadora"
+	},
+	"ascenso/1+3/caparazon": {
+		"name": "Costillar",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 16 de bloqueo y 3 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 16
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 3,
+				"target": "self"
+			}
+		],
+		"_art": "card_relicario",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/3+1/caparazon": {
+		"name": "Osario",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 14 de bloqueo y 5 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 14
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 5,
+				"target": "self"
+			}
+		],
+		"_art": "card_sudario_espinas",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/2+3/caparazon": {
+		"name": "Muralla de Carne",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 22 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 22
+			}
+		],
+		"_art": "card_nectar_simbiotico",
+		"_art2": "card_muda",
+		"_art3": "card_ala_portadora"
+	},
+	"ascenso/3+2/caparazon": {
+		"name": "Sarcófago",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 18 de bloqueo y 6 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 18
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 6,
+				"target": "self"
+			}
+		],
+		"_art": "card_nube_acida",
+		"_art2": "card_muda",
+		"_art3": "card_ala_portadora"
+	},
+	"ascenso/3+3/caparazon": {
+		"name": "EL RELICARIO MAYOR",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 26 de bloqueo y 8 de Espinas. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 26
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 8,
+				"target": "self"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_regeneracion",
+		"_art2": "card_muda",
+		"_art3": "card_ala_portadora"
+	},
+	"ascenso/1+3/glandulas": {
+		"name": "Supuración",
+		"type": "skill",
+		"cost": 1,
+		"text": "Aplica 8 de Pudredumbre y 1 de Gangrena.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "gangrena",
+				"stacks": 1,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_vaho",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/3+1/glandulas": {
+		"name": "Bilis",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 6 de daño y aplica 6 de Pudredumbre.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 6,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 6,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_metabolismo",
+		"_art2": "card_esporas",
+		"_art3": "card_embestida"
+	},
+	"ascenso/2+3/glandulas": {
+		"name": "La Peste",
+		"type": "skill",
+		"cost": 2,
+		"text": "Aplica 6 de Pudredumbre a TODOS los enemigos.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 6,
+				"target": "all_enemies"
+			}
+		],
+		"_art": "card_esporas",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/3+2/glandulas": {
+		"name": "Gangrena Viva",
+		"type": "skill",
+		"cost": 2,
+		"text": "Aplica 6 de Pudredumbre y 2 de Gangrena.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 6,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "gangrena",
+				"stacks": 2,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_esporas",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/3+3/glandulas": {
+		"name": "LA LEPRA",
+		"type": "skill",
+		"cost": 1,
+		"text": "Aplica 8 de Pudredumbre y 1 de Lepra. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "pudredumbre",
+				"stacks": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "lepra",
+				"stacks": 1,
+				"target": "enemy"
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_esporas",
+		"_art2": "card_ala_portadora",
+		"_art3": "card_embestida"
+	},
+	"ascenso/1+3/membranas": {
+		"name": "Sudario Doble",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 3 cartas.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/3+1/membranas": {
+		"name": "Ofertorio",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 2 cartas y gana 2 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/2+3/membranas": {
+		"name": "Novenario",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 3 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/3+2/membranas": {
+		"name": "Éxtasis",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 6 de bloqueo, roba 2 cartas y gana 2 de energía.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 6
+			},
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/3+3/membranas": {
+		"name": "EL MILAGRO",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 4 cartas y gana 2 de energía. Consumir. −3 de vida MÁX.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 4
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			},
+			{
+				"op": "pagar_vida_max",
+				"amount": 3
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_ala_portadora",
+		"_art2": "card_embestida",
+		"_art3": "card_esporas"
+	},
+	"ascenso/1+3/contrato": {
+		"name": "Pagaré Mayor",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 9 de daño dos veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 9,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 9,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_triple_cobro",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/3+1/contrato": {
+		"name": "Requerimiento",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 16 de daño.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 16,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_embargo",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/2+3/contrato": {
+		"name": "Ejecución",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 11 de daño dos veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 11,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 11,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_monopolio",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/3+2/contrato": {
+		"name": "Protesto",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 20 de daño y ganas 1 de DEUDA.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 20,
+				"target": "enemy"
+			},
+			{
+				"op": "apply_power",
+				"power": "deuda",
+				"stacks": 1,
+				"target": "self"
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_clausula_abusiva",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/3+3/contrato": {
+		"name": "EL CONTRATO LEONINO",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 13 de daño dos veces y le traspasa tu Deuda. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "enemy"
+			},
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "enemy"
+			},
+			{
+				"op": "traspasar_deuda",
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_aval_solidario",
+		"_art2": "card_clausula_abusiva",
+		"_art3": "card_a_sueldo"
+	},
+	"ascenso/1+3/patrimonio": {
+		"name": "Blindaje",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 16 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 16
+			}
+		],
+		"_art": "card_rescate",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/3+1/patrimonio": {
+		"name": "Fideicomiso",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 14 de bloqueo y paga 2 DEUDA.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 14
+			},
+			{
+				"op": "pay_debt",
+				"amount": 2
+			}
+		],
+		"_art": "card_cara_o_cruz",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_a_sueldo"
+	},
+	"ascenso/2+3/patrimonio": {
+		"name": "Sociedad Opaca",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 20 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 20
+			}
+		],
+		"_art": "card_interes_compuesto",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_a_sueldo"
+	},
+	"ascenso/3+2/patrimonio": {
+		"name": "Cuenta Opaca",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 18 de bloqueo y paga 3 DEUDA.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 18
+			},
+			{
+				"op": "pay_debt",
+				"amount": 3
+			}
+		],
+		"_art": "card_propina",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/3+3/patrimonio": {
+		"name": "EL PATRIMONIO",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 24 de bloqueo y le traspasa tu Deuda. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 24
+			},
+			{
+				"op": "traspasar_deuda",
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_refinanciacion",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_a_sueldo"
+	},
+	"ascenso/1+3/interes": {
+		"name": "Recargo",
+		"type": "attack",
+		"cost": 1,
+		"text": "TIRADA — cara: 12 de daño. Cruz: 4 de daño y 1 DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 12,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "damage",
+						"amount": 4,
+						"target": "enemy"
+					},
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 1,
+						"target": "self"
+					}
+				]
+			}
+		],
+		"_art": "card_testaferro",
+		"_art2": "card_cara_o_cruz",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/3+1/interes": {
+		"name": "Prórroga",
+		"type": "skill",
+		"cost": 1,
+		"text": "TIRADA — cara: paga 3 DEUDA. Cruz: 1 DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "pay_debt",
+						"amount": 3
+					}
+				],
+				"lose": [
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 1,
+						"target": "self"
+					}
+				]
+			}
+		],
+		"_art": "card_untar_la_mano",
+		"_art2": "card_cara_o_cruz",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/2+3/interes": {
+		"name": "Capitalización",
+		"type": "attack",
+		"cost": 2,
+		"text": "TIRADA — cara: 18 de daño. Cruz: 6 de daño y 2 DEUDA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 18,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "damage",
+						"amount": 6,
+						"target": "enemy"
+					},
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 2,
+						"target": "self"
+					}
+				]
+			}
+		],
+		"_art": "card_nomina",
+		"_art2": "card_cara_o_cruz",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/3+2/interes": {
+		"name": "Mora Compuesta",
+		"type": "attack",
+		"cost": 2,
+		"text": "TIRADA — cara: 20 de daño. Cruz: 8 de daño y 1 MORA.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 20,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "damage",
+						"amount": 8,
+						"target": "enemy"
+					},
+					{
+						"op": "apply_power",
+						"power": "mora",
+						"stacks": 1,
+						"target": "self"
+					}
+				]
+			}
+		],
+		"_art": "card_mano_que_mece",
+		"_art2": "card_cara_o_cruz",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/3+3/interes": {
+		"name": "EL INTERÉS",
+		"type": "attack",
+		"cost": 2,
+		"text": "TIRADA — cara: 24 de daño. Cruz: 10 y 2 DEUDA. Consumir.",
+		"effects": [
+			{
+				"op": "flip",
+				"win": [
+					{
+						"op": "damage",
+						"amount": 24,
+						"target": "enemy"
+					}
+				],
+				"lose": [
+					{
+						"op": "damage",
+						"amount": 10,
+						"target": "enemy"
+					},
+					{
+						"op": "apply_power",
+						"power": "deuda",
+						"stacks": 2,
+						"target": "self"
+					}
+				]
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_cara_o_cruz",
+		"_art2": "card_a_sueldo",
+		"_art3": "card_aval_solidario"
+	},
+	"ascenso/1+3/influencia": {
+		"name": "Enchufe",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 3 cartas.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/3+1/influencia": {
+		"name": "Padrino",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 2 cartas y gana 2 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/2+3/influencia": {
+		"name": "Camarilla",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 3 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/3+2/influencia": {
+		"name": "El Consejo",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 6 de bloqueo, roba 2 cartas y gana 2 de energía.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 6
+			},
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/3+3/influencia": {
+		"name": "LA MANO INVISIBLE",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 4 cartas y gana 2 de energía. Consumir.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 4
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_a_sueldo",
+		"_art2": "card_aval_solidario",
+		"_art3": "card_cara_o_cruz"
+	},
+	"ascenso/1+3/fuego": {
+		"name": "Llamarada",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 9 de daño y aplica 4 de Quemadura.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 9,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 4,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_tridente_igneo",
+		"_art2": "card_chispa",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/3+1/fuego": {
+		"name": "Hoguera",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 16 de daño.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 16,
+				"target": "enemy",
+				"element": "fuego"
+			}
+		],
+		"_art": "card_erupcion",
+		"_art2": "card_chispa",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/2+3/fuego": {
+		"name": "Columna de Fuego",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 11 de daño dos veces.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 11,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "damage",
+				"amount": 11,
+				"target": "enemy",
+				"element": "fuego"
+			}
+		],
+		"_art": "card_piromancia",
+		"_art2": "card_chispa",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/3+2/fuego": {
+		"name": "Incendio",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 18 de daño y aplica 4 de Quemadura.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 18,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 4,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_supernova",
+		"_art2": "card_chispa",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/3+3/fuego": {
+		"name": "EL SOL NEGRO",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 13 de daño dos veces y aplica 6 de Quemadura. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "damage",
+				"amount": 13,
+				"target": "enemy",
+				"element": "fuego"
+			},
+			{
+				"op": "apply_power",
+				"power": "quemadura",
+				"stacks": 6,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/1+3/escarcha": {
+		"name": "Carámbano",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 16 de bloqueo y 2 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 16
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 2,
+				"target": "self"
+			}
+		],
+		"_art": "card_cero_absoluto",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/3+1/escarcha": {
+		"name": "Ventisca",
+		"type": "skill",
+		"cost": 1,
+		"text": "Gana 14 de bloqueo y 4 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 14
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 4,
+				"target": "self"
+			}
+		],
+		"_art": "card_invierno",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/2+3/escarcha": {
+		"name": "Iceberg",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 22 de bloqueo.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 22
+			}
+		],
+		"_art": "card_conducto",
+		"_art2": "card_escudo_hielo",
+		"_art3": "card_brasas"
+	},
+	"ascenso/3+2/escarcha": {
+		"name": "Permafrost",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 18 de bloqueo y 5 de Espinas.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 18
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 5,
+				"target": "self"
+			}
+		],
+		"_art": "card_espejismo",
+		"_art2": "card_escudo_hielo",
+		"_art3": "card_brasas"
+	},
+	"ascenso/3+3/escarcha": {
+		"name": "EL INVIERNO ETERNO",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 26 de bloqueo y 7 de Espinas. Consumir.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 26
+			},
+			{
+				"op": "apply_power",
+				"power": "thorns",
+				"stacks": 7,
+				"target": "self"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_fotosintesis",
+		"_art2": "card_escudo_hielo",
+		"_art3": "card_brasas"
+	},
+	"ascenso/1+3/hierba": {
+		"name": "Espinar",
+		"type": "attack",
+		"cost": 1,
+		"text": "Inflige 6 de daño y aplica 5 de Enredo.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 6,
+				"target": "enemy",
+				"element": "hierba"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 5,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_bosque",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/3+1/hierba": {
+		"name": "Maleza",
+		"type": "skill",
+		"cost": 1,
+		"text": "Aplica 6 de Enredo a TODOS los enemigos.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 6,
+				"target": "all_enemies"
+			}
+		],
+		"_art": "card_selva",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/2+3/hierba": {
+		"name": "Manglar",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 8 de daño y aplica 6 de Enredo.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 8,
+				"target": "enemy",
+				"element": "hierba"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 6,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_clorofila",
+		"_art2": "card_fotosintesis",
+		"_art3": "card_brasas"
+	},
+	"ascenso/3+2/hierba": {
+		"name": "Raíz Madre",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 5 de Regeneración y aplica 5 de Enredo.",
+		"effects": [
+			{
+				"op": "apply_power",
+				"power": "regen",
+				"stacks": 5,
+				"target": "self"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 5,
+				"target": "enemy"
+			}
+		],
+		"_art": "card_tormenta",
+		"_art2": "card_fotosintesis",
+		"_art3": "card_brasas"
+	},
+	"ascenso/3+3/hierba": {
+		"name": "EL BOSQUE MAYOR",
+		"type": "attack",
+		"cost": 2,
+		"text": "Inflige 9 de daño y aplica 8 de Enredo. Consumir.",
+		"effects": [
+			{
+				"op": "damage",
+				"amount": 9,
+				"target": "enemy",
+				"element": "hierba"
+			},
+			{
+				"op": "apply_power",
+				"power": "enredo",
+				"stacks": 8,
+				"target": "enemy"
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_fotosintesis",
+		"_art2": "card_brasas",
+		"_art3": "card_chispa"
+	},
+	"ascenso/1+3/arcano": {
+		"name": "Filtración",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 3 cartas.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/3+1/arcano": {
+		"name": "Canalización",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 2 cartas y gana 2 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 2
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/2+3/arcano": {
+		"name": "Trance",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 3 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/3+2/arcano": {
+		"name": "Vórtice",
+		"type": "skill",
+		"cost": 2,
+		"text": "Gana 6 de bloqueo, roba 3 cartas y gana 1 de energía.",
+		"effects": [
+			{
+				"op": "block",
+				"amount": 6
+			},
+			{
+				"op": "draw",
+				"amount": 3
+			},
+			{
+				"op": "energy",
+				"amount": 1
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	},
+	"ascenso/3+3/arcano": {
+		"name": "LA TORMENTA MAYOR",
+		"type": "skill",
+		"cost": 1,
+		"text": "Roba 4 cartas y gana 2 de energía. Consumir.",
+		"effects": [
+			{
+				"op": "draw",
+				"amount": 4
+			},
+			{
+				"op": "energy",
+				"amount": 2
+			},
+			{
+				"op": "exhaust_self"
+			}
+		],
+		"_art": "card_chispa",
+		"_art2": "card_brasas",
+		"_art3": "card_escudo_hielo"
+	}
 }

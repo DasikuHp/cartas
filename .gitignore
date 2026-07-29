@@ -1,2 +1,17 @@
 .godot/
 *.tmp
+
+# Summer Engine local-only state (SummerGit, caches, locks)
+.summer/local/
+
+# Estado local del MCP Summer Engine: 450 MB de cachés y locks, nada que versionar.
+.summer/
+
+# Bandeja de entrada de arte: lo que llega de Higgsfield antes de recortarse y
+# colocarse. Lo bueno acaba en assets/ con su id; esto es tránsito.
+incoming/
+
+# Tiras de depuración del harness de juice: cientos de frames sueltos que se
+# regeneran con `godot -s res://scripts/juice_probe.gd`. Las capturas que sí
+# valen viven sueltas en docs/shots/.
+docs/shots/juice/

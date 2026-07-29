@@ -207,13 +207,17 @@ func _boss_hp(db: Db) -> int:
 	return 0
 
 
-## Cota superior burda y automática: suma del stat en TODAS las partes a nivel 1.
-## Ninguna criatura pre-jefe puede superarla (harvest 1:1, 4 nodos de combate).
-func _max_reachable_stat(db: Db, stat: String) -> int:
-	var total := 0
-	for p in db.all_parts():
-		total += int(p.per_level.get(stat, 0))
-	return total
+## Cota superior de los bonus permanentes que puedes llevar encima al llegar al
+## jefe. Vale CERO desde que se retiró la criatura de partes (28 jul): el jugador
+## ya no tiene cuerpo que injertar, y lo permanente son los SELLOS, que no suman
+## daño plano — reescriben la carta.
+##
+## Se deja la función en vez de borrar sus cuatro llamadas porque la cota vuelve
+## a hacer falta el día que algo dé daño plano permanente. Antes leía
+## `db.all_parts()`, que ya no existe: la llamada cortaba los cuatro tests del
+## suelo A MITAD y el runner los daba por verdes.
+func _max_reachable_stat(_db: Db, _stat: String) -> int:
+	return 0
 
 
 ## Daño potencial turno-1 de una carta: golpes con bonus + veneno contado 1:1.

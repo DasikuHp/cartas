@@ -5,7 +5,6 @@ extends RefCounted
 ## referencias mínimas para fallar pronto.
 
 var cards: Dictionary = {}      # id -> CardTemplate
-var parts: Dictionary = {}      # id -> PartTemplate
 var enemies: Dictionary = {}    # id -> EnemyTemplate
 var fusion_blocked: Array = []  # EXCEPCIONES: pares de familias que NO fusionan (GDD §4.1)
 var fusion_recipes: Array = []  # pares concretos -> carta con id propio (tenedor)
@@ -26,10 +25,6 @@ static func load_all(base_path: String = "res://data") -> Db:
 		var c := CardTemplate.from_dict(entry)
 		assert(not db.cards.has(c.id), "card id duplicado: " + c.id)
 		db.cards[c.id] = c
-	for entry in _read_json_array(base_path + "/parts.json"):
-		var p := PartTemplate.from_dict(entry)
-		assert(not db.parts.has(p.id), "part id duplicado: " + p.id)
-		db.parts[p.id] = p
 	for entry in _read_json_array(base_path + "/enemies.json"):
 		var e := EnemyTemplate.from_dict(entry)
 		assert(not db.enemies.has(e.id), "enemy id duplicado: " + e.id)
@@ -69,9 +64,6 @@ func card(id: String) -> CardTemplate:
 	return cards[id]
 
 
-func part(id: String) -> PartTemplate:
-	assert(parts.has(id), "parte desconocida: " + id)
-	return parts[id]
 
 
 func enemy(id: String) -> EnemyTemplate:
@@ -87,14 +79,9 @@ func all_cards() -> Array:
 	return cards.values()
 
 
-func all_parts() -> Array:
-	return parts.values()
 
 
 func _check_refs() -> void:
-	for e in enemies.values():
-		if e.part_drop != "":
-			assert(parts.has(e.part_drop), "part_drop inexistente: %s (enemigo %s)" % [e.part_drop, e.id])
 	for node in _encounters:
 		for eid in node.get("pool", []):
 			assert(enemies.has(eid), "encounters referencia enemigo inexistente: " + eid)

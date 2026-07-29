@@ -75,6 +75,15 @@ const INTENT_ICON := {
 	"poison": "res://assets/game-icons/lorc/poison-gas.svg",
 	"buff": "res://assets/game-icons/lorc/lightning-arc.svg",
 	"heal": "res://assets/game-icons/zeromancer/heart-plus.svg",
+	# Las tres armas nuevas del bestiario (28 jul). No hay glifo propio de robo,
+	# candado ni ritual en el pack descargado, así que se reutilizan los que
+	# mejor cuentan la idea y se distinguen por TINTE (ver assets/PENDING.md):
+	# la carta para el robo, el caparazón para el sello, la colmena para el ritual.
+	"steal": "res://assets/game-icons/faithtoken/card-draw.svg",
+	"lock": "res://assets/game-icons/lorc/turtle-shell.svg",
+	"ritual": "res://assets/game-icons/sbed/hive.svg",
+	# La ordalía es una prueba CONTRARRELOJ: el reloj de arena lo dice solo.
+	"ordeal": "res://assets/game-icons/lorc/hourglass.svg",
 }
 
 ## Estados activos (powers.gd). Antes se pintaban como texto crudo con el id
@@ -90,10 +99,19 @@ const POWER_ICON := {
 	"deuda": "res://assets/game-icons/lorc/hourglass.svg",
 	"mora": "res://assets/game-icons/lorc/hourglass.svg",
 	"embargo": "res://assets/game-icons/delapouite/card-burn.svg",
+	# La HIPOTECA es la misma cuenta del reloj, pero colgada del otro: mismo glifo
+	# que la deuda y color de herida, porque a él sí le mata.
+	"hipoteca": "res://assets/game-icons/lorc/hourglass.svg",
 	# Los elementales del mago. La quemadura comparte glifo con el embargo pero
 	# no contexto (una vive en el enemigo, el otro en ti) ni color.
 	"quemadura": "res://assets/game-icons/delapouite/card-burn.svg",
 	"enredo": "res://assets/game-icons/lorc/dripping-goo.svg",
+	# Los candados del bestiario y la ordalía. Reutilizan glifos (no hay candado
+	# propio en el pack) pero cada uno con su color: ver assets/PENDING.md.
+	"sello_ataque": "res://assets/game-icons/skoll/fangs.svg",
+	"sello_guardia": "res://assets/game-icons/lorc/turtle-shell.svg",
+	"cerrojo": "res://assets/game-icons/lorc/spiked-shell.svg",
+	"ordalia": "res://assets/game-icons/lorc/hourglass.svg",
 }
 
 const POWER_COLOR := {
@@ -104,8 +122,13 @@ const POWER_COLOR := {
 	"deuda": Color("d9a24a"),
 	"mora": Color("c04a38"),
 	"embargo": Color("9a7b45"),
+	"hipoteca": Color("b5432f"),
 	"quemadura": Color("e2762c"),
 	"enredo": Color("6fae4a"),
+	"sello_ataque": Color("9c5a60"),
+	"sello_guardia": Color("6f7f8f"),
+	"cerrojo": Color("b0a892"),
+	"ordalia": Color("c04a38"),
 }
 
 ## Los nombres jugables viven en `Powers.LABEL` (núcleo): el núcleo también genera
@@ -138,6 +161,8 @@ const SEAL_COLOR := {
 static var _font_title: Font = null
 static var _font_body: Font = null
 static var _font_flavour: Font = null
+static var _font_grimorio: Font = null
+static var _font_grimorio_body: Font = null
 
 
 ## Títulos, nombres y números: Kreon — la fuente de Slay the Spire (slab serif,
@@ -157,6 +182,49 @@ static func font_title() -> Font:
 
 ## Texto de reglas: se conserva Alegreya. Es la que mejor se lee a cuerpo
 ## pequeño, y la legibilidad manda sobre el estilo en el texto funcional.
+## LAS FUENTES DEL GRIMORIO — las del TUTORIAL y de todo lo que se lea como un
+## documento antiguo. IM Fell English para los títulos (tipo de imprenta del XVII,
+## tinta irregular) y Grenze Light para el cuerpo: tenebrosa pero legible en
+## párrafo largo, que es justo lo que la Gotisch no aguanta.
+const IM_FELL := "res://assets/fonts/imfell/IMFellEnglish-Regular.ttf"
+const IM_FELL_SC := "res://assets/fonts/imfell/IMFellEnglishSC.ttf"
+const GRENZE_LIGHT := "res://assets/fonts/grenzelight/Grenze-Light.ttf"
+
+
+## Títulos del tutorial. Versalitas si existen — en caja alta la Regular queda
+## plana y las versalitas le dan el aire de portada de libro viejo.
+static func font_grimorio() -> Font:
+	if _font_grimorio == null:
+		if ResourceLoader.exists(IM_FELL_SC):
+			_font_grimorio = load(IM_FELL_SC)
+		elif ResourceLoader.exists(IM_FELL):
+			_font_grimorio = load(IM_FELL)
+		else:
+			_font_grimorio = font_title()
+	return _font_grimorio
+
+
+## Cuerpo del tutorial.
+static func font_grimorio_body() -> Font:
+	if _font_grimorio_body == null:
+		_font_grimorio_body = load(GRENZE_LIGHT) if ResourceLoader.exists(GRENZE_LIGHT) 			else font_body()
+	return _font_grimorio_body
+
+
+## Etiqueta del grimorio: la del tutorial y la de cualquier texto que deba leerse
+## como un documento y no como interfaz.
+static func grimorio_label(text: String, size: int = 20,
+		color: Color = TEXT_LIGHT, titulo: bool = false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", font_grimorio() if titulo else font_grimorio_body())
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_outline_color", OUTLINE)
+	return l
+
+
 static func font_body() -> Font:
 	if _font_body == null:
 		_font_body = load("res://assets/fonts/alegreya/Alegreya[wght].ttf")
@@ -308,6 +376,27 @@ static func build() -> Theme:
 	t.set_color("font_disabled_color", "Button", TEXT_LIGHT.darkened(0.5))
 	t.set_stylebox("panel", "PanelContainer", panel_style(SURFACE))
 	return t
+
+
+## Botón de MENÚ: caja de tinta translúcida con borde ámbar y rótulo grande.
+## Nació en la portada (sobre el cuadro de las peinetas, donde el texto suelto se
+## perdía) y lo comparte el menú de pausa: son la misma cosa en dos sitios.
+static func menu_button(label: String, width: float = 300.0) -> Button:
+	var b := Button.new()
+	b.text = label
+	b.custom_minimum_size = Vector2(width, 58.0)
+	b.add_theme_font_size_override("font_size", 30)
+	b.add_theme_color_override("font_outline_color", OUTLINE)
+	b.add_theme_constant_override("outline_size", 6)
+	b.add_theme_color_override("font_hover_color", ENERGY_YELLOW)
+	b.add_theme_color_override("font_pressed_color", ENERGY_YELLOW.darkened(0.25))
+	var ink := BG_DEEP
+	ink.a = 0.78
+	b.add_theme_stylebox_override("normal", panel_style(ink, CHITIN_AMBER, 2, 10))
+	b.add_theme_stylebox_override("hover", panel_style(ink.lightened(0.06), ENERGY_YELLOW, 2, 10))
+	b.add_theme_stylebox_override("pressed", panel_style(OUTLINE, CHITIN_AMBER, 2, 10))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	return b
 
 
 ## Etiqueta con la fuente de títulos (Cinzel) ya aplicada.

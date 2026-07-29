@@ -24,18 +24,19 @@ const SIDE_SCALE := 0.55           # las no seleccionadas, a poco más de media
 const SIDE_DIM := Color(0.52, 0.5, 0.47)
 const HOVER_LIFT := 18.0
 
-## Físicas del vuelo entre huecos, CALMADAS a petición (28 jul): "que no se
-## mueva tanto, casi que no se mueva, y más lento". Flotan apenas.
+## Físicas del vuelo entre huecos. Segunda calmada (28 jul noche): "que se
+## muevan mucho menos, que casi ni se muevan" — la inclinación al viajar queda
+## testimonial y la flotación en reposo, al borde de lo imperceptible.
 const FOLLOW_SPEED := 5.0
-const TILT_FACTOR := 0.0012        # inclinación por px recorrido en el frame
-const TILT_MAX := 0.09             # radianes
+const TILT_FACTOR := 0.0004        # inclinación por px recorrido en el frame
+const TILT_MAX := 0.03             # radianes
 const TILT_SPEED := 4.0            # amortiguado de vuelta a la vertical
 
 ## Flotación en reposo: dos ondas con periodos que no son múltiplos (bob y
-## vaivén), a amplitud mínima — presencia, no baile.
-const BOB_AMP := 3.0
+## vaivén), a amplitud casi nula — quietas, apenas vivas.
+const BOB_AMP := 0.8
 const BOB_PERIOD := 5.6
-const SWAY_AMP := 0.008            # radianes
+const SWAY_AMP := 0.0015           # radianes
 const SWAY_PERIOD := 7.3
 
 var _idx: int = 0
@@ -51,7 +52,8 @@ var _hands: Array = []
 
 func setup() -> HandSelectScreen:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(SymTheme.backdrop("res://assets/ai/bg_nido.png", 0.4))
+	# Fondo propio (28 jul): la cueva quitinosa, distinto del de portada y del nido.
+	add_child(SymTheme.backdrop("res://assets/ai/bg_cueva_quitinosa.png", 0.4))
 
 	var title := SymTheme.title_label("ELIGE TU MANO", 44, SymTheme.ENERGY_YELLOW)
 	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -236,8 +238,8 @@ func _process(delta: float) -> void:
 		var t := _targets(i)
 		holder.position = TweenKit.damp(holder.position, t["pos"], FOLLOW_SPEED, delta)
 		var s: float = TweenKit.damp(holder.scale.x, t["scale"], FOLLOW_SPEED, delta)
-		# Respiración sutil encima de la escala, desfasada por pareja.
-		var breath := 1.0 + sin(_time * TAU / TweenKit.BREATH_PERIOD + i * 2.1) * 0.005
+		# Respiración encima de la escala, desfasada por pareja — casi nula.
+		var breath := 1.0 + sin(_time * TAU / TweenKit.BREATH_PERIOD + i * 2.1) * 0.0015
 		holder.scale = Vector2(s * breath, s * breath)
 		holder.modulate = TweenKit.damp(holder.modulate, t["mod"], 10.0, delta)
 		holder.z_index = 10 if i == _idx else 0

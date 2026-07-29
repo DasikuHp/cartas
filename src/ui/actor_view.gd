@@ -73,7 +73,9 @@ func setup(p_kind: String, display_name: String, height: float, bar_width: float
 	_layout_body(null)
 
 	var below := height + BAR_GAP
-	_bar = HealthBar.new().setup(bar_width)
+	# La vida del enemigo es SIEMPRE roja (28 jul): es sangre ajena, no un
+	# semáforo. La tuya vive en el brazo (ArmHealth) y avisa por otro camino.
+	_bar = HealthBar.new().setup(bar_width, SymTheme.DMG_RED)
 	_bar.position = Vector2((height - bar_width) / 2.0, below)
 	add_child(_bar)
 

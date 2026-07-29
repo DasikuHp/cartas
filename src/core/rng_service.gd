@@ -3,7 +3,11 @@ extends RefCounted
 ## Tres streams de RNG semillados e independientes (D5): la presentación jamás
 ## desincroniza la lógica. Estado serializable como String (64 bits no caben en float JSON).
 
-const STREAMS: Array[String] = ["combat", "rewards", "presentation"]
+## "ai" es el stream del CEREBRO enemigo (enemy_brain.gd). Va aparte de "combat"
+## a propósito: si el bicho pensara con el mismo stream que baraja tu mazo, cada
+## decisión suya te cambiaría las cartas que robas y el determinismo de los tests
+## de barajado se caería al primer cambio de pesos.
+const STREAMS: Array[String] = ["combat", "rewards", "presentation", "ai"]
 
 var master_seed: int = 0
 var _rngs: Dictionary = {}

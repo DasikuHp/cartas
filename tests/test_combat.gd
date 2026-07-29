@@ -88,7 +88,17 @@ func test_t11_exhaust_never_returns() -> void:
 	for i in 4:
 		e.end_turn()
 	assert_eq(e.cards.exhaust_pile.size(), 1, "T11: jamás vuelve al mazo")
-	assert_eq(e.cards.total_cards(), 8, "sigue contándose en el total")
+	# 8 de partida + LA PÚSTULA que dejó la carta consumida: desvanecerse ya no
+	# quita una carta del mundo, deja su residuo.
+	assert_eq(e.cards.total_cards(), 9, "queda su pústula en el descarte")
+	# Se busca en TODAS las zonas: tras cuatro turnos la pústula ya se ha robado
+	# o rebarajado, así que mirar solo el descarte no vale.
+	var pustulas := 0
+	for zona in [e.cards.draw_pile, e.cards.hand, e.cards.discard_pile, e.cards.exhaust_pile]:
+		for ci in zona:
+			if ci.pustula:
+				pustulas += 1
+	assert_eq(pustulas, 1, "una pústula, ni más ni menos")
 
 
 func test_t12_block_expires_on_turn_start() -> void:
@@ -102,14 +112,19 @@ func test_t12_block_expires_on_turn_start() -> void:
 
 
 func test_t13_damage_hits_block_first() -> void:
-	# Larva ácida ataca 5 en su primer intent; con 5 de block el HP queda intacto.
+	# El bloqueo come el golpe antes que la carne. Se fija la intención a mano: los
+	# bichos ya no van a ciclo (piensan por pesos), y lo que se prueba aquí es la
+	# resta, no qué decide el bicho.
 	var e := _engine(["enemy_larva_acida"])
 	var c := _find_in_hand(e, "card_caparazon")
 	assert_ne(c, null)
 	e.play_card(c, null)
+	var block := e.player.block
+	assert_true(block > 0, "el caparazón da bloqueo")
+	e.enemies[0].current_intent = {"move": "attack", "amount": block, "icon": "sword"}
 	var hp_antes := e.player.hp
 	e.end_turn()
-	assert_eq(e.player.hp, hp_antes, "T13: el block absorbe el ataque de 5")
+	assert_eq(e.player.hp, hp_antes, "T13: el block absorbe el ataque entero")
 
 
 func test_t14_intent_cycle_deterministic_and_visible() -> void:
@@ -162,6 +177,27 @@ func test_unimplemented_card_cannot_be_played() -> void:
 	var c: CardInstance = e.cards.hand[0]
 	assert_eq(e.play_card(c, e.enemies[0]), false, "la legendaria-spec es injugable (D6)")
 	assert_eq(e.player.energy, 3, "sin gasto de energía")
+
+
+func test_sala_de_ayuda_no_se_gana_sola() -> void:
+	# La sala del tutorial nace SIN bichos, y "todos los enemigos muertos" es cierto
+	# desde el primer robo. Sin el pestillo `sala_ayuda` el motor la daba por ganada
+	# y se desmontaba entero: sin mano, sin vida y sin nada que enseñar.
+	var e := CombatEngine.new()
+	e.sala_ayuda = true
+	e.start(Db.load_all(), RngService.create(3), Combatant.create("Simbionte", 60),
+		_starter_deck(), [])
+	assert_eq(e.phase, CombatEngine.Phase.PLAYER_MAIN, "la sala arranca jugable")
+	assert_eq(e.cards.hand.size(), 0, "y con la mano VACÍA: las cartas las da el tutorial")
+	assert_eq(e.player.hp, 60, "y con la vida puesta")
+	for i in 3:
+		e.end_turn()
+	assert_eq(e.phase, CombatEngine.Phase.PLAYER_MAIN, "y no se gana por pasar turnos")
+	# Sin el pestillo, el MISMO combate sí se cierra: es lo que distingue la sala.
+	var f := CombatEngine.new()
+	f.start(Db.load_all(), RngService.create(3), Combatant.create("Simbionte", 60),
+		_starter_deck(), [])
+	assert_eq(f.phase, CombatEngine.Phase.VICTORY, "un combate normal sin bichos sí acaba")
 
 
 func test_t18_un_multigolpe_emite_un_evento_POR_IMPACTO() -> void:

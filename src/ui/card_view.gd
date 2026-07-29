@@ -28,6 +28,12 @@ const FRAME := {
 ## mazo sale del campo `deck` de la plantilla del PRINCIPAL — lo que prometía el
 ## viejo `const DECK` cuando solo había uno. `_libres/` se comparte.
 const ART := "res://assets/cards/art/%s/%s.png"
+## MARCO POR PELDAÑO. El marco es lo primero que se ve de una carta, así que es
+## donde se lee el rango: plata al 2, oro al 3, violeta al 4, incandescente al 5,
+## y del 3 en adelante con velo iridiscente. Los genera
+## `scripts/make_tier_frames.sh` tiñendo el marco base — check-first: si el
+## fichero del peldaño no está, se usa el marco de siempre.
+const FRAME_TIER := "res://assets/cards/frames/frame_%s_t%d.png"
 
 ## Zonas del marco, en coordenadas normalizadas MEDIDAS SOBRE CADA PNG. El
 ## marco no es decoración pegada encima: define dónde va cada cosa, y cada mazo
@@ -87,6 +93,7 @@ var _scale_tween: Tween
 var _seals: SealMarks = null      # null si la carta no tiene ningún sello
 var _litany: Control = null       # qué hace cada sello; se abre al pasar el cursor
 var _litany_tween: Tween
+var _lock: TextureRect = null     # el candado de las cartas selladas por el enemigo
 
 
 func setup(db: Db, ci: CardInstance) -> CardView:
@@ -125,6 +132,7 @@ func set_home(pos: Vector2, rot: float, snap: bool = false) -> void:
 
 
 func _process(delta: float) -> void:
+	_process_foil(delta)
 	if _scripted or not _free_layout:
 		return
 	if state == State.DRAG:
@@ -251,9 +259,37 @@ func _hide_litany() -> void:
 	_litany_tween.tween_callback(func(): _litany.visible = false)
 
 
-func set_playable(playable: bool) -> void:
+## Una carta que no se puede jugar se apaga. Si además está SELLADA o cerrada por
+## el cerrojo, no basta con apagarla: se marca en rojo apagado y se le clava un
+## candado encima, porque "no me llega la energía" y "me lo han prohibido" son
+## dos problemas distintos y se resuelven distinto.
+func set_playable(playable: bool, reason: String = "") -> void:
 	selectable = playable
-	modulate = Color.WHITE if playable else Color(0.46, 0.44, 0.42)
+	var locked := not playable and reason in ["sello_ataque", "sello_guardia", "cerrojo",
+		"maldicion"]
+	if playable:
+		modulate = Color.WHITE
+	else:
+		modulate = Color(0.52, 0.34, 0.32) if locked else Color(0.46, 0.44, 0.42)
+	_set_lock(locked, reason)
+
+
+## El candado: un icono sobre el centro de la carta. Se crea la primera vez que
+## hace falta — la mayoría de las cartas no se sellan nunca.
+func _set_lock(on: bool, reason: String) -> void:
+	if not on:
+		if _lock != null:
+			_lock.visible = false
+		return
+	if _lock == null:
+		_lock = SymTheme.glow_icon(load(SymTheme.INTENT_ICON["lock"]), 76.0,
+			SymTheme.DMG_RED.lightened(0.25))
+		_lock.position = (size - Vector2(76.0, 76.0)) * 0.5
+		_lock.z_index = 5
+		add_child(_lock)
+	_lock.visible = true
+	_lock.tooltip_text = "Cerrojo: ya has jugado tus cartas" if reason == "cerrojo" \
+		else "Sellada: no puedes jugarla este turno"
 
 
 ## La selección tiñe el HUESO del marco, no añade un borde de color encima: el
@@ -398,25 +434,85 @@ func animate_reject() -> void:
 
 # --- Construcción ------------------------------------------------------------
 
-## Qué ilustración le toca, probando de la más propia a la más heredada y
-## quedándose con la PRIMERA QUE EXISTE DE VERDAD.
+## Qué ilustración le toca. Para una carta normal, la suya. Para una NACIDA DE
+## FUSIÓN, la suya y NADA MÁS.
 ##
-## Antes devolvía la más propia a secas, así que una carta con `fusion_art` apuntando
-## a un arte todavía no dibujado se caía hasta el icono de familia, cuando tenía a
-## mano la ilustración de su principal. Los peldaños nuevos entran así: nacen sin
-## arte propio y llevan la cara de quien mandó en la fusión hasta que se dibujen.
+## Antes, si el arte propio de la fusión no existía en disco, se caía a la del
+## PRINCIPAL. Eso hacía que A+B enseñara la foto de A, y con ella la sensación de
+## que fusionar no cambiaba nada — el mazo parecía el mismo todo el rato. Ahora
+## una fusión sin arte propio deja la ventana a su SIGILO (ver `_build`), que al
+## menos dice "esto es otra cosa". El arte de verdad entra solo con ponerlo en
+## disco, sin tocar código.
 func _art_id() -> String:
 	var deck: String = _db.card(card.template_id).deck
-	var candidatos: Array = []
-	if card.fusion_art != "":
-		candidatos.append(card.fusion_art)
-	if card.is_hybrid() and not card.fusion_lineage.is_empty():
-		candidatos.append(String(card.fusion_lineage[0]))
-	candidatos.append(card.template_id)
-	for c in candidatos:
-		if ResourceLoader.exists(ART % [deck, c]):
-			return String(c)
+	if card.is_hybrid():
+		if card.fusion_art != "" and ResourceLoader.exists(ART % [deck, card.fusion_art]):
+			return card.fusion_art
+		return ""
+	if ResourceLoader.exists(ART % [deck, card.template_id]):
+		return card.template_id
 	return ""
+
+
+## EL TEXTO NUNCA SE SALE DE LA CARTA. Antes la caja era rígida (58 px de alto),
+## el Label no recortaba y estaba centrado en vertical, así que una carta de
+## peldaño alto —o cualquier aberración, que se lleva la maldición concatenada—
+## desbordaba por arriba Y por abajo a la vez: se comía el nombre y se salía del
+## marco. Ahora hay tres barreras, en este orden:
+##
+##   1. si el texto escrito no cabe, se cambia por el RESUMEN telegráfico de sus
+##      efectos ("10 daño · 5 Pudredumbre · Consumir")
+##   2. si el resumen tampoco cabe, se baja el cuerpo de letra hasta el mínimo
+##   3. y si aun así no cabe, se recorta — `clip_text` está puesto siempre
+##
+## El texto ENTERO se lee en el ATRIL (combat_screen.READ_RECT), que existe justo
+## para eso. La carta es un vistazo; el atril es la letra pequeña.
+const RULES_SIZE_MAX := 13
+const RULES_SIZE_MIN := 9
+
+
+func _fit_rules(label: Label, box: Vector2) -> void:
+	# La fuente se pide a SymTheme y no al Label: `get_theme_font` sobre un nodo
+	# que todavía no está en el árbol puede devolver null, y con null "todo cabe"
+	# — que es como el clamp se quedaba mirando mientras el texto se salía.
+	var font := SymTheme.font_body()
+	for texto in [card.display_text(_db), card.summary_text(_db)]:
+		if String(texto) == "":
+			continue
+		for size in range(RULES_SIZE_MAX, RULES_SIZE_MIN - 1, -1):
+			if _text_fits(String(texto), font, size, box):
+				label.text = String(texto)
+				label.add_theme_font_size_override("font_size", size)
+				return
+	# Nada cabe ni al mínimo: se pone el resumen recortado. Pasa sólo con cartas
+	# que ya deberían haberse simplificado, y prefiero verlo cortado a verlo fuera.
+	label.text = card.summary_text(_db)
+	label.add_theme_font_size_override("font_size", RULES_SIZE_MIN)
+
+
+static func _text_fits(texto: String, font: Font, size: int, box: Vector2) -> bool:
+	if font == null:
+		return false   # sin poder medir, se asume que NO cabe: se cae al resumen
+	var medida := font.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_CENTER,
+		box.x, size, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+	return medida.y <= box.y
+
+
+## De qué peldaño es esta carta, para el marco y para el foil. La aberración
+## cuenta por su ALTURA: una carta de -3 es tan rara como una de 3.
+func _tier() -> float:
+	if not is_zero_approx(card.tier_override):
+		return absf(card.tier_override)
+	return float(_db.card(card.template_id).tier)
+
+
+func _frame_path(deck: String) -> String:
+	var t := int(floor(_tier()))
+	if t >= 2:
+		var por_peldano: String = FRAME_TIER % [deck, mini(t, 5)]
+		if ResourceLoader.exists(por_peldano):
+			return por_peldano
+	return FRAME.get(deck, FRAME["leproso"])
 
 
 func _rarity_key() -> String:
@@ -452,7 +548,7 @@ func _build() -> void:
 	# exista frame_mago.png se añade a las tablas y nada más.
 	var deck: String = _db.card(card.template_id).deck
 	var zones: Dictionary = ZONES.get(deck, ZONES["leproso"])
-	var frame_path: String = FRAME.get(deck, FRAME["leproso"])
+	var frame_path: String = _frame_path(deck)
 	_frame = TextureRect.new()
 	_frame.texture = load(frame_path) if ResourceLoader.exists(frame_path) else null
 	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -476,12 +572,20 @@ func _build() -> void:
 		pic.position = art.position
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(pic)
+	elif card.is_hybrid():
+		# Fusión sin arte propio dibujado todavía: el SIGILO DE AMALGAMA (el ADN)
+		# en el color de su brazo. Nunca la foto de un padre — que A+B enseñara la
+		# cara de A era justo lo que hacía que fusionar no se notara.
+		var sigil := SymTheme.glow_icon(
+			load(SymTheme.FAMILY_ICON["ninguna"]), art.size.y * 0.78,
+			SymTheme.FLESH_VIOLET.lightened(0.35) if card.tier_override < 0.0
+				else SymTheme.ENERGY_YELLOW)
+		sigil.position = art.position + (art.size - Vector2.ONE * art.size.y * 0.78) * 0.5
+		add_child(sigil)
 	# Y si NO existe no se pone nada. Aquí antes caía el icono SVG de game-icons, y
 	# esos iconos son para ESTADOS —pudredumbre, espinas, fuerza—, donde un pictograma
 	# plano es exactamente lo que hace falta. Metidos en la ventana de ilustración
-	# quedan cutres y rompen el estilo de la baraja, que es tinta y aguada. Antes de
-	# llegar aquí ya se ha probado el arte del principal, así que la ventana vacía
-	# solo pasa con una carta huérfana de verdad.
+	# quedan cutres y rompen el estilo de la baraja, que es tinta y aguada.
 
 	# Nombre sobre la barra divisoria del marco, en hueso: el marco ahí es
 	# oscuro, así que en negro no se leía nada.
@@ -496,16 +600,17 @@ func _build() -> void:
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(name_l)
 
-	# Reglas en el panel inferior.
+	# Reglas en el panel inferior. EL TEXTO NUNCA SE SALE DE LA CARTA.
 	var rr := _rect(zones["rules"])
-	var text_l := SymTheme.body_label(card.display_text(_db), 13)
+	var text_l := SymTheme.body_label("", RULES_SIZE_MAX)
 	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text_l.size = rr.size
 	text_l.position = rr.position
-	text_l.clip_text = false
+	text_l.clip_text = true
 	text_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fit_rules(text_l, rr.size)
 	add_child(text_l)
 
 	# Coste: disco de hueso encajado en la esquina, por encima del marco.
@@ -532,7 +637,71 @@ func _build() -> void:
 			(zones["cost_center"] as Vector2).x * CARD_SIZE.x - SealMarks.DISC / 2.0, SEALS_TOP)
 		add_child(_seals)
 
+	_build_foil()
 	set_selected(false)
+
+
+## EL FOIL — cuanto más alto es el peldaño, más brilla la carta. Es la lectura
+## instantánea de "esto ya no es una carta de partida": no hace falta mirar el
+## número, se ve desde el otro lado de la mesa.
+##
+## Un barrido claro que cruza la carta en diagonal, en aditivo (por eso el negro
+## del degradado no pinta y solo queda la luz), a velocidad y opacidad crecientes
+## con el peldaño. Del 2 en adelante; una carta de partida no brilla.
+const FOIL_FROM_TIER := 2.0
+const FOIL_MAX := 5.0
+
+var _foil: TextureRect = null
+var _foil_t: float = 0.0
+var _foil_k: float = 0.0        # 0 = sin foil; 1 = peldaño tope
+
+
+func _build_foil() -> void:
+	var tier := absf(card.tier_override) if not is_zero_approx(card.tier_override) \
+		else float(_db.card(card.template_id).tier)
+	if tier < FOIL_FROM_TIER:
+		return
+	_foil_k = clampf((tier - FOIL_FROM_TIER) / (FOIL_MAX - FOIL_FROM_TIER), 0.0, 1.0)
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0))
+	g.set_color(1, Color(0, 0, 0, 0))
+	g.add_point(0.46, Color(1, 1, 1, 0.10 + 0.22 * _foil_k))
+	g.add_point(0.54, Color(1, 1, 1, 0.10 + 0.22 * _foil_k))
+	g.add_point(0.5, Color(1, 0.96, 0.86, 0.22 + 0.5 * _foil_k))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 256
+	t.height = 256
+	t.fill_from = Vector2(0.0, 0.15)
+	t.fill_to = Vector2(1.0, 0.85)
+	# El barrido viaja de fuera a fuera, así que va dentro de una VENTANA que
+	# recorta: sin esto el brillo se veía cruzando por fuera de la carta, sobre el
+	# fondo, y delataba el truco.
+	var ventana := Control.new()
+	ventana.size = CARD_SIZE
+	ventana.clip_contents = true
+	ventana.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ventana.z_index = 3
+	add_child(ventana)
+	_foil = TextureRect.new()
+	_foil.texture = t
+	_foil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_foil.stretch_mode = TextureRect.STRETCH_SCALE
+	_foil.size = CARD_SIZE
+	_foil.material = SymTheme.glow_material()   # aditivo: el negro no dibuja
+	_foil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ventana.add_child(_foil)
+	set_process(true)
+
+
+func _process_foil(delta: float) -> void:
+	if _foil == null:
+		return
+	# El barrido cruza y descansa: un brillo continuo se vuelve ruido de fondo.
+	_foil_t += delta * (0.32 + 0.28 * _foil_k)
+	var ciclo := fmod(_foil_t, 1.0)
+	_foil.position.x = lerpf(-CARD_SIZE.x, CARD_SIZE.x, minf(ciclo * 2.2, 1.0))
+	_foil.modulate.a = 1.0 if ciclo < 0.46 else 0.0
 
 
 func _on_gui_input(event: InputEvent) -> void:

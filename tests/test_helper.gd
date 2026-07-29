@@ -43,8 +43,18 @@ func run_all() -> Dictionary:
 	for name in test_names:
 		_current = name
 		var before := _failures.size()
+		var asserts_antes := _passed
 		call(name)
 		if _failures.size() > before:
+			failed_tests.append(name)
+		# UN TEST QUE NO COMPRUEBA NADA ES UN TEST ROTO. Un error de ejecución en
+		# GDScript (llamar a un método que ya no existe, leer una clave que se
+		# renombró) NO lanza excepción: corta la función ahí mismo y el runner lo
+		# contaba como verde. Así se estaban perdiendo dos tests enteros sin que
+		# nadie se enterase. Si un test no ha ejecutado ni un assert, es que se ha
+		# muerto por el camino.
+		elif _passed == asserts_antes:
+			_failures.append("%s: NO EJECUTÓ NINGÚN ASSERT — abortado a media función" % name)
 			failed_tests.append(name)
 	return {
 		"tests": test_names.size(),

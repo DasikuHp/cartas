@@ -68,12 +68,18 @@ static func can_fuse(a: CardInstance, b: CardInstance, _deck: Array, plasma: int
 
 
 ## Crea la híbrida. NO consume plasma ni toca el deck: eso es del llamador (RunState).
-static func fuse(a: CardInstance, b: CardInstance, db: Db, p_uid: int) -> CardInstance:
+## `allow_recipe` a false lo usan los brazos ABERRACIÓN y VESTIGIO de la cámara:
+## una receta de par concreto es la punta LIMPIA del tenedor y sólo vale para el
+## ascenso. Sin este freno, un par con receta devolvía la MISMA carta por los tres
+## brazos —el tenedor ofrecía tres veces lo mismo— porque la receta cortocircuita
+## antes de que el brazo pueda decir nada.
+static func fuse(a: CardInstance, b: CardInstance, db: Db, p_uid: int,
+		allow_recipe: bool = true) -> CardInstance:
 	# Punta de tenedor: el par tiene receta, así que el resultado es una CARTA
 	# REAL con su plantilla, no una híbrida. Por eso puede volver a fusionarse si
 	# alguna receta la usa: el tope de "una fusión por carta" solo vigila la
 	# fusión genérica, que es la que degenera.
-	var into := recipe_for(a, b, db)
+	var into := recipe_for(a, b, db) if allow_recipe else ""
 	if into != "":
 		var named := CardInstance.create(into, p_uid)
 		named.times_played = maxi(a.times_played, b.times_played)

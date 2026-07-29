@@ -15,10 +15,10 @@ signal combat_finished(result: Dictionary)
 ## El suelo va alto a propósito: las barras y los estados de cada actor tienen
 ## que quedar POR ENCIMA de la mano, o el abanico los tapa.
 ## Estado del jugador: ya no es un actor con cuerpo, es un bloque de chrome.
-## Rediseño 28 jul (boceto suyo): la vida es una barra horizontal ARRIBA A LA
-## DERECHA, fuera del camino del abanico y del altar.
-const PLAYER_CHROME := Vector2(1546.0, 44.0)
-const PLAYER_H := 340.0
+## Rediseño 28 jul (2ª vuelta): la barra horizontal se fue y la vida es TU BRAZO
+## (ArmHealth), arriba a la derecha, con la cifra a su izquierda. Fuera del
+## camino del abanico y del altar, y por encima de los brazos de energía.
+const PLAYER_ARM := Vector2(1792.0, 34.0)
 ## EL AVISO: el panel de la izquierda que dice, en texto legible, qué va a hacer
 ## cada enemigo este turno. Los iconos sobre las cabezas se quedan (lectura
 ## rápida); esto es la lectura LARGA, con sitio para las mecánicas que vienen.
@@ -75,7 +75,8 @@ var _arena: Control              # lo que sacude el shake
 var _fx: Control                 # capa de números flotantes
 var _hand: HandView
 var _arrow: TargetArrow
-var _player_view: ActorView
+var _player_view: ArmHealth       # la vida del jugador: su brazo por bandas
+var _player_status: StatusStrip   # sus estados, bajo el brazo
 var _enemy_views: Dictionary = {}   # combatant -> ActorView
 var _shake: CameraShake
 var _director: AnimDirector
@@ -84,7 +85,13 @@ var _energy_extra: Label         # "+N" cuando la energía pasa de 3
 var _energy_shown: int = -1
 var _piles_label: Label
 var _end_turn_btn: Button
-var _aviso_label: Label          # el texto del panel de aviso
+var _aviso: AvisoPanel           # las tarjetas de "SE AVECINA"
+## El contrato de la esquina y su aspa. Se agita cuando hay un arma nueva que
+## nadie te ha explicado todavía.
+var _ayuda_btn: TextureButton = null
+var _aviso_ayuda: Label = null
+var _mecanica_pendiente: String = ""
+var _ayuda_t: float = 0.0
 var _reader: Control = null      # el atril abierto, si hay carta puesta
 var _read_hint: Panel            # el contorno del atril; solo asoma al arrastrar
 var _hand_cursor: HandCursor
@@ -102,14 +109,14 @@ var _born_uid: int = 0
 
 ## `run` es opcional porque los harness de captura montan combates sueltos; sin
 ## él simplemente no hay grimorio que anotar.
-func setup(db: Db, p_engine: CombatEngine, background: String, creature_parts: Array,
+func setup(db: Db, p_engine: CombatEngine, background: String,
 		run: RunState = null) -> void:
 	_db = db
 	engine = p_engine
 	_run = run
 	Sfx.setup(self)
 	_build(background)
-	_spawn_player(creature_parts)
+	_spawn_player()
 	_sync_enemies(true)
 	_director = AnimDirector.new().setup(engine.bus, _shake, _fx, _actor_for, _arena)
 	# Cada impacto TUYO lo encaja la mano. Va por el director y no por el bus
@@ -182,12 +189,12 @@ func _build(background: String) -> void:
 
 	_build_hud()
 
-	# El grimorio se apoya en la esquina inferior DERECHA (rediseño 28 jul),
-	# debajo de Fin de turno. La x deja sitio a su panel (470 de ancho, abre
-	# hacia arriba alineado al canto izquierdo de la pestaña): no se sale.
+	# El grimorio cuelga JUSTO de "Fin de turno" (28 jul, 2ª vuelta): mismo canto
+	# izquierdo que el botón y pegado a su base (el botón acaba en y=938). Su
+	# aviso sale hacia la izquierda (470 de ancho a x−264) y no se sale de pantalla.
 	if _run != null:
 		_grimoire = GrimoireView.new().setup(_run, _db)
-		_grimoire.position = Vector2(1450.0, 1080.0 - GrimoireView.TAB.y - 14.0)
+		_grimoire.position = Vector2(END_TURN_RECT.position.x, END_TURN_RECT.end.y + 8.0)
 		add_child(_grimoire)
 
 	# La mano va ÚLTIMA: es el cursor, tiene que dibujarse encima de todo.
@@ -222,27 +229,12 @@ func _build_hud() -> void:
 	_energy_extra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_energy_extra)
 
-	# EL AVISO: lo que viene, en texto que se lee. Los datos son los intents del
-	# motor — siempre visibles (pilar 4), aquí además EXPLICADOS.
-	var aviso := Panel.new()
-	aviso.add_theme_stylebox_override("panel",
-		SymTheme.panel_style(Color(SymTheme.BG_DEEP.r, SymTheme.BG_DEEP.g, SymTheme.BG_DEEP.b, 0.82),
-			SymTheme.FLESH_VIOLET, 2, 10))
-	aviso.position = AVISO_RECT.position
-	aviso.size = AVISO_RECT.size
-	aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(aviso)
-	var aviso_title := SymTheme.title_label("SE AVECINA", 24, SymTheme.DMG_RED)
-	aviso_title.position = Vector2(18.0, 10.0)
-	aviso_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	aviso.add_child(aviso_title)
-	_aviso_label = SymTheme.body_label("", 18)
-	_aviso_label.position = Vector2(18.0, 52.0)
-	_aviso_label.size = AVISO_RECT.size - Vector2(36.0, 66.0)
-	_aviso_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_aviso_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_aviso_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	aviso.add_child(_aviso_label)
+	# EL AVISO: lo que viene, en tarjetas que se leen de un vistazo (rediseño 28
+	# jul). Los datos son los intents del motor — siempre visibles (pilar 4).
+	_montar_ayuda()
+	_aviso = AvisoPanel.new().setup(AVISO_RECT.size.x, engine.character == "mago")
+	_aviso.position = AVISO_RECT.position
+	add_child(_aviso)
 
 	# El contorno del ATRIL: invisible hasta que arrastras una carta.
 	_read_hint = Panel.new()
@@ -273,7 +265,8 @@ func _build_hud() -> void:
 	_piles_label = SymTheme.body_label("", 16)
 	_piles_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_piles_label.size = Vector2(300.0, 26.0)
-	_piles_label.position = Vector2(1600.0, 956.0)
+	# Bajo la pestaña del grimorio, que ahora ocupa la franja de 946 a 1008.
+	_piles_label.position = Vector2(1600.0, 1016.0)
 	_piles_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_piles_label)
 	# El log de texto murió (28 jul): lo que pasaba lo cuentan los números y el
@@ -281,12 +274,15 @@ func _build_hud() -> void:
 
 
 ## El jugador ya no tiene cuerpo en la arena: su cuerpo es la MANO, que sigue al
-## ratón. Aquí sólo vive su estado — barra de integridad y estados — en la
-## esquina inferior izquierda, junto al orbe de energía.
-func _spawn_player(_creature_parts: Array) -> void:
-	_player_view = ActorView.new().setup("player", "", PLAYER_H, 340.0, true)
-	_player_view.position = PLAYER_CHROME
+## ratón. Su VIDA es el brazo partido en bandas (ArmHealth) arriba a la derecha,
+## con la cifra al lado; sus estados van justo debajo, en su propia tira.
+func _spawn_player() -> void:
+	_player_view = ArmHealth.new().setup(_run.character if _run != null else "leproso")
+	_player_view.position = PLAYER_ARM
 	_arena.add_child(_player_view)
+	_player_status = StatusStrip.new().setup()
+	_player_status.position = PLAYER_ARM + Vector2(-138.0, 150.0)
+	_arena.add_child(_player_status)
 
 
 # --- Enemigos ----------------------------------------------------------------
@@ -348,7 +344,10 @@ func _tint_for(_enemy) -> Color:
 	return Color.WHITE
 
 
-func _actor_for(combatant) -> ActorView:
+## Devuelve Control, no ActorView: el jugador ya no es un ActorView sino un
+## ArmHealth. Los dos hablan el mismo idioma (sync/hit_point/react_hit), que es
+## lo único que el director les pide.
+func _actor_for(combatant) -> Control:
 	if combatant == engine.player:
 		return _player_view
 	return _enemy_views.get(combatant, null)
@@ -356,31 +355,110 @@ func _actor_for(combatant) -> ActorView:
 
 # --- Refresco ----------------------------------------------------------------
 
-## EL AVISO, escrito para leerse: una línea por enemigo diciendo qué hará este
-## turno. Cuando lleguen mecánicas largas, aquí hay sitio y autowrap.
-func _update_aviso() -> void:
-	var lines: Array = []
+## EL AVISO: una tarjeta por enemigo con la cifra en grande y el total entrante
+## contra tu bloqueo. La composición vive en AvisoPanel; aquí sólo se le pasan
+## los intents del motor y el bloqueo que tienes ahora mismo.
+## LAS ARMAS QUE NO HAS VISTO. Si un bicho anuncia algo que esta run todavía no
+## te han explicado, se agita y le sale un interrogante al lado. En cuanto lo
+## lees, deja de hacerlo para siempre.
+const MECANICAS_QUE_SE_EXPLICAN := ["steal_cards", "seal_cards", "ritual", "ordeal"]
+## Y cada una con su voz al anunciarse: se oye venir antes de verla.
+const VOZ_MECANICA := {
+	"steal_cards": "robo_enemigo", "seal_cards": "sello_boca",
+	"ritual": "ritual", "ordeal": "ordalia_cerco",
+}
+
+
+## EL CONTRATO ES EL QUE AVISA. Cuando un bicho anuncia un arma que esta run no
+## te han explicado, se agita el ¿AYUDA? de la esquina y le sale un aspa. Pedir
+## explicaciones es cosa tuya: si no le das, no pasa nada — el aviso se queda ahí
+## mientras el arma siga sobre la mesa.
+##
+## Va aquí y no colgado del bicho a propósito: la ayuda del juego se pide siempre
+## en el mismo sitio, y pulsar a un enemigo tiene que seguir siendo apuntarle.
+func _marcar_mecanicas() -> void:
+	if _run == null:
+		return
+	var pendiente := ""
 	for entry in engine.current_intents():
-		var enemy = entry["enemy"]
-		var it: Dictionary = entry["intent"]
-		var accion := ""
-		match it.get("move", ""):
-			"attack":
-				var amount: int = int(it["amount"]) + enemy.power_stacks("strength")
-				accion = "ATACARÁ: %d de daño" % amount
-			"block":
-				accion = "se protegerá: %d de bloqueo" % int(it["amount"])
-			"heal":
-				accion = "se curará %d" % int(it["amount"])
-			"apply_power":
-				var sobre := "sobre TI" if it.get("target", "player") == "player" else "sobre sí"
-				accion = "lanzará %d de %s %s" % [int(it["stacks"]),
-					SymTheme.power_label(String(it["power"])), sobre]
-			_:
-				accion = "trama algo que aún no sabe decir"
-		lines.append("%s — %s" % [enemy.display_name, accion])
-	if _aviso_label != null:
-		_aviso_label.text = "\n\n".join(lines)
+		var move := String((entry["intent"] as Dictionary).get("move", ""))
+		if MECANICAS_QUE_SE_EXPLICAN.has(move) and not _run.mecanicas_vistas.has(move):
+			pendiente = move
+			break
+	if pendiente == _mecanica_pendiente:
+		return
+	_mecanica_pendiente = pendiente
+	if pendiente != "":
+		Sfx.play(String(VOZ_MECANICA.get(pendiente, "ui_click")))
+	if _aviso_ayuda != null:
+		_aviso_ayuda.visible = pendiente != ""
+	if pendiente == "" and _ayuda_btn != null:
+		_ayuda_btn.position = AYUDA_RECT.position
+
+
+func _explicar_mecanica(id: String) -> void:
+	if _run != null and not _run.mecanicas_vistas.has(id):
+		_run.mecanicas_vistas.append(id)
+	_mecanica_pendiente = ""
+	if _aviso_ayuda != null:
+		_aviso_ayuda.visible = false
+	if _ayuda_btn != null:
+		_ayuda_btn.position = AYUDA_RECT.position
+	add_child(MecanicaPopup.new().abrir(id))
+
+
+## EL CONTRATO, en la esquina. El tutorial no se ve una vez y se pierde: queda
+## colgado abajo a la izquierda y se puede releer entero cuando quieras.
+const AYUDA_RECT := Rect2(26.0, 838.0, 168.0, 168.0)
+
+
+func _montar_ayuda() -> void:
+	var b := TextureButton.new()
+	if ResourceLoader.exists(TutorialScreen.ICONO):
+		b.texture_normal = load(TutorialScreen.ICONO)
+	b.ignore_texture_size = true
+	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	b.position = AYUDA_RECT.position
+	b.size = AYUDA_RECT.size
+	b.modulate = Color(1.0, 1.0, 1.0, 0.62)
+	b.mouse_entered.connect(func() -> void: b.modulate.a = 1.0)
+	b.mouse_exited.connect(func() -> void: b.modulate.a = 0.62)
+	b.pressed.connect(_abrir_ayuda)
+	add_child(b)
+	_ayuda_btn = b
+	# El aspa: se enciende cuando hay algo que explicar y se apaga al leerlo.
+	_aviso_ayuda = SymTheme.title_label("!", 40, SymTheme.DMG_RED)
+	_aviso_ayuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_aviso_ayuda.size = Vector2(44.0, 44.0)
+	_aviso_ayuda.position = AYUDA_RECT.position + Vector2(AYUDA_RECT.size.x - 26.0, 2.0)
+	_aviso_ayuda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aviso_ayuda.visible = false
+	add_child(_aviso_ayuda)
+	var rotulo := SymTheme.grimorio_label("¿AYUDA?", 17, SymTheme.CHITIN_AMBER)
+	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rotulo.size = Vector2(AYUDA_RECT.size.x, 24.0)
+	rotulo.position = AYUDA_RECT.position + Vector2(0.0, AYUDA_RECT.size.y - 6.0)
+	rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rotulo)
+
+
+## Un solo botón para todo lo que se puede preguntar: si hay un arma nueva sobre
+## la mesa, explica ESA; si no, abre el tutorial del mazo para releerlo entero.
+func _abrir_ayuda() -> void:
+	if _mecanica_pendiente != "":
+		_explicar_mecanica(_mecanica_pendiente)
+		return
+	TutorialScreen.consultar_en(self, engine.character)
+
+
+func _update_aviso() -> void:
+	if _aviso == null:
+		return
+	# En la SALA DE AYUDA no hay nadie enfrente: un panel de amenazas vacío no
+	# informa de nada y encima ocupa la esquina.
+	_aviso.visible = not engine.enemies.is_empty()
+	_aviso.show_intents(engine.current_intents(), engine.player.block)
+	_marcar_mecanicas()
 
 
 func _refresh(first: bool = false) -> void:
@@ -390,15 +468,57 @@ func _refresh(first: bool = false) -> void:
 		return
 	_set_energy(engine.player.energy)
 	_player_view.sync(engine.player, not first)
+	_player_status.sync(engine.player.powers)
 	_piles_label.text = "Robo %d  ·  Descarte %d" % [
 		engine.cards.draw_pile.size(), engine.cards.discard_pile.size()]
 	_sync_enemies(first)
 	_hand.sync(engine.cards.hand, first)
-	_hand.refresh_playable(engine.player.energy)
+	_refresh_playable()
 
 
 ## Gastar energía APAGA brazos de derecha a izquierda; recuperarla los enciende.
 ## El que cambia da un golpe de escala — el gesto se siente hecho, no fundido.
+## Por qué rebotó la carta, en palabras. Sólo los motivos que el jugador no puede
+## deducir mirando: quedarse sin energía ya se ve en los brazos.
+const BLOCK_REASON := {
+	"sello_ataque": "FAUCES COSIDAS — no puedes atacar",
+	"sello_guardia": "CAPARAZÓN ROTO — no puedes defenderte",
+	"cerrojo": "CERROJO — ya has jugado tus cartas este turno",
+	"maldicion": "La maldición del mazo te prohíbe atacar",
+}
+
+
+## Un aviso corto que sale bajo el panel de "SE AVECINA" y se apaga solo.
+func _toast(text: String) -> void:
+	if text == "":
+		return
+	var l := SymTheme.title_label(text, 22, SymTheme.DMG_RED.lightened(0.25))
+	l.add_theme_constant_override("outline_size", 7)
+	l.add_theme_color_override("font_outline_color", SymTheme.OUTLINE)
+	l.position = Vector2(AVISO_RECT.position.x, AVISO_RECT.position.y - 46.0)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	var tw := l.create_tween()
+	tw.tween_property(l, "position:y", l.position.y - 14.0, 1.1)
+	tw.parallel().tween_interval(0.75)
+	tw.chain().tween_property(l, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(l.queue_free)
+
+
+## Qué cartas quedan jugables AHORA. La legalidad la dicta el MOTOR, no la
+## energía: los sellos y el cerrojo del bestiario también apagan cartas, y con su
+## motivo, para que la carta pueda decir por qué está muerta.
+func _refresh_playable() -> void:
+	_hand.refresh_playable(func(ci: CardInstance) -> Dictionary:
+		var v := engine.can_play(ci,
+			engine.enemies[0] if not engine.enemies.is_empty() else null)
+		# "sin_objetivo" no es estar sellada: esas cartas se juegan arrastrándolas
+		# sobre el bicho, así que aquí no cuentan como impedimento.
+		if not bool(v["ok"]) and String(v["reason"]) == "sin_objetivo":
+			return {"ok": true, "reason": ""}
+		return v)
+
+
 func _set_energy(value: int) -> void:
 	if value == _energy_shown:
 		return
@@ -451,6 +571,13 @@ func _on_card_clicked(cv: CardView) -> void:
 
 
 func _process(_delta: float) -> void:
+	# EL TEMBLOR DEL CONTRATO cuando hay un arma nueva sin explicar. Va aquí y no
+	# en un Tween en bucle porque tiene que poder pararse en seco al pulsarlo, sin
+	# dejar el nodo desplazado a medio camino.
+	if _ayuda_btn != null and _mecanica_pendiente != "":
+		_ayuda_t += _delta
+		_ayuda_btn.position = AYUDA_RECT.position + Vector2(
+			sin(_ayuda_t * 16.0) * 4.0, sin(_ayuda_t * 3.0) * 5.0)
 	# El atril asoma solo cuando llevas una carta en la mano.
 	if _read_hint != null:
 		_read_hint.modulate.a = TweenKit.damp(_read_hint.modulate.a,
@@ -556,19 +683,28 @@ func _open_reader(ci: CardInstance) -> void:
 		Color(SymTheme.BG_DEEP.r, SymTheme.BG_DEEP.g, SymTheme.BG_DEEP.b, 0.94),
 		SymTheme.CHITIN_AMBER, 2, 10))
 	plaque.position = Vector2(0.0, CardView.CARD_SIZE.y * READ_SCALE + 14.0)
-	plaque.size = Vector2(CardView.CARD_SIZE.x * READ_SCALE + 50.0, 150.0)
 	plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_reader.add_child(plaque)
 	var name_l := SymTheme.title_label(ci.display_name(_db), 24, SymTheme.ENERGY_YELLOW)
 	name_l.position = Vector2(18.0, 10.0)
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plaque.add_child(name_l)
+	# AQUÍ el texto va ENTERO, sin recortar y sin resumir: la carta enseña lo justo
+	# y el atril enseña la letra pequeña. Por eso la placa CRECE con el texto en
+	# vez de tener alto fijo — antes eran 150 px clavados y una carta larga se
+	# salía también aquí, que era el único sitio donde no podía pasar.
+	var ancho := CardView.CARD_SIZE.x * READ_SCALE + 50.0
 	var text_l := SymTheme.body_label(ci.display_text(_db), 19)
 	text_l.position = Vector2(18.0, 48.0)
-	text_l.size = plaque.size - Vector2(36.0, 60.0)
+	text_l.size = Vector2(ancho - 36.0, 0.0)
 	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plaque.add_child(text_l)
+	var alto: float = text_l.get_theme_font("font").get_multiline_string_size(
+		text_l.text, HORIZONTAL_ALIGNMENT_LEFT, ancho - 36.0, 19, -1,
+		TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND).y
+	text_l.size.y = alto
+	plaque.size = Vector2(ancho, maxf(alto + 70.0, 110.0))
 	# Cerrar: cualquier clic sobre el atril.
 	var catcher := Control.new()
 	catcher.size = Vector2(CardView.CARD_SIZE.x * READ_SCALE + 50.0,
@@ -607,9 +743,13 @@ func _play(cv: CardView, target) -> void:
 	if _busy or engine.phase != CombatEngine.Phase.PLAYER_MAIN:
 		return
 	var uid = cv.card.uid
+	var gate := engine.can_play(cv.card, target)
 	var played: bool = _director.run(func(): return engine.play_card(cv.card, target))
 	if not played:
 		cv.animate_reject()
+		Sfx.play("card_reject")
+		# Una carta sellada rebotaba en silencio y parecía un bug. Ahora dice por qué.
+		_toast(BLOCK_REASON.get(String(gate.get("reason", "")), ""))
 		return
 	_busy = true
 	Sfx.play("card_play")
@@ -623,7 +763,7 @@ func _play(cv: CardView, target) -> void:
 		detached.animate_play(PLAY_CENTER, DISCARD_POINT)
 		Vfx.trail(_fx, PLAY_CENTER, SymTheme.PUDRE_GREEN)
 	_hand.sync(engine.cards.hand)
-	_hand.refresh_playable(engine.player.energy)
+	_refresh_playable()
 	_set_energy(engine.player.energy)
 	await TweenKit.wait(self, TweenKit.CARD_PLAY_RISE_TIME)
 	# EL MAGO: la animación ES el ataque, y va ANTES de que caigan los números.
@@ -643,6 +783,10 @@ func _play(cv: CardView, target) -> void:
 			if fams.size() > 1 and fams[1] != fams[0]:
 				fam += "_" + String(fams[1])
 		var hand_at: Vector2 = _hand_cursor.position + Vector2(20.0, -60.0)
+		# EL SONIDO DEL HECHIZO, en el instante en que sale de la mano. Va por
+		# familia BASE (una fusión fuego_escarcha suena a fuego, que es quien
+		# manda): son grabaciones suyas, una por elemento.
+		Sfx.play("cast_" + fam.split("_")[0])
 		if fam == "arcano":
 			var glyph := Vfx.arcane_glyph(_fx, hand_at)
 			await glyph.finished
@@ -694,7 +838,12 @@ var _flip_attitude: String = "ok"
 ## La tirada, en pantalla: la moneda REAL sale de la punta de la mano (que está
 ## en `catch`, esperándola) y al aterrizar la mano opina — peineta u OK si cara,
 ## y si cruz la mano se queda vacía: el sello de deuda ya dice lo demás.
+## La reproducción del director es una corrutina larga: para cuando llega la
+## moneda, la pantalla puede haberse ido (victoria, salir al menú). Sin esta
+## guarda se le pediría un gesto a una mano ya liberada.
 func _on_coin_flip(won: bool) -> void:
+	if not is_instance_valid(_hand_cursor) or not is_instance_valid(_fx):
+		return
 	var from: Vector2 = _hand_cursor.position + Vector2(24.0, -70.0)
 	Sfx.play("card_play", 1.4)
 	Vfx.coin_toss(_fx, from, won, func(w: bool) -> void:
@@ -781,7 +930,7 @@ func _offer(cv: CardView) -> void:
 	Vfx.trail(_fx, ALTAR_POS + _altar.bowl_center(), SymTheme.ENERGY_YELLOW)
 	_altar.set_fed(_offered.size())
 	_hand.sync(engine.cards.hand)
-	_hand.refresh_playable(engine.player.energy)
+	_refresh_playable()
 	if _offered.size() == 2:
 		_open_sacrifice_fork()
 
@@ -872,7 +1021,7 @@ func _on_sacrifice_chosen(index: int, orders: Array) -> void:
 	_hand.deck_point = ALTAR_POS + _altar.bowl_center()
 	_hand.sync(engine.cards.hand)
 	_hand.deck_point = deck_home
-	_hand.refresh_playable(engine.player.energy)
+	_refresh_playable()
 	_set_energy(engine.player.energy)
 	_busy = false
 
@@ -899,7 +1048,7 @@ func _return_offered() -> void:
 	_offered.clear()
 	_altar.set_fed(0)
 	_hand.sync(engine.cards.hand)
-	_hand.refresh_playable(engine.player.energy)
+	_refresh_playable()
 
 
 func _on_end_turn() -> void:
@@ -914,3 +1063,23 @@ func _on_end_turn() -> void:
 	await _director.playback()
 	_busy = false
 	_refresh()
+	await _run_ordeal()
+
+
+## LA ORDALÍA: si el turno nuevo nace con una prueba pendiente, se planta encima
+## de todo antes de que puedas tocar una carta. Fallarla pierde el turno — y eso
+## lo ejecuta el motor, aquí sólo se le dice si la pasaste. Puede encadenarse
+## (fallar la prueba acaba el turno y el siguiente puede traer otra).
+func _run_ordeal() -> void:
+	while not engine.pending_ordeal.is_empty() \
+			and engine.phase == CombatEngine.Phase.PLAYER_MAIN:
+		_busy = true
+		var spec: Dictionary = engine.pending_ordeal.duplicate()
+		var overlay := OrdealOverlay.new().setup(spec, engine.turn * 7919)
+		add_child(overlay)
+		var passed: bool = await overlay.finished
+		_toast("" if passed else "ORDALÍA FALLADA — pierdes el turno")
+		_director.run(func(): engine.resolve_ordeal(passed))
+		await _director.playback()
+		_busy = false
+		_refresh()
