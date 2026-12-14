@@ -19,9 +19,9 @@ La mecánica de base es la de *Slay the Spire*: robas cartas, gastas energía y 
 
 Toda la lógica está en `src/core/` como clases `RefCounted` sin nodos: se ejecuta y se prueba sin abrir el editor. Las cartas, los enemigos y las fusiones son datos en `data/*.json`.
 
-![Combate del burgués](docs/media/combate.gif)
+![Combate del mago](docs/media/combate.gif)
 
-<sub>El burgués en combate, grabado dentro del juego por un guion. <a href="docs/media/gameplay.mp4">Vídeo completo con sonido (1 min)</a>: elegir mano, tutorial, combate, tienda y cámara de fusión.</sub>
+<sub>El mago en combate, grabado dentro del juego por un guion. <a href="docs/media/gameplay.mp4">Vídeo completo con sonido (50 s)</a> con el mago: tutorial, combate, tienda y cámara de fusión.</sub>
 
 ## Qué hace
 
