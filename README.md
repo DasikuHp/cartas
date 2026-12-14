@@ -11,6 +11,7 @@
   <p>
     <img alt="201 tests en verde" src="https://img.shields.io/badge/tests-201_en_verde-brightgreen">
     <img alt="Sin addons" src="https://img.shields.io/badge/addons-0-blue">
+    <img alt="Todos los derechos reservados" src="https://img.shields.io/badge/licencia-todos_los_derechos_reservados-red">
   </p>
 </div>
 
@@ -18,7 +19,9 @@ La mecánica de base es la de *Slay the Spire*: robas cartas, gastas energía y 
 
 Toda la lógica está en `src/core/` como clases `RefCounted` sin nodos: se ejecuta y se prueba sin abrir el editor. Las cartas, los enemigos y las fusiones son datos en `data/*.json`.
 
-![Combate contra la Polilla nocturna](docs/shots/combat.png)
+![Combate del burgués](docs/media/combate.gif)
+
+<sub>El burgués en combate, grabado dentro del juego por un guion. <a href="docs/media/gameplay.mp4">Vídeo completo con sonido (1 min)</a>: elegir mano, tutorial, combate, tienda y cámara de fusión.</sub>
 
 ## Qué hace
 
@@ -150,7 +153,7 @@ Un error de ejecución en GDScript corta la función sin lanzar excepción, así
 
 ## Licencia y créditos
 
-El proyecto no tiene licencia abierta. Los recursos de terceros conservan las suyas:
+El código es mío y **no tiene licencia abierta**: copiarlo, modificarlo, difundirlo o usarlo necesita una licencia de pago ([LICENSE](LICENSE)). Si te interesa, escríbeme a [dasikuhp@gmail.com](mailto:dasikuhp@gmail.com). Los recursos de terceros conservan las suyas:
 
 - [Kenney](https://kenney.nl): CC0 1.0.
 - [game-icons.net](https://game-icons.net): CC BY 3.0, con los autores en [assets/CREDITS.md](assets/CREDITS.md).
